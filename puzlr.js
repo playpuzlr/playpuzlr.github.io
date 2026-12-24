@@ -1,0 +1,103 @@
+/* PUZLR: the daily set, the streak and the archive, shared by the homepage and every game.
+   Finishing any daily puzzle on its own day adds one to the streak and earns one archive day.
+   An archive day opens every puzzle from one past date. Archive games never change the streak. */
+(() => {
+  const FIRST = '2026-12-23', STORE = 'puzlr:progress';
+  const GAMES = [
+    {id:'krilliant',  name:'Krilliant',   emoji:'💎', from:'2026-12-24'},
+    {id:'wordbridge', name:'Wordbridge',  emoji:'🐐', from:'2026-12-24'},
+    {id:'redacted',   name:'Redacted',    emoji:'🕵️', from:FIRST},
+    {id:'atlas',      name:'Atlas Daily', emoji:'🌍', from:FIRST},
+    {id:'chronoline', name:'Chronoline',  emoji:'⏳', from:FIRST},
+    {id:'letterlock', name:'Letterlock',  emoji:'🔒', from:'2026-12-24'},
+    {id:'beacon',     name:'Beacon',      emoji:'🗼', from:'2026-12-24'},
+  ];
+  const pad = n => String(n).padStart(2,'0');
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const today = () => iso(new Date());
+  const gap = (a,b) => Math.round((Date.parse(b)-Date.parse(a))/864e5);
+  const plus = (d,n) => new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
+  const nice = (d,o) => new Date(d+'T12:00').toLocaleDateString('en-GB',o||{weekday:'long',day:'numeric',month:'long'});
+  const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const store = (k,v) => { try { localStorage.setItem(k,JSON.stringify(v)); return true; } catch { return false; } };
+  const all = keys => keys.map(read).filter(Boolean);
+
+  /* every saved round of one game on one day, as {done, going, note} */
+  const TOPICS = ['mixed','history','science','nature','screen','gaming','minecraft','geography','sports','music','words'];
+  const clock = s => `${s/60|0}:${pad(s%60)}`;
+  const ROUNDS = {
+    krilliant: d => { const r = all(TOPICS.map(t => `krilliant2:daily:${d}:${t}`)), pts = r.filter(x => x.done).map(x => x.answers.reduce((s,a) => s+a.points,0));
+      return {done:!!pts.length, going:!!r.length, note:`${Math.max(...pts)}/700`}; },
+    wordbridge: d => { const r = ['classic','creative'].map(m => [m,read(`wordbridge:daily:${d}:${m}`)]).filter(x => x[1]);
+      return {done:r.some(x => x[1].done), going:r.some(x => x[1].chain?.length > 1), note:r.filter(x => x[1].done).map(([m,s]) => `${m === 'classic' ? 'Classic' : 'Creative'} ${s.gave ? 'bridge out' : `${s.chain.length-1}/${s.par}`}`).join(', ')}; },
+    redacted: d => { const live = read('redacted.v1')?.daily, g = read(`redacted:day:${d}`) || (live?.date === d ? live : null), n = g?.guesses?.filter(x => !x.hint).length;
+      return {done:!!g?.done, going:!!g?.guesses?.length, note:g?.gaveUp ? 'gave up' : `${n} ${n === 1 ? 'guess' : 'guesses'}`}; },
+    atlas: d => ({done:!!read('atlas-days')?.[d], going:false, note:'stamped'}),
+    chronoline: d => { const r = all(['all','h','s','i','w'].map(c => `chronoline:run:daily:${d}:${c}`)), f = r.filter(s => s.lives <= 0 || s.i >= s.deck?.length), n = s => s.results.filter(Boolean).length;
+      const top = f.sort((a,b) => n(b)-n(a))[0]; return {done:!!top, going:r.some(s => s.i > 0), note:top ? `${n(top)}/${top.deck.length}` : ''}; },
+    letterlock: d => { const r = all([4,5,6].map(n => `letterlock:daily:${d}:${n}`));
+      return {done:r.some(w => w.done), going:r.some(w => w.guesses?.length), note:r.filter(w => w.done).map(w => `${w.guesses.includes(w.word) ? w.guesses.length : 'X'}/6`).join(', ')}; },
+    beacon: d => { const g = read(`beacon:daily:${d}`); return {done:!!g?.done, going:!!g?.marks?.some(Boolean), note:clock(g?.secs||0)}; },
+  };
+  const round = (id,d) => { try { return ROUNDS[id](d); } catch { return {done:false,going:false,note:''}; } };
+  const gamesOn = d => GAMES.filter(g => g.from <= d);
+
+  /* saved progress: done {date:[ids]}, streak, best, last (last day played), earned, opened [dates] */
+  let p;
+  const load = () => { p = {done:{},streak:0,best:0,last:null,earned:0,opened:[],...read(STORE)}; return p; };
+  const note = (d,id) => { const l = p.done[d] ||= []; if (l.includes(id)) return false; l.push(id); return true; };
+  function credit(d){
+    if (p.last && d <= p.last) return false;
+    p.streak = p.last && gap(p.last,d) === 1 ? p.streak+1 : 1; p.best = Math.max(p.best,p.streak); p.last = d; p.earned++; return true;
+  }
+  const collect = d => gamesOn(d).filter(g => round(g.id,d).done && note(d,g.id)).length > 0;
+  const born = today();
+  let day = null;
+  function sync(){
+    const now = today(), fresh = !read(STORE), out = {streak:false,full:false}; let changed = fresh; load();
+    if (fresh){ /* first visit since streaks arrived: count the days already played */
+      const won = read('redacted.v1')?.stats?.lastWin; if (won && won < now) note(won,'redacted');
+      for (let d = FIRST; d < now; d = plus(d,1)){ collect(d); if (p.done[d]) credit(d); }
+    }
+    if (day && collect(day)) changed = true;
+    for (const d of new Set([born,now])){  /* a round begun before midnight still counts for its own day */
+      if (d > now || p.opened.includes(d) || !collect(d)) continue;
+      changed = true; if (credit(d)) out.streak = true; if (d === now && p.done[d].length === gamesOn(d).length) out.full = true;
+    }
+    if (changed) store(STORE,p); return out;
+  }
+  const streak = () => { load(); return p.last && gap(p.last,today()) <= 1 ? p.streak : 0; };
+  const spare = () => { load(); return Math.max(0,p.earned-p.opened.length); };
+  const opened = d => { load(); return p.opened.includes(d); };
+  function open(d){
+    if (opened(d)) return true; if (!(d >= FIRST && d < today()) || !spare()) return false;
+    p.opened.push(d); return store(STORE,p);
+  }
+  const state = (id,d) => { load(); const r = round(id,d); return r.done || p.done[d]?.includes(id) ? 'done' : r.going ? 'going' : ''; };
+
+  /* a small notice that sits above everything, including an open results window */
+  function toast(text){
+    document.getElementById('puzlr-toast')?.remove();
+    const t = document.createElement('div'); t.id = 'puzlr-toast'; t.setAttribute('role','status');
+    t.style.cssText = 'position:fixed;inset:max(14px,env(safe-area-inset-top)) 0 auto;margin:0 auto;width:max-content;max-width:calc(100% - 28px);z-index:99;box-sizing:border-box;display:flex;gap:10px;align-items:center;padding:10px 18px 10px 12px;background:#ffd35c;color:#14232b;border:2.5px solid #14232b;border-radius:14px;box-shadow:4px 5px 0 #14232b;font:700 15px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;pointer-events:none';
+    t.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" style="flex:none" fill="#e8503a" stroke="#14232b" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2.500-5 .2 1.500 1 2.500 2 3C10 8 10 5 12 2Z"/></svg><span></span>';
+    t.lastChild.textContent = text; document.body.append(t);
+    if (t.showPopover){ t.popover = 'manual'; t.showPopover(); }
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches || read('puzlr:settings')?.motion === false, slide = [{transform:'translateY(-90px)',opacity:0},{transform:'none',opacity:1}];
+    if (!calm) t.animate(slide,{duration:420,easing:'cubic-bezier(.2,1.3,.4,1)'});
+    setTimeout(() => { if (calm || !t.isConnected) return t.remove(); t.animate(slide,{duration:260,direction:'reverse'}).onfinish = () => t.remove(); },5200);
+  }
+
+  window.PUZLR = {FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,get day(){ return day; },get data(){ return load(); }};
+
+  /* ---------- inside a game ---------- */
+  const game = GAMES.find(g => location.pathname.includes(`/${g.id}/`)); if (!game) return;
+  const asked = new URLSearchParams(location.search).get('day');
+  if (asked && /^\d{4}-\d\d-\d\d$/.test(asked) && asked >= game.from && asked < born && opened(asked)) day = asked;
+  else if (asked) try { history.replaceState(null,'',location.pathname+location.hash); } catch {}
+  addEventListener('DOMContentLoaded',() => {
+    if (day) for (const a of document.querySelectorAll('a[href="../"]')){ a.href = `../?archive=${day}`; a.textContent = `← Archive · ${nice(day,{day:'numeric',month:'short'})}`; a.style.background = '#ffd35c'; a.style.color = '#14232b'; }
+    const check = () => { const r = sync(); if (r.streak || r.full) setTimeout(() => toast(r.full ? `Full set! All ${gamesOn(today()).length} done today.` : p.streak > 1 ? `${p.streak}-day streak! You earned an archive day.` : 'Streak started! You earned an archive day.'),1600); };
+    sync(); setInterval(() => { if (!document.hidden) check(); },1500); addEventListener('pagehide',sync);
+  });
+})();

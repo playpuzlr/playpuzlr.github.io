@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%238fd3e8%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M19%2020h10l4%2023H15zM18%2012h12v8H18zM15%2043h18M5%209l6%203M43%209l-6%203M24%205v2%27/%3E%3C/g%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../puzlr.js?v=1"></script>
 <title>Beacon</title>
 <meta name="description" content="A daily and unlimited logic puzzle: one lighthouse in every row, column and region.">
 <style>
@@ -65,7 +66,7 @@ const $ = id => document.getElementById(id);
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const store = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const pad = n => String(n).padStart(2,'0');
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const today = () => { if (window.PUZLR?.day) return PUZLR.day; const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
 const dayNo = key => Math.round((Date.parse(key) - Date.parse('2026-12-24'))/864e5) + 1;
 function rng(str){ let h = 2166136261; for (const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h,16777619); }
   return () => { h = h+0x6D2B79F5|0; let t = Math.imul(h^h>>>15,1|h); t ^= t+Math.imul(t^t>>>7,61|t); return ((t^t>>>14)>>>0)/4294967296; }; }
@@ -129,7 +130,7 @@ function generate(n, seed){
 /* ---------- game ---------- */
 const COLORS = ['#ffd35c','#ff9f8a','#c9b6ff','#9fdcae','#8fd3e8','#f6b4d8','#e6d3b0','#c4d86a'];
 const HOUSE = '<svg viewBox="0 0 48 48"><path d="M19 20h10l4 23H15zM18 12h12v8H18zM15 43h18M5 9l6 3M43 9l-6 3M24 5v2"/></svg>';
-const prefs = {mode:'daily', size:7, ...read('beacon:prefs')};
+const prefs = {mode:'daily', size:7, ...read('beacon:prefs')}; if (window.PUZLR?.day) prefs.mode = 'daily';
 let g, puzzle, key, n, history = [], hinted = -1;
 const say = t => $('msg').textContent = t;
 const clock = s => `${s/60|0}:${pad(s%60)}`;

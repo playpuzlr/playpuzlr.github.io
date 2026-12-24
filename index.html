@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="puzlr.js?v=1"></script>
 <title>PUZLR</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="PUZLR">
+<meta name="theme-color" content="#f7f4ec">
 <meta name="description" content="Small games to play every day.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2314232b'/><text x='16' y='23' font-family='Arial' font-size='20' font-weight='bold' text-anchor='middle' fill='%23ffd35c'>P</text></svg>">
 <style>
@@ -56,6 +61,57 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 :root[data-motion="off"] *{transition:none!important}
 :root[data-countdown="off"] #next,:root[data-status="off"] .go.status{display:none}
 .card .new{display:inline-block;background:#d3231c;color:#fff;font-size:13px;line-height:1;font-weight:800;padding:5px 9px;border-radius:99px;vertical-align:4px;letter-spacing:0}
+
+/* today's set */
+.today{background:var(--sheet);border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 6px 0 var(--shadow);padding:16px 18px;margin-bottom:22px}
+.tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;list-style:none;padding:0;max-width:440px}
+.tiles li{position:relative;aspect-ratio:1;border:2px dashed var(--muted);border-radius:22%;display:grid;place-items:center;color:var(--muted)}
+.tiles svg{width:64%;height:64%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tiles .done{border:2.5px solid #14232b;background:var(--c);color:#14232b}
+.tiles .pop{animation:pop .5s calc(var(--i)*70ms) cubic-bezier(.2,1.7,.4,1) backwards}
+@keyframes pop{from{transform:scale(.3) rotate(-14deg);opacity:0}}
+.tally{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 16px;margin-top:14px}
+.tally p{font-size:20px;font-weight:800;line-height:1.2}
+.flame{display:flex;align-items:center;gap:6px}
+.flame svg{width:26px;height:26px;fill:#e8503a;stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round;transform-origin:50% 90%}
+.flame.out svg{fill:none;stroke:var(--muted)}
+.flame.up svg{animation:flare .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes flare{30%{transform:scale(1.7) rotate(-9deg)}60%{transform:scale(.9) rotate(5deg)}}
+.tip{color:var(--muted);font-size:14px;margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{border:2px solid var(--ink);border-radius:99px;padding:8px 18px;min-height:44px;font-weight:700;background:var(--bg)}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn.main{background:#ffd35c;color:#14232b;border-color:#14232b}.btn.main:hover{background:#14232b;color:#ffd35c}
+.btn i{font-style:normal;display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:99px;background:#e8503a;color:#fff;font-size:13px;line-height:22px}
+.today.full{background:#ffd35c;color:#14232b;border-color:#14232b}
+.today.full .tip{color:#4a4128}.today.full .btn{background:#fff;color:#14232b;border-color:#14232b}.today.full .btn:hover{background:#14232b;color:#fff}.today.full .flame svg{stroke:#14232b}
+.bit{position:fixed;z-index:9;pointer-events:none;width:10px;height:14px;left:50%;top:30%;border-radius:2px}
+
+/* archive calendar */
+#arch{width:min(460px,calc(100% - 28px))}
+.month{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px;margin:12px 0 6px}
+.month .icon svg{stroke-width:2.4}.month .icon:disabled{opacity:.25;pointer-events:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal span{font-size:13px;color:var(--muted);font-weight:700}
+.cal button{position:relative;aspect-ratio:1;min-width:0;padding:0;border-radius:24%;border:2px solid transparent;font-weight:700;font-variant-numeric:tabular-nums;isolation:isolate}
+.cal button:disabled{color:var(--muted);opacity:.45;cursor:default}
+.cal .on{border-color:var(--muted)}
+.cal .on::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:18%;background:linear-gradient(to top,#ffd35c var(--p),transparent var(--p))}
+.cal .free{border-color:#2f8f5b}
+.cal .all{border-color:#14232b;color:#14232b}
+.cal [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.pick{border-top:1px solid var(--muted);margin-top:16px;padding-top:14px}
+.pick h3{font-size:18px}
+.pick p{margin-bottom:10px}
+.plays{display:grid;gap:7px}
+.plays a{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;padding:6px 14px;background:var(--c);color:#14232b;border:2px solid #14232b;border-radius:12px;text-decoration:none;font-weight:700}
+.plays a:hover{filter:brightness(1.07)}.plays small{font-size:14px}
+.how{font-size:14px;color:var(--muted)}
+ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
+:root[data-motion="off"] *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (max-width:420px){.today{padding:14px}.tiles{gap:5px}.tally p{font-size:18px}}
 </style>
 </head>
 <body>
@@ -70,6 +126,12 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
     <p>Small games to play every day.</p>
     <div class="date"><span id="date"></span><span id="next"></span></div>
   </header>
+  <section class="today" id="today" aria-label="Today’s set">
+    <ul class="tiles" id="tiles"></ul>
+    <div class="tally"><p id="tally"></p><p class="flame" id="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2.5-5 .2 1.5 1 2.500 2 3C10 8 10 5 12 2Z"/></svg><span></span></p></div>
+    <p class="tip" id="tip"></p>
+    <div class="acts"><button class="btn main" id="shareDay">Share today</button><button class="btn" id="archBtn">Archive</button></div>
+  </section>
   <!-- To add a puzzle: copy one card, then change the link, colour, icon and text. -->
   <a class="card" href="krilliant/" style="background:#7fd6e6">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 11h20l8 10-18 20L6 21ZM6 21h36M18 21l6 20 6-20-6-10Z"/></svg>
@@ -88,8 +150,8 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
   </a>
   <a class="card" href="atlas/" style="background:#ff9f8a">
     <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="M5 24h38M24 5c-13 11-13 27 0 38M24 5c13 11 13 27 0 38"/></svg>
-    <span><b>Atlas Daily</b><small>A new country every day.</small></span>
-    <span class="go">Explore</span>
+    <span><b>Atlas Daily</b><small>A new country every day. Stamp it to finish.</small></span>
+    <span class="go status" id="s-atlas">Explore</span>
   </a>
   <a class="card" href="chronoline/" style="background:#c9b6ff">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 5v38"/><circle cx="13" cy="12" r="4" fill="#14232b"/><circle cx="13" cy="24" r="4" fill="#14232b"/><circle cx="13" cy="36" r="4" fill="#14232b"/><path d="M23 12h18M23 24h12M23 36h18"/></svg>
@@ -106,11 +168,18 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
     <span><b>Beacon</b><small>Place the lighthouses with pure logic.</small><small class="num" data-since="2026-12-24"></small></span>
     <span class="go status" id="s-beacon">Play</span>
   </a>
-  <footer>New puzzles at midnight, your time.<br>Created by Aiz</footer>
+  <footer><button class="link" id="appBtn" style="margin-bottom:8px">Add PUZLR to your Home Screen</button><br>New puzzles at midnight, your time.<br>Created by Aiz</footer>
 </main>
 
 <dialog id="news" aria-label="Announcements"><div class="head"><h2>Announcements</h2><button class="link" data-close>Close</button></div><div id="newsList"></div></dialog>
 <dialog id="log" aria-label="What’s new"><div class="head"><h2>What’s new</h2><button class="link" data-close>Close</button></div><div id="logList"></div></dialog>
+<dialog id="arch" aria-label="Archive"><div class="head"><h2>Archive</h2><button class="link" data-close>Close</button></div>
+  <p id="spare"></p>
+  <div class="month"><button class="icon" id="prevM" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><span id="monthName"></span><button class="icon" id="nextM" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+  <div class="cal" id="cal"></div>
+  <div class="pick" id="pick" aria-live="polite"></div>
+</dialog>
+<dialog id="app" aria-label="Add to Home Screen"><div class="head"><h2>Add to Home Screen</h2><button class="link" data-close>Close</button></div><div id="appHow"></div></dialog>
 <dialog id="set" aria-label="Settings"><div class="head"><h2>Settings</h2><button class="link" data-close>Close</button></div>
   <label class="set">Theme<select data-set="theme"><option value="auto">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
   <label class="set">Text size<select data-set="size"><option value="normal">Normal</option><option value="large">Large</option></select></label>
@@ -125,8 +194,33 @@ const pad = n => String(n).padStart(2,'0');
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 function mark(id, state){
   const el = $('s-'+id);
-  el.textContent = state === 'done' ? '✓ Played' : state === 'going' ? 'Continue' : 'Play';
+  el.textContent = state === 'done' ? (id === 'atlas' ? '✓ Stamped' : '✓ Played') : state === 'going' ? 'Continue' : id === 'atlas' ? 'Explore' : 'Play';
   el.classList.toggle('done', state === 'done');
+}
+/* today's set: one tile per game, coloured in as each is finished */
+const cards = Object.fromEntries(PUZLR.GAMES.map(g => { const c = document.querySelector(`a.card[href="${g.id}/"]`); return [g.id, {color:c.style.background, icon:c.querySelector('svg').innerHTML}]; }));
+let shown = '';
+const many = (n,w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+function paintToday(key, news){
+  const games = PUZLR.gamesOn(key), done = games.filter(g => PUZLR.state(g.id,key) === 'done'), n = done.length, run = PUZLR.streak(), spare = PUZLR.spare(), full = n === games.length;
+  const look = [key,n,done.map(g => g.id),run,spare].join(); if (look === shown) return;
+  const before = shown.startsWith(key) ? shown.split(',') : []; shown = look;
+  $('tiles').innerHTML = games.map((g,i) => { const on = done.includes(g); return `<li class="${on ? 'done' : ''}${on && !before.includes(g.id) ? ' pop' : ''}" style="--c:${cards[g.id].color};--i:${i}" title="${g.name}${on ? ', done' : ''}"><svg viewBox="0 0 48 48" role="img" aria-label="${g.name}: ${on ? 'done' : 'not done'}">${cards[g.id].icon}</svg></li>`; }).join('');
+  $('tally').textContent = full ? `Full set! ${n} of ${n} done` : `${n} of ${games.length} done today`;
+  $('today').classList.toggle('full',full);
+  const last = PUZLR.data.last === key;
+  $('flame').classList.toggle('out',!run); $('flame').lastElementChild.textContent = run ? `${run}-day streak` : 'No streak yet';
+  if (news.streak){ $('flame').classList.remove('up'); void $('flame').offsetWidth; $('flame').classList.add('up'); }
+  $('tip').textContent = last ? (full ? 'That’s everything for today. See you tomorrow!' : 'Your streak is safe for today. Can you finish the set?') : run ? `Finish any puzzle today to make it ${run+1} days.` : 'Finish any puzzle to start one. Each day you play earns an archive day.';
+  $('shareDay').disabled = !n; $('archBtn').innerHTML = 'Archive' + (spare ? ` <i aria-label="${many(spare,'day')} to open">${spare}</i>` : '');
+  if (full && read('puzlr:party') !== key){ PUZLR.store('puzlr:party',key); party(); }
+}
+function party(){
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches || read('puzlr:settings')?.motion === false) return;
+  const colors = Object.values(cards).map(c => c.color);
+  for (let i=0;i<70;i++){ const b = document.createElement('i'); b.className = 'bit'; b.style.background = colors[i%colors.length]; document.body.append(b);
+    const x = (Math.random()-.5)*Math.min(innerWidth,900), y = -120-Math.random()*220;
+    b.animate([{transform:'none'},{transform:`translate(${x*.7}px,${y}px) rotate(${Math.random()*500}deg)`,offset:.35,easing:'ease-in'},{transform:`translate(${x}px,${innerHeight*.75}px) rotate(${Math.random()*1200}deg)`,opacity:.2}],{duration:1900+Math.random()*900,delay:250+Math.random()*200,easing:'cubic-bezier(.1,.7,.4,1)',fill:'backwards'}).onfinish = () => b.remove(); }
 }
 function update(){
   const now = new Date();
@@ -137,24 +231,10 @@ function update(){
   const no = Math.round((Date.parse(key) - Date.parse('2026-12-23'))/864e5) + 1;
   document.querySelectorAll('[data-num]').forEach(e => e.textContent = 'No. ' + no);
 
-  const r = read('redacted.v1')?.daily;
-  mark('redacted', r?.date !== key ? '' : r.done ? 'done' : r.guesses?.length ? 'going' : '');
-
   document.querySelectorAll('[data-since]').forEach(e => e.textContent = 'No. ' + (Math.round((Date.parse(key) - Date.parse(e.dataset.since))/864e5) + 1));
-
-  const words = [4,5,6].map(n => read(`letterlock:daily:${key}:${n}`)).filter(Boolean);
-  mark('letterlock', words.some(w => w.done) ? 'done' : words.some(w => w.guesses?.length) ? 'going' : '');
-  const lit = read(`beacon:daily:${key}`);
-  mark('beacon', lit?.done ? 'done' : lit?.marks?.some(Boolean) ? 'going' : '');
-
-  const dives = ['mixed','history','science','nature','screen','gaming','minecraft','geography','sports','music','words'].map(t => read(`krilliant2:daily:${key}:${t}`)).filter(Boolean);
-  mark('krilliant', dives.some(d => d.done) ? 'done' : dives.length ? 'going' : '');
-
-  const spans = ['classic','creative'].map(m => read(`wordbridge:daily:${key}:${m}`));
-  mark('wordbridge', spans.every(b => b?.done) ? 'done' : spans.some(b => b?.done || b?.chain?.length > 1) ? 'going' : '');
-
-  const runs = ['all','h','s','i','w'].map(c => read(`chronoline:run:daily:${key}:${c}`)).filter(Boolean);
-  mark('chronoline', runs.some(s => s.lives <= 0 || s.i >= s.deck?.length) ? 'done' : runs.some(s => s.i > 0) ? 'going' : '');
+  const news = PUZLR.sync();
+  for (const g of PUZLR.GAMES) mark(g.id, PUZLR.state(g.id, key));
+  paintToday(key, news);
 }
 update();
 setInterval(update, 15000);
@@ -169,6 +249,7 @@ function applyPrefs(){
   const d = document.documentElement.dataset;
   d.theme = prefs.theme; d.size = prefs.size;
   for (const k of ['countdown','status','motion']) d[k] = prefs[k] ? 'on' : 'off';
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor;
 }
 document.querySelectorAll('[data-set]').forEach(el => {
   const k = el.dataset.set, box = el.type === 'checkbox';
@@ -208,6 +289,59 @@ function feed(file, listId, empty, dotId, btnId, dialogId, seenKey){
 }
 feed('announcements.json', 'newsList', 'No announcements yet.', 'dot', 'newsBtn', 'news', 'puzlr:seen');
 feed('changelog.json', 'logList', 'Nothing here yet.', 'logDot', 'logBtn', 'log', 'puzlr:seen-log');
+/* one share result for the whole day */
+$('shareDay').onclick = async () => {
+  const key = PUZLR.today(), games = PUZLR.gamesOn(key), done = games.filter(g => PUZLR.state(g.id,key) === 'done'), run = PUZLR.streak();
+  const text = [`PUZLR · ${PUZLR.nice(key,{day:'numeric',month:'long',year:'numeric'})}`, `${done.length === games.length ? '🏆 Full set' : `${done.length} of ${games.length} done`} · 🔥 ${run}-day streak`, '',
+    ...done.map(g => { const r = PUZLR.round(g.id,key); return `${g.emoji} ${g.name}${r.done && r.note ? ' ' + r.note : ''}`; }), '', location.origin + location.pathname].join('\n');
+  const say = t => { $('shareDay').textContent = t; setTimeout(() => $('shareDay').textContent = 'Share today', 2200); };
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) try { return await navigator.share({text}); } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); say('Copied!'); } catch { prompt('Copy your result:', text); }
+};
+
+/* archive calendar */
+let month = '', picked = '';
+const shift = (m,n) => { const d = new Date(+m.slice(0,4), +m.slice(5)-1+n, 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; };
+const doneOn = d => PUZLR.gamesOn(d).filter(g => PUZLR.state(g.id,d) === 'done');
+function paintArch(){
+  const now = PUZLR.today(), spare = PUZLR.spare(), [y,m] = month.split('-').map(Number), lead = (new Date(y,m-1,1).getDay()+6)%7, len = new Date(y,m,0).getDate();
+  $('spare').innerHTML = spare ? `You have <b>${many(spare,'archive day')}</b> to use.` : 'You have no archive days left. Finish a puzzle tomorrow to earn another.';
+  if (!spare && PUZLR.data.last !== now) $('spare').textContent = 'You have no archive days. Finish any puzzle today to earn one.';
+  $('monthName').textContent = new Date(y,m-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  $('prevM').disabled = month <= PUZLR.FIRST.slice(0,7); $('nextM').disabled = month >= now.slice(0,7);
+  $('cal').innerHTML = ['M','T','W','T','F','S','S'].map(d => `<span aria-hidden="true">${d}</span>`).join('') + '<span></span>'.repeat(lead) + Array.from({length:len},(_,i) => {
+    const d = `${month}-${pad(i+1)}`, off = d < PUZLR.FIRST || d > now; if (off) return `<button disabled>${i+1}</button>`;
+    const n = doneOn(d).length, all = PUZLR.gamesOn(d).length;
+    return `<button data-d="${d}" class="on${n === all ? ' all' : ''}${PUZLR.opened(d) ? ' free' : ''}" style="--p:${n/all*100}%" aria-pressed="${d === picked}" aria-label="${PUZLR.nice(d)}, ${n} of ${all} done${PUZLR.opened(d) ? ', open' : ''}">${i+1}</button>`; }).join('');
+  if (!picked) { $('pick').innerHTML = '<p class="how">Pick a day you missed. One archive day opens all of its puzzles, and it stays open. Archive games don’t change your streak.</p>'; return; }
+  const games = PUZLR.gamesOn(picked), n = doneOn(picked).length, free = picked === now || PUZLR.opened(picked), rest = games.length-n;
+  const list = () => `<div class="plays">${games.map(g => { const st = PUZLR.state(g.id,picked); return `<a href="${g.id}/${picked === now ? '' : '?day='+picked}" style="--c:${cards[g.id].color}">${g.name}<small>${st === 'done' ? '✓ Done' : st === 'going' ? 'Continue' : 'Play'}</small></a>`; }).join('')}</div>`;
+  $('pick').innerHTML = `<h3>${PUZLR.nice(picked)}</h3><p>${picked === now ? 'Today: ' : ''}${n} of ${games.length} done</p>` + (free ? list() : !rest ? '<p class="how">You finished the full set that day.</p>'
+    : spare ? `<button class="btn main" id="openDay">Open this day</button><p class="how" style="margin-top:8px">Uses 1 archive day. You get all ${games.length} puzzles: ${games.map(g => g.name).join(', ')}.</p>`
+    : '<p class="how">You need an archive day to open this one.</p>');
+  if ($('openDay')) $('openDay').onclick = () => { if (PUZLR.open(picked)) { update(); paintArch(); $('pick').querySelector('a')?.focus({preventScroll:true}); $('pick').scrollIntoView({block:'nearest'}); } };
+}
+function openArch(d){ picked = d || ''; month = (d || PUZLR.today()).slice(0,7); paintArch(); if (!$('arch').open) $('arch').showModal(); if (d) $('pick').scrollIntoView({block:'nearest'}); }
+$('archBtn').onclick = () => openArch();
+$('prevM').onclick = () => { month = shift(month,-1); picked = ''; paintArch(); };
+$('nextM').onclick = () => { month = shift(month,1); picked = ''; paintArch(); };
+$('cal').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { picked = b.dataset.d; paintArch(); $('cal').querySelector(`[data-d="${picked}"]`).focus({preventScroll:true}); $('pick').scrollIntoView({block:'nearest'}); } };
+{ const d = new URLSearchParams(location.search).get('archive'); if (d !== null) { history.replaceState(null,'',location.pathname); if (/^\d{4}-\d\d-\d\d$/.test(d) && d >= PUZLR.FIRST && d < PUZLR.today()) openArch(d); } }
+addEventListener('pageshow', () => { if ($('arch').open) paintArch(); });
+
+/* add to Home Screen */
+let install = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); install = e; });
+addEventListener('appinstalled', () => { $('appBtn').hidden = true; });
+$('appBtn').hidden = matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
+$('appBtn').onclick = async () => {
+  if (install) { const e = install; install = null; e.prompt(); return; }
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), droid = /Android/.test(navigator.userAgent);
+  $('appHow').innerHTML = apple ? '<ol class="how"><li>Tap your browser’s <b>Share</b> button.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p class="how">On iPhone and iPad, the PUZLR icon may start with fresh progress, because Apple keeps it separate from your browser. Pick one and stick with it to protect your streak.</p>'
+    : droid ? '<ol class="how"><li>Open your browser’s menu.</li><li>Choose <b>Add to Home screen</b> or <b>Install app</b>.</li></ol>' : '<p>On your phone, open this site and tap this same button. On a computer, look for an install icon in the address bar in Chrome or Edge.</p>';
+  $('app').showModal();
+};
+
 $('setBtn').onclick = () => $('set').showModal();
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
 </script>

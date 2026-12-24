@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%23ff9f8a%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2719%27/%3E%3Cpath%20d%3D%27M5%2024h38M24%205c-13%2011-13%2027%200%2038M24%205c13%2011%2013%2027%200%2038%27/%3E%3C/g%3E%3C/svg%3E">
+<script src="../puzlr.js?v=1"></script>
 <title>Atlas Daily</title>
 <meta name="claude:search" content="A world discovery page that features one country every day, with a random button and a search across 250 countries and territories. It flies an interactive map or globe to the country, shows its flag and what it means, and sets out quick stats, past names, religions, languages, culture and fun facts in a magazine layout. People stamp a passport to track the countries they have explored. Similar to an interactive atlas or country-of-the-day almanac.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -386,7 +387,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const dayNo=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
 function daily(n){const N=pool.length,r=rng(Math.floor(n/N)*7919+17),o=pool.map((_,i)=>i);for(let i=N-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return pool[o[n%N]]}
-let now=new Date(),today=daily(dayNo(now)),cur=null;
+const AR=window.PUZLR?.day||null;let now=AR?new Date(AR+'T12:00'):new Date(),today=daily(dayNo(now)),cur=null;
 const longDate=d=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 
 // ---------- Derived facts
@@ -417,7 +418,7 @@ function stats(c){const t=tzText(c),r=(k)=>rank[k][c.a]?`${ord(rank[k][c.a])} of
   const caps={ZAF:['Pretoria','with Cape Town and Bloemfontein'],LKA:['Sri Jayawardenepura Kotte','Colombo is the commercial capital'],BOL:['Sucre','Government sits in La Paz'],NLD:['Amsterdam','Government sits in The Hague'],SWZ:['Mbabane','Lobamba is the royal and legislative seat'],CIV:['Yamoussoukro','Abidjan is the largest city'],BEN:['Porto-Novo','Government sits in Cotonou'],PSE:['Ramallah','Administrative; East Jerusalem is claimed'],ISR:['Jerusalem','Not widely recognised internationally']}[c.a]||[c.cap?.join(', ')||'None',c.cap?c.s||c.r:''];
   const rows=[['Capital',...caps],['Population',c.p?big(c.p):'None permanent',c.p?`${r('p')}${c.py?', '+c.py+' est.':''}`:''],['Area',nf(c.ar)+' km²',r('ar')+(c.lk?', landlocked':'')],['Currency',c.cu?.[0]?cap1(c.cu[0][1]):'None',c.cu?.map(x=>x[0]).join(', ')||''],['Drives on the',c.d||'No public roads',c.d?'side of the road':''],['Local time',...t]];
   $('stats').innerHTML=rows.map(([k,v,s],i)=>`<div><dt>${k}</dt><dd><b${i==5?' id="clock"':''}>${esc(v)}</b><small>${esc(s)}</small></dd></div>`).join('')}
-setInterval(()=>{if(cur&&$('clock'))$('clock').textContent=tzText(cur)[0];const d=new Date();if(d.getDate()!=now.getDate()){const was=cur==today;now=d;today=daily(dayNo(d));week();if(was)show(today)}},15e3);
+setInterval(()=>{if(cur&&$('clock'))$('clock').textContent=tzText(cur)[0];const d=new Date();if(!AR&&d.getDate()!=now.getDate()){const was=cur==today;now=d;today=daily(dayNo(d));week();if(was)show(today)}},15e3);
 
 function show(c,{fly=true,push=true}={}){cur=c;const P=PROFILES[c.a],isT=c==today;
   $('kick').textContent=isT?'Country of the day, '+longDate(now):[c.s||c.r,c.ind?'':'territory'].filter(Boolean).join(', ');
@@ -437,22 +438,24 @@ function show(c,{fly=true,push=true}={}){cur=c;const P=PROFILES[c.a],isT=c==toda
   $('facts').innerHTML=facts(c).map(t=>`<li>${esc(t)}</li>`).join('');
   $('near').innerHTML=(c.bo||[]).filter(a=>by[a]).map(a=>`<button data-go="${a}"><img src="${flag(a)}" alt="">${esc(by[a].n)}</button>`).join('')||`<p>${c.ind?'No land borders at all.':'No land borders.'}</p>`;
   $('histBox').hidden=!c.hi;$('hist').textContent=c.hi||'';
-  $('today').hidden=isT;$('share').textContent=isT?'Share today’s country':'Share this country';
+  $('today').hidden=isT;$('share').textContent=isT&&!AR?'Share today’s country':'Share this country';
   document.title=isT?'Atlas Daily':c.n+' – Atlas Daily';
   if(push&&!isT||location.hash.length>1)try{const h=isT?'':'#'+c.a.toLowerCase();if(h!=location.hash)h?location.hash=h:history.replaceState(null,'',location.pathname+location.search)}catch{}
   marks();for(const b of $('week').children)if(b.dataset.go)b.setAttribute('aria-current',b.dataset.go==c.a);
   if(map)map.go(c,fly)}
-function week(){$('week').innerHTML='<strong>This week</strong>'+Array.from({length:7},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),c=daily(dayNo(d));return`<button data-go="${c.a}"><img src="${flag(c.a)}" alt=""><span>${esc(c.n)}<small>${i?i==1?'Yesterday':d.toLocaleDateString('en-GB',{weekday:'long'}):'Today'}</small></span></button>`}).join('')}
+function week(){$('week').innerHTML=`<strong>${AR?'That week':'This week'}</strong>`+Array.from({length:7},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),c=daily(dayNo(d));return`<button data-go="${c.a}"><img src="${flag(c.a)}" alt=""><span>${esc(c.n)}<small>${i>1||AR?d.toLocaleDateString('en-GB',{weekday:'long'}):i?'Yesterday':'Today'}</small></span></button>`}).join('')}
 const go=(a,o)=>{if(by[a])show(by[a],o)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(b.dataset.go);if(!b.closest('#week'))scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})}});
 addEventListener('hashchange',()=>{const c=by[location.hash.slice(1).toUpperCase()]||(location.hash.length<2&&today);if(c&&c!=cur)show(c,{push:false})});
 let recent=[];$('rand').onclick=()=>{let c;do c=C[Math.floor(Math.random()*C.length)];while(c==cur||recent.includes(c.a)||(!c.p&&Math.random()<.8));recent=[c.a,...recent].slice(0,40);show(c)};
-$('today').onclick=()=>show(today);
+$('today').onclick=()=>show(today);if(AR)$('today').textContent='Back to that day';
 
 // ---------- Passport
 let seen=store.get('passport',{});if(!seen||typeof seen!='object'||Array.isArray(seen))seen={};for(const a in seen)if(!by[a])delete seen[a];
 const RG=['Africa','Americas','Asia','Europe','Oceania','Antarctic'];
-function marks(){const n=Object.keys(seen).length,on=!!seen[cur?.a];$('passN').textContent=$('cnt').textContent=n;$('cntT').textContent=`of ${C.length} countries and territories explored`;
+/* stamping the country of the day finishes Atlas in the PUZLR daily set */
+function stampDay(){if(cur!=today||!seen[cur.a])return;const k=new Date(now.getTime()-now.getTimezoneOffset()*6e4).toISOString().slice(0,10),l=store.get('days',{});if(!l[k]){l[k]=cur.a;store.set('days',l)}}
+function marks(){stampDay();const n=Object.keys(seen).length,on=!!seen[cur?.a];$('passN').textContent=$('cnt').textContent=n;$('cntT').textContent=`of ${C.length} countries and territories explored`;
   $('stamp').textContent=on?'Stamped, remove':'Stamp passport';$('stamp').setAttribute('aria-pressed',on);
   $('regs').innerHTML=RG.map(r=>{const t=C.filter(c=>c.r==r),k=t.filter(c=>seen[c.a]).length;return`<li><span>${r}</span><i style="--w:${k/t.length*100}%"></i><span>${k}/${t.length}</span></li>`}).join('');
   $('stamps').innerHTML=Object.entries(seen).sort((x,y)=>y[1]-x[1]).map(([a,t],i)=>{const c=by[a];return`<button class="r${RG.indexOf(c.r)}" data-go="${a}" style="--r:${(a.charCodeAt(0)*7+a.charCodeAt(2)*3)%9-4}deg"><b>${esc(c.n.length>18?c.a:c.n)}</b>${esc(new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}</button>`}).join('')||'<p class="soft">Your first page is blank. Stamp the country above to start it, and it will turn gold on the map.</p>'}
@@ -463,7 +466,7 @@ $('stamp').onclick=()=>{const a=cur.a,t=seen[a];setSeen(a,t?0:Date.now());toast(
 $('passBtn').onclick=()=>$('passport').scrollIntoView({behavior:calm.matches?'auto':'smooth'});
 
 // ---------- Share
-$('share').onclick=async()=>{const c=cur,emoji=[...c.b].map(x=>String.fromCodePoint(127397+x.charCodeAt())).join(''),web=/^https?:$/.test(location.protocol)&&!/claude|localhost|127\./.test(location.hostname)?'\n'+location.href.split('#')[0]+'#'+c.a.toLowerCase():'';
+$('share').onclick=async()=>{const c=cur,emoji=[...c.b].map(x=>String.fromCodePoint(127397+x.charCodeAt())).join(''),web=/^https?:$/.test(location.protocol)&&!/claude|localhost|127\./.test(location.hostname)?'\n'+location.href.split(/[?#]/)[0]+'#'+c.a.toLowerCase():'';
   const t=`Atlas Daily${c==today?', '+longDate(now):''}\n${emoji} ${c.n}\nCapital: ${$('stats').querySelector('b').textContent}. Population: ${c.p?big(c.p):'none permanent'}.\nDid you know? ${facts(c)[0]||''}${web}`;
   try{await navigator.clipboard.writeText(t);toast('Copied, ready to paste')}catch{$('copyT').value=t;$('copyBox').hidden=false;$('copyT').focus();$('copyT').select()}};
 $('copyX').onclick=()=>$('copyBox').hidden=true;

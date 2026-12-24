@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%23ffd35c%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M10%205h20l8%208v30H10z%27/%3E%3Cpath%20d%3D%27M16%2019h16M16%2035h9%27/%3E%3Cpath%20d%3D%27M16%2027h16%27%20stroke-width%3D%277%27/%3E%3C/g%3E%3C/svg%3E">
+<script src="../puzlr.js?v=1"></script>
 <title>Redacted</title>
 <meta name="claude:search" content="Redacted is a daily word puzzle in the style of Redactle and Wordle. You guess words to uncover a censored story about history, nature, films and TV, games, inventions, crime, science or Minecraft, chosen by genre, then work out its secret title. It looks like a typed case file, with light and dark modes, stats and a share button.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -328,11 +329,13 @@ const STORE = 'redacted.v1';
 let save = {mode:'daily', daily:null, random:null, seen:[], theme:null, genre:'all', subs:SUBS.map(x => x[0]),
   stats:{played:0, won:0, guesses:0, streak:0, best:0, lastWin:null}};
 try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.stats) save = {...save, ...s}; } catch {}
-const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(save)); } catch {} };
+let past = null;
+const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(save)); if (past) localStorage.setItem('redacted:day:'+past.date, JSON.stringify(past)); } catch {} };
 
 /* ---------- Daily and random selection ---------- */
 const pad = n => String(n).padStart(2,'0');
-const dateKey = (d=new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const ARCHIVE = window.PUZLR?.day || null;  /* a past day opened from the PUZLR archive */
+const dateKey = d => { if (!d && ARCHIVE) return ARCHIVE; d ||= new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
 const dayNumber = key => Math.round(Date.parse(key+'T00:00:00Z')/864e5);
 const FIRST_DAY = dayNumber('2026-12-23');
 function seeded(seed){ return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t ^= t + Math.imul(t ^ t>>>7, 61|t); return ((t ^ t>>>14)>>>0)/4294967296; }; }
@@ -350,12 +353,17 @@ function dailyId(key){
   const list = shuffled(LIBRARY.filter(p => p.genre === DAILY_GENRES[mod(d,n)]), 2026);
   return list[mod(Math.floor(d/n), list.length)].id;
 }
-const todaysId = () => save.daily?.date === dateKey() ? save.daily.id : dailyId(dateKey());
+const todaysId = () => save.daily?.date === dateKey(new Date()) ? save.daily.id : dailyId(dateKey(new Date()));
 const inFilter = p => save.genre === 'all' || (p.genre === save.genre && (!p.sub || save.subs.includes(p.sub)));
 const inProgress = g => g && !g.done && g.guesses.length > 0;
 const newGame = (id, extra={}) => ({id, guesses:[], done:false, gaveUp:false, ...extra});
 function loadDaily(){
   const key = dateKey();
+  if (ARCHIVE) {
+    if (!past) try { past = JSON.parse(localStorage.getItem('redacted:day:'+key)); } catch {}
+    if (!past || !byId(past.id)) past = save.daily?.date === key && byId(save.daily.id) ? {...save.daily} : newGame(dailyId(key), {date:key});
+    return;
+  }
   if (!save.daily || save.daily.date !== key || !byId(save.daily.id)) save.daily = newGame(dailyId(key), {date:key});
 }
 function newRandom(){
@@ -378,7 +386,7 @@ function open(mode){
   save.mode = mode;
   if (mode === 'daily') loadDaily();
   else if (!save.random || !byId(save.random.id)) newRandom();
-  game = save[mode];
+  game = mode === 'daily' && ARCHIVE ? past : save[mode];
   puzzle = byId(game.id);
   titleTokens = tokenize(puzzle.title);
   bodyTokens = tokenize(puzzle.text);
@@ -419,7 +427,7 @@ function render(fresh){
   $('progress').textContent = `${censored.filter(isOpen).length} of ${censored.length} words uncovered`;
   const sub = puzzle.sub ? ` · ${SUBS.find(x => x[0] === puzzle.sub)[1]}` : '';
   $('badge').textContent = genreName(puzzle.genre) + sub;
-  $('badgeNote').textContent = save.mode === 'daily' ? "Today's surprise genre" : '';
+  $('badgeNote').textContent = save.mode === 'daily' ? (ARCHIVE ? 'From the archive' : "Today's surprise genre") : '';
 
   const daily = save.mode === 'daily';
   $('dailyBtn').setAttribute('aria-pressed', daily);
@@ -443,7 +451,7 @@ function render(fresh){
     $('resultHead').textContent = game.gaveUp ? 'File opened' : `Solved in ${plural(n,'guess','guesses')}`;
     const used = hints ? `${plural(hints,'hint','hints')} used.` : 'No hints used.';
     $('resultText').textContent = game.gaveUp ? `${used} Words in red are the ones you had not uncovered.`
-      : `${used} ${found} of your guesses found something.` + (daily ? ' A new daily file arrives at midnight.' : '');
+      : `${used} ${found} of your guesses found something.` + (daily && !ARCHIVE ? ' A new daily file arrives at midnight.' : '');
   }
   renderLog();
 }
@@ -516,7 +524,7 @@ function finish(gaveUp){
   const s = save.stats;
   s.played++;
   if (!gaveUp) { s.won++; s.guesses += tally().guesses; }
-  if (game.date) {
+  if (game.date && game !== past) {
     if (gaveUp) { s.streak = 0; s.lastWin = null; }
     else {
       s.streak = s.lastWin && dayNumber(game.date)-dayNumber(s.lastWin) === 1 ? s.streak+1 : 1;
@@ -597,7 +605,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') drawer(false); });
 $('helpBtn').onclick = () => $('helpDlg').showModal();
 $('statsBtn').onclick = () => {
   const s = save.stats;
-  const live = s.lastWin && dayNumber(dateKey())-dayNumber(s.lastWin) <= 1 ? s.streak : 0;
+  const live = s.lastWin && dayNumber(dateKey(new Date()))-dayNumber(s.lastWin) <= 1 ? s.streak : 0;
   $('figs').innerHTML = [[s.played,'Games played'],[s.won,'Games won'],[s.played?Math.round(s.won/s.played*100)+'%':'–','Win rate'],
     [s.won?(s.guesses/s.won).toFixed(1):'–','Average guesses'],[live,'Daily streak'],[s.best,'Best streak']]
     .map(([v,l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
@@ -615,7 +623,7 @@ themeLabel();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && save.mode === 'daily' && game.date !== dateKey()) open('daily'); });
 
 function start(kept){
-  open(save.mode === 'random' ? 'random' : 'daily');
+  open(save.mode === 'random' && !ARCHIVE ? 'random' : 'daily');
   if (kept && kept.typed) $('guess').value = kept.typed;
 }
 window.claude?.hot?.snapshot(() => ({typed: $('guess').value}));

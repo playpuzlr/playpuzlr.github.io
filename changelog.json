@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-24",
+    "title": "v1.4.1 Streaks and archive",
+    "changes": [
+      "Daily set: see how many of today’s games you’ve finished, and share them all as one result",
+      "Streaks: finish any puzzle each day to keep your streak going",
+      "Archive: every day you play earns an archive day, which opens all the puzzles from a day you missed",
+      "Add PUZLR to your Home Screen, with its own icon"
+    ]
+  },
+  {
+    "date": "2026-12-24",
     "title": "v1.4 Wordbridge",
     "changes": [
       "Wordbridge: get a goat across the gorge by building a bridge of words",
