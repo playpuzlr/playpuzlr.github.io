@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<script src="../puzlr.js?v=2"></script>
+<script src="../puzlr.js?v=3"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Krilliant">
@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#0b1a3a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/tilt-prism.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -56,10 +56,11 @@
 
   <section id="result" hidden>
     <div class="sheet">
-      <p id="rlabel"></p><h2 id="rdist"></h2><p id="rpts"></p><div id="rgems" class="gems" role="img"></div>
-      <div class="acts"><button class="cta" id="share">Share result</button><button class="second" id="again"></button><button class="second" id="home2">All worlds</button></div>
+      <p id="rlabel"></p><h2 id="rdist"></h2><div id="grade"><b id="pct"></b><div><strong id="rank"></strong><span id="rpts"></span></div></div><div class="meter"><div id="bar"></div></div><div id="rgems" class="gems" role="img"></div>
+      <div class="acts"><button class="cta" id="share">Share result</button><button class="second" id="again"></button><button class="second" id="home2">All worlds</button><a class="second" href="../">← Back to PUZLR</a></div>
       <p id="rmsg" role="status"></p>
       <ol id="list"></ol>
+      <section id="reveal"><h3 id="revealTitle"></h3><p>These all score 100 points.</p><ol id="gemlist"></ol></section>
     </div>
   </section>
 </div>
@@ -70,11 +71,11 @@
 <dialog id="how"><h2>How to play</h2>
   <p>Pick a world, then answer <b>seven questions</b>. Each one has lots of right answers, but you only give one. You have <b>30 seconds</b>, and you can keep trying until one is accepted. If you misspell something, we’ll ask what you meant.</p>
   <p>The less obvious your answer, the more points you score and the farther your krill travels:</p>
-  <ul><li><svg class="g t0" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Common</b> 30 points</li><li><svg class="g t1" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Rare</b> 60 points</li><li><svg class="g t2" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Legendary</b> 85 points</li><li><svg class="g t3" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>One in a Million</b> 100 points</li></ul>
-  <p>Every world has a new daily that’s the same for everyone, plus extra rounds to play whenever you like.</p>
+  <ul><li><svg class="g t0" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Common</b> 10 points</li><li><svg class="g t1" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Uncommon</b> 30 points</li><li><svg class="g t2" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Rare</b> 60 points</li><li><svg class="g t3" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Legendary</b> 85 points</li><li><svg class="g t4" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>One in a Million</b> 100 points</li></ul>
+  <p>Every world has a new daily that’s the same for everyone, plus extra rounds to play whenever you like. Finish a round to see all of its One in a Million answers.</p>
   <p class="small">Inspired by the daily trivia game Krillion, and not connected to it. The rarity of each answer is our own estimate.</p>
   <form method="dialog"><button class="second">Got it</button></form></dialog>
 <noscript>Krilliant needs JavaScript to run.</noscript>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

@@ -1,6 +1,17 @@
 [
   {
     "date": "2026-12-24",
+    "title": "v1.4.3 Krilliant improvements",
+    "changes": [
+      "New Uncommon tier. Answers now score 10, 30, 60, 85 or 100 points",
+      "The results screen shows your score as a percentage, and how good it was",
+      "Finish a round to see all of its One in a Million answers, on archive days too",
+      "Sound-alike spellings now get a “Did you mean?”, like Candy for Kandy",
+      "A button back to PUZLR when you finish"
+    ]
+  },
+  {
+    "date": "2026-12-24",
     "title": "v1.4.2 Rarer answers",
     "changes": [
       "Krilliant answers are now Common, Rare, Legendary or One in a Million",

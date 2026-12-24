@@ -83,7 +83,7 @@
     document.getElementById('puzlr-toast')?.remove();
     const t = document.createElement('div'); t.id = 'puzlr-toast'; t.setAttribute('role','status');
     t.style.cssText = 'position:fixed;inset:max(14px,env(safe-area-inset-top)) 0 auto;margin:0 auto;width:max-content;max-width:calc(100% - 28px);z-index:99;box-sizing:border-box;display:flex;gap:10px;align-items:center;padding:10px 18px 10px 12px;background:#ffd35c;color:#14232b;border:2.5px solid #14232b;border-radius:14px;box-shadow:4px 5px 0 #14232b;font:700 15px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;pointer-events:none';
-    t.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" style="flex:none" fill="#e8503a" stroke="#14232b" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2.500-5 .2 1.500 1 2.500 2 3C10 8 10 5 12 2Z"/></svg><span></span>';
+    t.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" style="flex:none;fill:#e8503a;stroke:#14232b;stroke-width:1.8;stroke-linejoin:round" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2.500-5 .2 1.500 1 2.500 2 3C10 8 10 5 12 2Z"/></svg><span></span>';
     t.lastChild.textContent = text; document.body.append(t);
     if (t.showPopover){ t.popover = 'manual'; t.showPopover(); }
     const calm = matchMedia('(prefers-reduced-motion:reduce)').matches || read('puzlr:settings')?.motion === false, slide = [{transform:'translateY(-90px)',opacity:0},{transform:'none',opacity:1}];
