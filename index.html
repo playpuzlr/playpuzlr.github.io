@@ -85,6 +85,16 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
     <span><b>Chronoline</b><small>Put history in the right order.</small><small class="num" data-num></small></span>
     <span class="go status" id="s-chronoline">Play</span>
   </a>
+  <a class="card" href="letterlock/" style="background:#9fdcae">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="21" width="28" height="22" rx="4"/><path d="M16 21v-7a8 8 0 0 1 16 0v7M24 29v6"/></svg>
+    <span><b>Letterlock</b><small>Crack the hidden word.</small><small class="num" data-since="2026-12-24"></small></span>
+    <span class="go status" id="s-letterlock">Play</span>
+  </a>
+  <a class="card" href="beacon/" style="background:#8fd3e8">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 20h10l4 23H15zM18 12h12v8H18zM15 43h18M5 9l6 3M43 9l-6 3M24 5v2"/></svg>
+    <span><b>Beacon</b><small>Place the lighthouses with pure logic.</small><small class="num" data-since="2026-12-24"></small></span>
+    <span class="go status" id="s-beacon">Play</span>
+  </a>
   <footer>New puzzles at midnight, your time.</footer>
 </main>
 
@@ -118,6 +128,13 @@ function update(){
 
   const r = read('redacted.v1')?.daily;
   mark('redacted', r?.date !== key ? '' : r.done ? 'done' : r.guesses?.length ? 'going' : '');
+
+  document.querySelectorAll('[data-since]').forEach(e => e.textContent = 'No. ' + (Math.round((Date.parse(key) - Date.parse(e.dataset.since))/864e5) + 1));
+
+  const words = [4,5,6].map(n => read(`letterlock:daily:${key}:${n}`)).filter(Boolean);
+  mark('letterlock', words.some(w => w.done) ? 'done' : words.some(w => w.guesses?.length) ? 'going' : '');
+  const lit = read(`beacon:daily:${key}`);
+  mark('beacon', lit?.done ? 'done' : lit?.marks?.some(Boolean) ? 'going' : '');
 
   const runs = ['all','h','s','i','w'].map(c => read(`chronoline:run:daily:${key}:${c}`)).filter(Boolean);
   mark('chronoline', runs.some(s => s.lives <= 0 || s.i >= s.deck?.length) ? 'done' : runs.some(s => s.i > 0) ? 'going' : '');

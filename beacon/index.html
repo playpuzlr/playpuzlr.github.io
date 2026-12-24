@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%238fd3e8%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M19%2020h10l4%2023H15zM18%2012h12v8H18zM15%2043h18M5%209l6%203M43%209l-6%203M24%205v2%27/%3E%3C/g%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beacon</title>
+<meta name="description" content="A daily and unlimited logic puzzle: one lighthouse in every row, column and region.">
+<style>
+:root{color-scheme:light;--bg:#f7f4ec;--ink:#14232b;--muted:#5d6b72;--sheet:#fff;--line:#b9bfbc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#11191e;--ink:#f0ede4;--muted:#9fadb4;--sheet:#1b262d;--line:#40505a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#11191e;--ink:#f0ede4;--muted:#9fadb4;--sheet:#1b262d;--line:#40505a}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:10px 10px 24px}
+main{max-width:520px;margin:0 auto;text-align:center}
+button{font:inherit;color:inherit;background:var(--sheet);border:1.5px solid var(--line);border-radius:8px;cursor:pointer;padding:6px 12px;touch-action:manipulation}
+button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.top a{color:var(--muted);padding:6px 0}
+h1{font-size:40px;line-height:1.1;font-weight:900;letter-spacing:-.03em}
+.sub{color:var(--muted);font-size:14px;border-bottom:4px double var(--ink);padding-bottom:8px;margin-bottom:10px}
+.row{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.msg{min-height:44px;font-weight:700;display:grid;place-items:center}
+dialog{margin:auto;width:min(400px,calc(100% - 28px));padding:22px;background:var(--sheet);color:var(--ink);border:2.5px solid var(--ink);border-radius:16px;text-align:left}
+dialog::backdrop{background:rgb(5 10 14/.6)}
+dialog h2{margin-bottom:8px}
+dialog p{margin-bottom:10px}
+
+#grid{display:grid;width:min(100%,440px);margin:0 auto;aspect-ratio:1;border:3px solid #14232b;border-radius:6px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.c{position:relative;border:0;border-radius:0;padding:0;border-right:1px solid #14232b55;border-bottom:1px solid #14232b55;color:#14232b;display:grid;place-items:center}
+.c.bt{border-top:3px solid #14232b}.c.bl{border-left:3px solid #14232b}
+.c svg{width:68%;height:68%;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.c.x::after{content:"×";font-size:26px;opacity:.6;pointer-events:none}
+.c.bad{background-image:repeating-linear-gradient(45deg,#d8352799 0 5px,transparent 5px 11px)}
+.c.hint{box-shadow:inset 0 0 0 4px #14232b}
+#info{display:flex;justify-content:space-between;width:min(100%,440px);margin:0 auto 6px;font-variant-numeric:tabular-nums;font-weight:700}
+#tools{margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="../">← PUZLR</a><button id="helpBtn">How to play</button></div>
+<h1>Beacon</h1>
+<p class="sub">Light the sea: one lighthouse in every row, column and region.</p>
+<div class="row" id="modes"><button data-mode="daily">Daily</button><button data-mode="unlimited">Unlimited</button></div>
+<div class="row" id="sizes"><button data-size="6">Calm 6×6</button><button data-size="7">Breezy 7×7</button><button data-size="8">Stormy 8×8</button></div>
+<div id="info"><span id="label"></span><span id="time"></span></div>
+<div id="grid"></div>
+<div class="msg" id="msg" role="status" aria-live="polite"></div>
+<div class="row" id="tools"><button id="undoBtn">Undo</button><button id="hintBtn">Hint</button><button id="clearBtn">Clear</button><button id="shareBtn">Share</button><button id="nextBtn">New puzzle</button></div>
+<dialog id="help"><h2>How to play</h2>
+<p>Place one lighthouse in every <b>row</b>, every <b>column</b> and every coloured <b>region</b>.</p>
+<p>Lighthouses can <b>never touch</b>, not even at a corner.</p>
+<p>Tap once to mark ×, again to place a lighthouse, again to clear. Drag to mark several squares. Red stripes show a broken rule.</p>
+<p>Every puzzle has one solution and can be solved by logic, with no guessing.</p>
+<form method="dialog"><button>Start</button></form></dialog>
+</main>
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const store = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const pad = n => String(n).padStart(2,'0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const dayNo = key => Math.round((Date.parse(key) - Date.parse('2026-12-24'))/864e5) + 1;
+function rng(str){ let h = 2166136261; for (const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h,16777619); }
+  return () => { h = h+0x6D2B79F5|0; let t = Math.imul(h^h>>>15,1|h); t ^= t+Math.imul(t^t>>>7,61|t); return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffle(a,r){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+async function share(text){
+  try { await navigator.clipboard.writeText(text); say('Result copied.'); }
+  catch { prompt('Copy your result:', text); }
+}
+/* follow the theme chosen on the homepage */
+const home = read('puzlr:settings'); if (home?.theme) document.documentElement.dataset.theme = home.theme;
+
+/* ---------- generator: a puzzle is kept only if the logic solver can finish it, so it has one solution ---------- */
+const near = (a,b,n) => Math.abs((a/n|0)-(b/n|0)) <= 1 && Math.abs(a%n-b%n) <= 1;
+const clash = (a,b,n,reg) => a !== b && ((a/n|0) === (b/n|0) || a%n === b%n || reg[a] === reg[b] || near(a,b,n));
+function solvable(n, reg){
+  const N = n*n, T = new Uint8Array(N*N), hits = [];
+  for (let a=0;a<N;a++) { hits.push([]); for (let b=0;b<N;b++) if (clash(a,b,n,reg)) { T[a*N+b] = 1; hits[a].push(b); } }
+  const units = [...Array(3*n)].map(() => []);
+  for (let c=0;c<N;c++) { units[c/n|0].push(c); units[n+c%n].push(c); units[2*n+reg[c]].push(c); }
+  const state = new Uint8Array(N); /* 0 open, 1 ruled out, 2 lighthouse */
+  let placed = 0, moved = true;
+  while (moved && placed < n) {
+    moved = false;
+    for (const u of units) {
+      let first = -1, count = 0, done = false;
+      for (const c of u) { if (state[c] === 2) { done = true; break; } if (!state[c]) { if (first < 0) first = c; count++; } }
+      if (done) continue;
+      if (!count) return false;
+      if (count === 1) { state[first] = 2; placed++; moved = true; for (const d of hits[first]) if (!state[d]) state[d] = 1; }
+      else next: for (const d of hits[first]) {  /* a square that clashes with every place left in a unit is ruled out */
+        if (state[d]) continue;
+        for (const c of u) if (!state[c] && (c === d || !T[c*N+d])) continue next;
+        state[d] = 1; moved = true;
+      }
+    }
+  }
+  return placed === n;
+}
+function generate(n, seed){
+  const r = rng(seed);
+  for (let attempt=0; attempt<20000; attempt++) {
+    let cols;
+    do cols = shuffle([...Array(n).keys()], r); while (cols.some((c,i) => i && Math.abs(c-cols[i-1]) < 2));
+    const reg = Array(n*n).fill(-1), sol = cols.map((c,i) => i*n+c);
+    sol.forEach((c,i) => reg[c] = i);
+    const beside = c => [c%n ? c-1 : -1, c%n < n-1 ? c+1 : -1, c-n, c+n].filter(d => d >= 0 && d < n*n);
+    const grow = shuffle([...Array(n).keys()], r).map((id,i) => [id, i < 2 ? .15 : .4 + r()]);
+    let free = n*n-n;
+    while (free) {
+      let pick = r()*grow.reduce((s,g) => s+g[1], 0), id = grow[0][0];
+      for (const [g,w] of grow) { if ((pick -= w) <= 0) { id = g; break; } }
+      const edge = [];
+      reg.forEach((v,c) => { if (v === id) beside(c).forEach(d => { if (reg[d] < 0) edge.push(d); }); });
+      if (edge.length) { reg[edge[Math.floor(r()*edge.length)]] = id; free--; }
+    }
+    if (solvable(n, reg)) return {reg, sol};
+  }
+  return null;
+}
+
+/* ---------- game ---------- */
+const COLORS = ['#ffd35c','#ff9f8a','#c9b6ff','#9fdcae','#8fd3e8','#f6b4d8','#e6d3b0','#c4d86a'];
+const HOUSE = '<svg viewBox="0 0 48 48"><path d="M19 20h10l4 23H15zM18 12h12v8H18zM15 43h18M5 9l6 3M43 9l-6 3M24 5v2"/></svg>';
+const prefs = {mode:'daily', size:7, ...read('beacon:prefs')};
+let g, puzzle, key, n, history = [], hinted = -1;
+const say = t => $('msg').textContent = t;
+const clock = s => `${s/60|0}:${pad(s%60)}`;
+const save = () => store(key, g);
+function fresh(){ return {seed: prefs.mode === 'daily' ? `beacon:${today()}` : `beacon:${Date.now()}:${Math.random()}`, date: today(), size: prefs.mode === 'daily' ? 7 : prefs.size, marks: null, secs:0, hints:0, done:false}; }
+function load(another){
+  store('beacon:prefs', prefs);
+  key = prefs.mode === 'daily' ? `beacon:daily:${today()}` : `beacon:unlimited:${prefs.size}`;
+  g = (!another && read(key)) || fresh();
+  n = g.size;
+  puzzle = generate(n, g.seed);
+  if (!puzzle) { g = fresh(); g.seed += ':retry'; puzzle = generate(n, g.seed); }
+  g.marks ||= Array(n*n).fill(0); /* 0 empty, 1 cross, 2 lighthouse */
+  history = []; hinted = -1;
+  build(); save(); render();
+  say(g.done ? `All lit in ${clock(g.secs)}!` : '');
+}
+function build(){
+  const {reg} = puzzle;
+  $('grid').style.gridTemplate = `repeat(${n},1fr) / repeat(${n},1fr)`;
+  $('grid').innerHTML = reg.map((id,c) => `<button class="c ${c>=n && reg[c-n]!==id?'bt':''} ${c%n && reg[c-1]!==id?'bl':''}" data-c="${c}" style="background-color:${COLORS[id]}"></button>`).join('');
+}
+function broken(){
+  const on = g.marks.flatMap((v,c) => v === 2 ? [c] : []);
+  return new Set(on.filter(a => on.some(b => clash(a,b,n,puzzle.reg))));
+}
+function render(){
+  const bad = broken();
+  [...$('grid').children].forEach((el,c) => {
+    const v = g.marks[c];
+    el.classList.toggle('x', v === 1); el.classList.toggle('bad', bad.has(c)); el.classList.toggle('hint', c === hinted);
+    if (!!el.firstChild !== (v === 2)) el.innerHTML = v === 2 ? HOUSE : '';
+    el.setAttribute('aria-label', `Row ${(c/n|0)+1}, column ${c%n+1}, region ${puzzle.reg[c]+1}: ${['empty','crossed','lighthouse'][v]}${bad.has(c)?', breaks a rule':''}`);
+  });
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === prefs.mode));
+  document.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.size === prefs.size));
+  $('sizes').hidden = prefs.mode === 'daily';
+  $('nextBtn').hidden = prefs.mode === 'daily';
+  $('shareBtn').hidden = !g.done;
+  $('undoBtn').disabled = g.done || !history.length;
+  $('hintBtn').disabled = $('clearBtn').disabled = g.done;
+  $('label').textContent = prefs.mode === 'daily' ? `Daily No. ${dayNo(g.date)}` : 'Unlimited';
+  $('time').textContent = clock(g.secs);
+}
+function check(){
+  const on = g.marks.filter(v => v === 2).length;
+  if (on === n && !broken().size) { g.done = true; hinted = -1; say(`All lit in ${clock(g.secs)}!`); }
+  else say('');
+  save(); render();
+}
+let paint = null;
+function set(c, v){ if (g.marks[c] !== v) { history.push([c, g.marks[c]]); g.marks[c] = v; } }
+function tap(c){ hinted = -1; set(c, (g.marks[c]+1)%3); check(); }
+$('grid').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.c'); if (!el || g.done || e.button > 0) return;
+  paint = {start:+el.dataset.c, dragged:false};
+});
+addEventListener('pointermove', e => {
+  if (!paint) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('.c'); if (!el) return;
+  const c = +el.dataset.c;
+  if (c === paint.start && !paint.dragged) return;
+  if (!paint.dragged) { paint.dragged = true; if (!g.marks[paint.start]) set(paint.start, 1); }
+  if (!g.marks[c]) set(c, 1);
+  render();
+});
+addEventListener('pointerup', () => { if (!paint) return; const p = paint; paint = null; if (p.dragged) { save(); render(); } else tap(p.start); });
+addEventListener('pointercancel', () => paint = null);
+$('grid').addEventListener('click', e => { const el = e.target.closest('.c'); if (el && e.detail === 0 && !g.done) tap(+el.dataset.c); }); /* keyboard */
+$('undoBtn').onclick = () => { const last = history.pop(); if (last) { g.marks[last[0]] = last[1]; hinted = -1; check(); } };
+$('clearBtn').onclick = () => { g.marks.forEach((v,c) => set(c,0)); hinted = -1; check(); };
+$('hintBtn').onclick = () => {
+  const wrong = g.marks.findIndex((v,c) => v === 2 && !puzzle.sol.includes(c));
+  const missed = g.marks.findIndex((v,c) => v === 1 && puzzle.sol.includes(c));
+  g.hints++;
+  let text;
+  if (wrong >= 0) { set(wrong,1); hinted = wrong; text = 'That lighthouse was in the wrong place.'; }
+  else if (missed >= 0) { set(missed,0); hinted = missed; text = 'You crossed out a square that needs a second look.'; }
+  else { const c = puzzle.sol.find(c => g.marks[c] !== 2); set(c,2); hinted = c; text = 'A lighthouse goes here.'; }
+  check(); if (!g.done) say(text);
+};
+$('modes').onclick = e => { const b = e.target.closest('button'); if (b) { prefs.mode = b.dataset.mode; load(); } };
+$('sizes').onclick = e => { const b = e.target.closest('button'); if (b) { prefs.size = +b.dataset.size; load(); } };
+$('nextBtn').onclick = () => load(true);
+$('shareBtn').onclick = () => share(`Beacon ${prefs.mode === 'daily' ? 'No. '+dayNo(g.date) : 'Unlimited'} · ${n}×${n}\n🗼 All lit in ${clock(g.secs)}\n${g.hints ? '💡 Hints: '+g.hints : 'No hints'}\n${location.href.split(/[?#]/)[0]}`);
+setInterval(() => {
+  if (document.hidden || g.done || $('help').open || !g.marks.some(Boolean)) return;
+  g.secs++; save(); $('time').textContent = clock(g.secs);
+}, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && prefs.mode === 'daily' && g.date !== today()) load(); });
+load();
+$('helpBtn').onclick = () => $('help').showModal();
+</script>
+</body>
+</html>
