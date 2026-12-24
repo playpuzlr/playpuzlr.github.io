@@ -2,29 +2,89 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PUZLR</title>
+<meta name="description" content="Small games to play every day.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2314232b'/><text x='16' y='23' font-family='Arial' font-size='20' font-weight='bold' text-anchor='middle' fill='%23ffd35c'>P</text></svg>">
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:48px 16px;background:#bfe9ec;color:#10232b;font:18px/1.5 system-ui,sans-serif}
-main{max-width:760px;margin:auto;text-align:center}
-h1{font-size:48px;line-height:1.05;margin:0 0 8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:32px}
-a{display:block;min-height:180px;padding:36px 20px;border:3px solid #10232b;border-radius:18px;box-shadow:6px 6px 0 #10232b;color:inherit;text-decoration:none}
-a:hover,a:focus-visible{transform:translate(-2px,-2px);box-shadow:9px 9px 0 #10232b}
-a b{display:block;font-size:30px}
+:root{--bg:#f7f4ec;--ink:#14232b;--muted:#5d6b72;--shadow:#14232b}
+@media (prefers-color-scheme:dark){:root{--bg:#11191e;--ink:#f0ede4;--muted:#9fadb4;--shadow:#000}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:32px 18px}
+main{max-width:640px;margin:0 auto}
+header{border-bottom:4px double var(--ink);padding-bottom:16px;margin-bottom:22px;text-align:center}
+h1{font-size:clamp(48px,14vw,76px);line-height:1;letter-spacing:-.04em;font-weight:900}
+header p{color:var(--muted)}
+.date{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;border-top:1px solid var(--ink);margin-top:14px;padding-top:12px;font-weight:700}
+.date span:last-child{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.card{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:18px;margin-bottom:16px;border:2.5px solid #14232b;border-radius:16px;box-shadow:5px 6px 0 var(--shadow);color:#14232b;text-decoration:none;transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translate(-2px,-2px);box-shadow:7px 8px 0 var(--shadow)}
+.card:active{transform:translate(3px,4px);box-shadow:2px 2px 0 var(--shadow)}
+.card:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.card svg{width:56px;height:56px;fill:none;stroke:#14232b;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.card b{display:block;font-size:24px;line-height:1.2}
+.card small{display:block;font-size:14px}
+.num{font-weight:700;margin-top:4px}
+.go{border:2px solid #14232b;border-radius:99px;padding:5px 14px;font-weight:700;font-size:14px;background:#fff;white-space:nowrap}
+.go.done{background:#14232b;color:#fff}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
+@media (max-width:420px){.card{grid-template-columns:40px minmax(0,1fr);gap:6px 12px;padding:14px}.card svg{width:40px;height:40px}.go{grid-column:2;justify-self:start}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
 <body>
 <main>
-  <h1>PUZLR</h1>
-  <p>Small games to play every day.</p>
-  <div class="grid">
-    <!-- To add a puzzle: copy one <a> line and change the folder, colour and words -->
-    <a href="redacted/" style="background:#ffd35c"><b>Redacted</b>Uncover the hidden words.</a>
-    <a href="atlas/" style="background:#ff9f8a"><b>Atlas Daily</b>A new country every day.</a>
-    <a href="chronoline/" style="background:#c9b6ff"><b>Chronoline</b>Put history in the right order.</a>
-  </div>
+  <header>
+    <h1>PUZLR</h1>
+    <p>Small games to play every day.</p>
+    <div class="date"><span id="date"></span><span id="next"></span></div>
+  </header>
+  <!-- To add a puzzle: copy one card, then change the link, colour, icon and text. -->
+  <a class="card" href="redacted/" style="background:#ffd35c">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 5h20l8 8v30H10z"/><path d="M16 19h16M16 34h9" /><path d="M16 27h16" stroke-width="7"/></svg>
+    <span><b>Redacted</b><small>Uncover the hidden words.</small><small class="num" data-num></small></span>
+    <span class="go" id="s-redacted">Play</span>
+  </a>
+  <a class="card" href="atlas/" style="background:#ff9f8a">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="M5 24h38M24 5c-13 11-13 27 0 38M24 5c13 11 13 27 0 38"/></svg>
+    <span><b>Atlas Daily</b><small>A new country every day.</small></span>
+    <span class="go">Explore</span>
+  </a>
+  <a class="card" href="chronoline/" style="background:#c9b6ff">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 5v38"/><circle cx="13" cy="12" r="4" fill="#14232b"/><circle cx="13" cy="24" r="4" fill="#14232b"/><circle cx="13" cy="36" r="4" fill="#14232b"/><path d="M23 12h18M23 24h12M23 36h18"/></svg>
+    <span><b>Chronoline</b><small>Put history in the right order.</small><small class="num" data-num></small></span>
+    <span class="go" id="s-chronoline">Play</span>
+  </a>
+  <footer>New puzzles at midnight, your time.</footer>
 </main>
+<script>
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+function mark(id, state){
+  const el = $('s-'+id);
+  el.textContent = state === 'done' ? '✓ Played' : state === 'going' ? 'Continue' : 'Play';
+  el.classList.toggle('done', state === 'done');
+}
+function update(){
+  const now = new Date();
+  const key = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+  $('date').textContent = now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const mins = Math.ceil((new Date(now.getFullYear(),now.getMonth(),now.getDate()+1) - now)/60000);
+  $('next').textContent = `Next puzzle in ${Math.floor(mins/60)}h ${pad(mins%60)}m`;
+  const no = Math.round((Date.parse(key) - Date.parse('2026-12-23'))/864e5) + 1;
+  document.querySelectorAll('[data-num]').forEach(e => e.textContent = 'No. ' + no);
+
+  const r = read('redacted.v1')?.daily;
+  mark('redacted', r?.date !== key ? '' : r.done ? 'done' : r.guesses?.length ? 'going' : '');
+
+  const runs = ['all','h','s','i','w'].map(c => read(`chronoline:run:daily:${key}:${c}`)).filter(Boolean);
+  mark('chronoline', runs.some(s => s.lives <= 0 || s.i >= s.deck?.length) ? 'done' : runs.some(s => s.i > 0) ? 'going' : '');
+}
+update();
+setInterval(update, 15000);
+addEventListener('pageshow', update);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });
+</script>
 </body>
 </html>
