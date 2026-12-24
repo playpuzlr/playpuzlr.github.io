@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-24",
+    "title": "v1.4 Wordbridge",
+    "changes": [
+      "Wordbridge: get a goat across the gorge by building a bridge of words",
+      "Classic mode changes one letter at a time, and Creative mode links one idea to the next",
+      "A new daily in both modes, plus unlimited bridges",
+      "Every game now has a button back to PUZLR"
+    ]
+  },
+  {
+    "date": "2026-12-24",
     "title": "v1.3.1 Did you mean?",
     "changes": [
       "Krilliant now asks what you meant when you misspell an answer"

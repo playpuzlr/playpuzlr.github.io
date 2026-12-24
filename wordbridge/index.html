@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Wordbridge</title>
+<meta name="description" content="Build a bridge from one word to another, one letter or one idea at a time.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header>
+  <a class="chip" href="../">← PUZLR</a><span class="grow"></span>
+  <button class="chip icon" id="sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="on" d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="off" d="m17 9 5 6M22 9l-5 6"/></svg></button>
+  <button class="chip" id="help">How to play</button>
+</header>
+<h1>Wordbridge</h1>
+<div id="scene"></div>
+<main>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Mode"><button data-m="classic">Classic</button><button data-m="creative">Creative</button></div>
+    <div class="seg quiet" role="group" aria-label="Puzzle"><button data-p="daily">Daily</button><button data-p="unlimited">Unlimited</button></div>
+  </div>
+  <p class="info"><span id="info"></span><span id="count"></span></p>
+  <ol id="chain" aria-label="Your bridge so far"></ol>
+  <section id="wait" hidden><p id="waitText"></p><button class="cta" id="retry" hidden>Try again</button></section>
+  <section id="dock" hidden>
+    <div class="note"><p id="msg" role="status" aria-live="polite"></p><button id="leap" hidden>Leap anyway <small>once per bridge</small></button></div>
+    <div id="classic"><div id="now" role="group" aria-label="Your word. Choose a letter to change"></div><div id="aim" role="img"></div><div id="keys"></div></div>
+    <div id="creative" hidden>
+      <p class="ask">What links <b id="from"></b> towards <b id="to"></b>?</p>
+      <form id="form" autocomplete="off"><input id="input" aria-label="Your next word" placeholder="Type a linked word" maxlength="24" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button aria-label="Lay plank">Lay it</button></form>
+      <p id="warm"><i></i><i></i><i></i><i></i><span></span></p>
+    </div>
+    <div class="tools"><button id="undo">Undo</button><button id="hint">Hint</button><button id="give">Give up</button></div>
+  </section>
+  <section id="end" hidden><h2 id="title"></h2><p id="score"></p><p id="route"></p><div class="acts"><button class="cta" id="share">Share result</button><button class="cta two" id="more"></button></div><p id="copied" role="status"></p></section>
+</main>
+<dialog id="how"><h2>How to play</h2>
+  <p>Get Pip the goat across the gorge. Every word you play lays a plank, and it has to follow from the word before.</p>
+  <h3>Classic</h3><p>Change one letter at a time. Every step must be a real word.</p><p class="eg"><span>co<b>l</b>d</span><span>co<b>r</b>d</span><span>c<b>a</b>rd</span><span><b>w</b>ard</span><span>war<b>m</b></span></p>
+  <h3>Creative</h3><p>Jump from idea to idea. Any word that’s linked to the last one will hold, and the goat runs across as soon as your word links to the target.</p><p class="eg night"><span>shell</span><span>sea</span><span>storm</span><span>thunder</span></p>
+  <p>If we don’t see your link, you can make one <b>leap of faith</b> per bridge.</p>
+  <p><b>Par</b> is the length of our route. Match it for a ⭐ or beat it for a 👑. Undo is free.</p>
+  <form method="dialog"><button class="cta">Got it</button></form></dialog>
+<noscript>Wordbridge needs JavaScript to run.</noscript>
+<script src="app.js?v=1"></script>
+</body>
+</html>
