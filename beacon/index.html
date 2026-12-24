@@ -3,236 +3,142 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%238fd3e8%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M19%2020h10l4%2023H15zM18%2012h12v8H18zM15%2043h18M5%209l6%203M43%209l-6%203M24%205v2%27/%3E%3C/g%3E%3C/svg%3E">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../puzlr.js?v=5"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1b3f">
+<script src="../puzlr.js?v=6"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Beacon">
 <meta property="og:description" content="Place the lighthouses using pure logic. A new puzzle every day.">
 <meta property="og:url" content="https://playpuzlr.github.io/beacon/">
-<meta property="og:image" content="https://playpuzlr.github.io/previews/beacon.png">
+<meta property="og:image" content="https://playpuzlr.github.io/previews/beacon.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Beacon on PUZLR">
 <meta name="twitter:card" content="summary_large_image">
 <title>Beacon</title>
-<meta name="description" content="A daily and unlimited logic puzzle: one lighthouse in every row, column and region.">
+<meta name="description" content="Light up the night sea. A daily and unlimited logic puzzle: one lighthouse in every row, column and region.">
+<link rel="preload" href="fonts/swashed.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:light;--bg:#f7f4ec;--ink:#14232b;--muted:#5d6b72;--sheet:#fff;--line:#b9bfbc}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#11191e;--ink:#f0ede4;--muted:#9fadb4;--sheet:#1b262d;--line:#40505a}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#11191e;--ink:#f0ede4;--muted:#9fadb4;--sheet:#1b262d;--line:#40505a}
-*{box-sizing:border-box;margin:0}
-[hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:10px 10px 24px}
-main{max-width:520px;margin:0 auto;text-align:center}
-button{font:inherit;color:inherit;background:var(--sheet);border:1.5px solid var(--line);border-radius:8px;cursor:pointer;padding:6px 12px;touch-action:manipulation}
-button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.top{display:flex;justify-content:space-between;align-items:center;font-size:14px}
-.top a{color:var(--ink);background:var(--sheet);border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;text-decoration:none}
-h1{font-size:40px;line-height:1.1;font-weight:900;letter-spacing:-.03em}
-.sub{color:var(--muted);font-size:14px;border-bottom:4px double var(--ink);padding-bottom:8px;margin-bottom:10px}
-.row{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.msg{min-height:44px;font-weight:700;display:grid;place-items:center}
-dialog{margin:auto;width:min(400px,calc(100% - 28px));padding:22px;background:var(--sheet);color:var(--ink);border:2.5px solid var(--ink);border-radius:16px;text-align:left}
-dialog::backdrop{background:rgb(5 10 14/.6)}
-dialog h2{margin-bottom:8px}
-dialog p{margin-bottom:10px}
+@font-face{font-family:Swashed;src:url(fonts/swashed.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Sansita;font-weight:400;src:url(fonts/sansita-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Sansita;font-weight:700;src:url(fonts/sansita-700.woff2) format("woff2");font-display:swap}
+:root{--night:#0c1b3f;--deep:#0b2b4c;--foam:#e6f6ff;--lamp:#ffd75e;--red:#e0483a;--pz:#e0483a;--hz:172px;color-scheme:light}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html{background:#0a2340}
+body{position:relative;min-height:100dvh;color:#fff;font:400 17px/1.3 Sansita,"Trebuchet MS",system-ui,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button,a{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 
-#grid{display:grid;width:min(100%,440px);margin:0 auto;aspect-ratio:1;border:3px solid #14232b;border-radius:6px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-.c{position:relative;border:0;border-radius:0;padding:0;border-right:1px solid #14232b55;border-bottom:1px solid #14232b55;color:#14232b;display:grid;place-items:center}
-.c.bt{border-top:3px solid #14232b}.c.bl{border-left:3px solid #14232b}
-.c svg{width:68%;height:68%;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.c.x::after{content:"×";font-size:26px;opacity:.6;pointer-events:none}
-.c.bad{background-image:repeating-linear-gradient(45deg,#d8352799 0 5px,transparent 5px 11px)}
-.c.hint{box-shadow:inset 0 0 0 4px #14232b}
-#info{display:flex;justify-content:space-between;width:min(100%,440px);margin:0 auto 6px;font-variant-numeric:tabular-nums;font-weight:700}
-#tools{margin-top:12px}
+/* ---- the scene: night over the sea, and the dawn waiting behind it ---- */
+#scene{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#0a2340}
+.sky,.sea{position:absolute;left:0;right:0;transition:opacity 2.6s ease}
+.sky{top:0;height:var(--hz)}.sea{top:var(--hz);bottom:0}
+.sky.n{background:linear-gradient(#081330,#142c63 62%,#2f5590)}.sky.d{background:linear-gradient(#5b7fc4,#f49a86 62%,#ffd08a);opacity:0}
+.sea.n{background:linear-gradient(#1b4a78,#103458 130px,#0a2340 560px)}.sea.d{background:linear-gradient(#f0a37f,#3e8fa8 90px,#1d6484 420px,#144c6b);opacity:0}
+.dawn .d{opacity:1}.dawn #stars,.dawn #moon{opacity:0}
+#stars{position:absolute;inset:0 0 auto;height:var(--hz);transition:opacity 2s;background:radial-gradient(circle,#fff 0 1.2px,#0000 1.7px) 20px 34px/137px 91px,radial-gradient(circle,#cfe2ff 0 .9px,#0000 1.4px) 70px 12px/89px 67px,radial-gradient(circle,#fff 0 1.7px,#0000 2.3px) 110px 58px/211px 123px;-webkit-mask:linear-gradient(#000 55%,#0000);mask:linear-gradient(#000 55%,#0000)}
+#moon{position:absolute;left:calc(50% + min(20vw,96px));top:70px;width:30px;height:30px;border-radius:50%;box-shadow:inset -9px 3px 0 #fdf3cf;rotate:18deg;transition:opacity 2s}
+#sun{position:absolute;left:50%;top:var(--hz);width:104px;height:104px;margin-left:-52px;border-radius:50%;background:#fff0b8;box-shadow:0 0 50px 20px #ffe3a0a0;translate:0 10px;opacity:0;transition:translate 3s cubic-bezier(.2,.7,.3,1),opacity 1s}
+.dawn #sun{translate:0 -66px;opacity:1}
+#wave{position:absolute;left:-20px;right:-20px;top:calc(var(--hz) - 1px);height:200px;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='30' fill='none' stroke='%23cfeaff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M8 9q7 6 14 0t14 0M58 23q6 5 12 0t12 0'/%3E%3C/svg%3E") 0 6px;-webkit-mask:linear-gradient(#000,#0000);mask:linear-gradient(#000,#0000);animation:drift 7s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(20px)}}
+/* the headland runs from the lighthouse to the edge of the window */
+#cape{position:absolute;left:calc(50% + min(24vw,130px));right:0;top:calc(var(--hz) - 52px);height:60px;color:#0a1730}
+#cape svg{position:absolute;inset:0 auto auto 0;height:60px;width:150px}#cape::after{content:"";position:absolute;left:149px;right:0;top:15px;bottom:4px;background:currentColor}
+#cape,.dawn #cape{transition:color 2.6s}.dawn #cape{color:#3d4a5e}
+#tower{position:absolute;left:calc(50% + min(24vw,130px) + 40px);top:calc(var(--hz) - 124px);width:46px;height:92px}
+#beam{position:absolute;left:calc(50% + min(24vw,130px) + 63px);top:calc(var(--hz) - 150px);width:min(70vw,620px);height:86px;transform-origin:0 50%;background:linear-gradient(90deg,#fff3b8d9,#fff3b800);clip-path:polygon(0 46%,100% 0,100% 100%,0 54%);animation:sweep 5s ease-in-out infinite alternate;transition:opacity 2s;opacity:.75}
+@keyframes sweep{from{transform:scaleX(-1)}to{transform:scaleX(1)}}.dawn #beam{opacity:0}
+/* a boat turns up for every lighthouse you light */
+.boat{position:absolute;top:calc(var(--hz) - 17px);left:calc(50% - min(45vw,250px) + var(--x)*min(66vw,370px));width:26px;height:24px;translate:-46vw 0;opacity:0;transition:translate 1.8s cubic-bezier(.2,.7,.3,1),opacity .6s}
+.boat.on{translate:0 0;opacity:1}.boat svg{display:block;width:100%;height:100%;animation:bob 2.6s ease-in-out infinite alternate;animation-delay:calc(var(--x)*-3s)}@keyframes bob{from{transform:rotate(-5deg)}to{transform:translateY(2px) rotate(5deg)}}
+.dawn .boat{scale:1.3;transform-origin:50% 100%;translate:0 2px;transition-delay:calc(var(--x)*.5s)}
+
+/* ---- page ---- */
+main{position:relative;width:min(500px,100%);margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 10px max(16px,env(safe-area-inset-bottom));text-align:center}
+.top{display:flex;gap:8px;align-items:center}.top .grow{flex:1}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;border-radius:21px;background:#071429c9;color:#fff;font-weight:700;font-size:16px}
+.chip:hover{background:#071429}.chip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.chip.icon{width:42px;padding:0}.chip:disabled{opacity:.45;cursor:default}
+.mute .off,.mute[aria-pressed=false] .on{display:none}.mute[aria-pressed=false] .off{display:inline}
+header{height:calc(var(--hz) - 50px);text-align:left;padding:14px 4px 0}
+h1{font:400 clamp(44px,14vw,60px)/.95 Swashed,Sansita,cursive;text-shadow:0 3px 0 #07142990}
+#label{font-size:16px;margin-top:3px;text-shadow:0 1px 4px #071429}
+.pickers{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 10px}
+.seg{display:flex;background:#071429c9;border-radius:21px;padding:3px}
+.seg button{background:none;border-radius:18px;min-height:36px;padding:0 13px;font-size:16px;color:#fff}
+.seg button[aria-pressed=true]{background:var(--lamp);color:#1d2440;font-weight:700}
+
+/* ---- the sea chart ---- */
+#board{position:relative;width:min(100%,440px,max(300px,100dvh - var(--hz) - 196px));margin:0 auto;aspect-ratio:1;border-radius:16px;overflow:hidden;box-shadow:0 0 0 4px var(--foam),0 14px 30px #0007;background:var(--deep)}
+#grid{position:absolute;inset:0;display:grid;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#0b2246;stroke-width:7.5;stroke-linecap:round;stroke-linejoin:round}
+#edges .foam{stroke:#fff;stroke-width:3.5}
+.c{position:relative;border:0;padding:0;display:grid;place-items:center;color:#ffffffd0;background-color:var(--dim);box-shadow:inset 0 0 0 .5px #ffffff30;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23fff' stroke-opacity='.17' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M7 13q4 4 8 0t8 0M25 37q4 4 8 0t8 0'/%3E%3C/svg%3E");background-size:100% 100%;transition:background-color .4s calc(var(--far,0)*70ms),color .3s}
+.c.lit{background-color:var(--glow);color:#1c2744c0;box-shadow:inset 0 0 0 .5px #1c274438}
+.c:focus-visible{outline:4px solid #fff;outline-offset:-5px;z-index:1}
+.c svg{pointer-events:none}.c .no{width:36%;height:36%;stroke:currentColor;stroke-width:5;stroke-linecap:round;animation:pop .14s ease-out}
+.c .house{width:92%;height:92%;overflow:visible;animation:rise .38s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pop{from{scale:.4}}@keyframes rise{from{transform:translateY(30%) scale(.5);opacity:0}}
+.house .halo{animation:glow 1.6s ease-in-out infinite alternate;transform-origin:24px 13px}@keyframes glow{from{transform:scale(.85);opacity:.7}}
+.c.bad{background-image:repeating-linear-gradient(45deg,#e0322a 0 6px,#ffffff38 6px 12px);background-size:auto}.c.bad .halo,.c.bad .rays{display:none}.c.bad .lamp{fill:#5b6472}
+.c.hint::after{content:"";position:absolute;inset:3px;border:4px solid #fff;border-radius:10px;animation:pulse .7s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.35}}
+.dawn .house{animation:hop .6s ease;animation-delay:calc(var(--row)*.09s)}@keyframes hop{40%{transform:translateY(-14%)}}
+
+#info{display:flex;justify-content:space-between;align-items:center;width:min(100%,440px);margin:12px auto 0;min-height:30px;font-weight:700;font-size:18px;text-align:left}
+#msg{flex:1}#time{font-variant-numeric:tabular-nums;margin-left:12px}
+#tools{display:flex;justify-content:center;gap:8px;margin-top:8px}
+
+#end{width:min(100%,440px);margin:18px auto 0;padding:18px;border-radius:20px;background:var(--foam);color:#14294a}
+#end.in{animation:up .6s 1.1s cubic-bezier(.2,1.2,.4,1) backwards}@keyframes up{from{translate:0 50px;opacity:0}}
+#end h2{font:400 32px/1.05 Swashed,cursive}#end p{margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.btn{min-height:46px;padding:0 18px;border-radius:23px;background:#c6e0f1;color:#14294a;font-weight:700;display:inline-flex;align-items:center}.btn.main{background:#14294a;color:#fff}.btn:hover{filter:brightness(1.05)}
+#end :focus-visible,dialog :focus-visible{outline-color:#14294a}
+
+dialog{margin:auto;width:min(420px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;padding:22px;border:0;border-radius:22px;background:var(--foam);color:#14294a;text-align:left;box-shadow:0 20px 60px #000a}
+dialog::backdrop{background:#040c1dc0}dialog h2{font:400 32px/1.1 Swashed,cursive;margin-bottom:10px}dialog p{margin-bottom:12px}dialog form{margin-top:12px}
+dialog .second{min-height:46px;padding:0 18px;border-radius:23px;background:#14294a;color:#fff;font-weight:700}
+.egs{display:flex;gap:10px;margin-bottom:12px}.egs figure{flex:1;text-align:center;font-size:15px;line-height:1.2}.egs svg{display:block;width:100%;max-width:104px;margin:0 auto 6px;border-radius:10px}
+@media (max-height:700px){:root{--hz:158px}#tower{scale:.8;transform-origin:50% 100%}#beam{top:calc(var(--hz) - 134px)}header{padding-top:8px}h1{font-size:44px}.pickers{margin:9px 0}}
+@media (min-width:700px) and (min-height:860px){:root{--hz:190px}h1{font-size:72px}}
+.calm *{animation:none!important;transition:none!important}.calm #beam{transform:scaleX(-1) rotate(4deg)}
 </style>
 </head>
 <body>
+<div id="scene" aria-hidden="true">
+  <div class="sky n"></div><div class="sky d"></div><div id="stars"></div><div id="moon"></div><div id="sun"></div>
+  <div class="sea n"></div><div class="sea d"></div><div id="wave"></div>
+  <div id="boats"></div>
+  <div id="beam"></div>
+  <svg id="tower" viewBox="0 0 46 92"><path fill="#f7f1e4" d="M15 28h16l6 64H9z"/><path fill="#d8463a" d="M14 39h18l1.200 13H12.800zM11.600 65h22.800l1.200 13H10.400z"/><path fill="#00103040" d="M24 28h7l6 64H25z"/><rect x="10" y="24" width="26" height="5" rx="1.500" fill="#1d2743"/><rect x="15" y="11" width="16" height="13" fill="#ffe27a"/><path d="M15 11v13M23 11v13M31 11v13" stroke="#1d2743" stroke-width="2"/><path fill="#d8463a" d="M12 12Q14 3 23 1q9 2 11 11z"/></svg>
+  <div id="cape"><svg viewBox="0 0 150 60" preserveAspectRatio="none"><path fill="currentColor" d="M0 56Q12 50 18 40T44 22Q62 10 84 16T150 15V56Z"/></svg></div>
+</div>
 <main>
-<div class="top"><a href="../">← PUZLR</a><button id="helpBtn">How to play</button></div>
-<h1>Beacon</h1>
-<p class="sub">Light the sea: one lighthouse in every row, column and region.</p>
-<div class="row" id="modes"><button data-mode="daily">Daily</button><button data-mode="unlimited">Unlimited</button></div>
-<div class="row" id="sizes"><button data-size="6">Calm 6×6</button><button data-size="7">Breezy 7×7</button><button data-size="8">Stormy 8×8</button></div>
-<div id="info"><span id="label"></span><span id="time"></span></div>
-<div id="grid"></div>
-<div class="msg" id="msg" role="status" aria-live="polite"></div>
-<div class="row" id="tools"><button id="undoBtn">Undo</button><button id="hintBtn">Hint</button><button id="clearBtn">Clear</button><button id="shareBtn">Share</button><button id="nextBtn">New puzzle</button></div>
-<dialog id="help"><h2>How to play</h2>
-<p>Place one lighthouse in every <b>row</b>, every <b>column</b> and every coloured <b>region</b>.</p>
-<p>Lighthouses can <b>never touch</b>, not even at a corner.</p>
-<p>Tap once to mark ×, again to place a lighthouse, again to clear. Drag to mark several squares. Red stripes show a broken rule.</p>
-<p>Every puzzle has one solution and can be solved by logic, with no guessing.</p>
-<form method="dialog"><button>Start</button></form></dialog>
+  <div class="top"><a class="chip" href="../">← PUZLR</a><span class="grow"></span>
+    <button class="chip icon mute"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="on" d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="off" d="m17 9 5 6M22 9l-5 6"/></svg></button>
+    <button class="chip" id="helpBtn">How to play</button></div>
+  <header><h1>Beacon</h1><p id="label"></p></header>
+  <div class="pickers">
+    <div class="seg" id="modes" role="group" aria-label="Mode"><button data-mode="daily">Daily</button><button data-mode="unlimited">Unlimited</button></div>
+    <div class="seg" id="sizes" role="group" aria-label="Size"><button data-size="6" aria-label="Calm, 6 by 6">Calm</button><button data-size="7" aria-label="Breezy, 7 by 7">Breezy</button><button data-size="8" aria-label="Stormy, 8 by 8">Stormy</button></div>
+  </div>
+  <div id="board"><div id="grid"></div><svg id="edges" aria-hidden="true"></svg></div>
+  <div id="info"><span id="msg" role="status" aria-live="polite"></span><span id="time"></span></div>
+  <div id="tools">
+    <button class="chip" id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button>
+    <button class="chip" id="hintBtn"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.500 15A6.500 6.500 0 1 1 15.500 15v0H8.500Z"/></svg>Hint</button>
+    <button class="chip" id="clearBtn"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>Clear</button></div>
+  <section id="end" hidden><h2 id="endTitle"></h2><p id="endText"></p>
+    <div class="acts"><button class="btn main" id="nextBtn">Next puzzle</button><button class="btn main" id="shareBtn">Share result</button><button class="btn" id="moreBtn">Play Unlimited</button><a class="btn" href="../">← Back to PUZLR</a></div></section>
 </main>
-<script>
-"use strict";
-
-const $ = id => document.getElementById(id);
-const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const store = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-const pad = n => String(n).padStart(2,'0');
-const today = () => { if (window.PUZLR?.day) return PUZLR.day; const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
-const dayNo = key => Math.round((Date.parse(key) - Date.parse('2026-12-24'))/864e5) + 1;
-function rng(str){ let h = 2166136261; for (const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h,16777619); }
-  return () => { h = h+0x6D2B79F5|0; let t = Math.imul(h^h>>>15,1|h); t ^= t+Math.imul(t^t>>>7,61|t); return ((t^t>>>14)>>>0)/4294967296; }; }
-function shuffle(a,r){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
-async function share(text){
-  try { await navigator.clipboard.writeText(text); say('Result copied.'); }
-  catch { prompt('Copy your result:', text); }
-}
-/* follow the theme chosen on the homepage */
-const home = read('puzlr:settings'); if (home?.theme) document.documentElement.dataset.theme = home.theme;
-
-/* ---------- generator: a puzzle is kept only if the logic solver can finish it, so it has one solution ---------- */
-const near = (a,b,n) => Math.abs((a/n|0)-(b/n|0)) <= 1 && Math.abs(a%n-b%n) <= 1;
-const clash = (a,b,n,reg) => a !== b && ((a/n|0) === (b/n|0) || a%n === b%n || reg[a] === reg[b] || near(a,b,n));
-function solvable(n, reg){
-  const N = n*n, T = new Uint8Array(N*N), hits = [];
-  for (let a=0;a<N;a++) { hits.push([]); for (let b=0;b<N;b++) if (clash(a,b,n,reg)) { T[a*N+b] = 1; hits[a].push(b); } }
-  const units = [...Array(3*n)].map(() => []);
-  for (let c=0;c<N;c++) { units[c/n|0].push(c); units[n+c%n].push(c); units[2*n+reg[c]].push(c); }
-  const state = new Uint8Array(N); /* 0 open, 1 ruled out, 2 lighthouse */
-  let placed = 0, moved = true;
-  while (moved && placed < n) {
-    moved = false;
-    for (const u of units) {
-      let first = -1, count = 0, done = false;
-      for (const c of u) { if (state[c] === 2) { done = true; break; } if (!state[c]) { if (first < 0) first = c; count++; } }
-      if (done) continue;
-      if (!count) return false;
-      if (count === 1) { state[first] = 2; placed++; moved = true; for (const d of hits[first]) if (!state[d]) state[d] = 1; }
-      else next: for (const d of hits[first]) {  /* a square that clashes with every place left in a unit is ruled out */
-        if (state[d]) continue;
-        for (const c of u) if (!state[c] && (c === d || !T[c*N+d])) continue next;
-        state[d] = 1; moved = true;
-      }
-    }
-  }
-  return placed === n;
-}
-function generate(n, seed){
-  const r = rng(seed);
-  for (let attempt=0; attempt<20000; attempt++) {
-    let cols;
-    do cols = shuffle([...Array(n).keys()], r); while (cols.some((c,i) => i && Math.abs(c-cols[i-1]) < 2));
-    const reg = Array(n*n).fill(-1), sol = cols.map((c,i) => i*n+c);
-    sol.forEach((c,i) => reg[c] = i);
-    const beside = c => [c%n ? c-1 : -1, c%n < n-1 ? c+1 : -1, c-n, c+n].filter(d => d >= 0 && d < n*n);
-    const grow = shuffle([...Array(n).keys()], r).map((id,i) => [id, i < 2 ? .15 : .4 + r()]);
-    let free = n*n-n;
-    while (free) {
-      let pick = r()*grow.reduce((s,g) => s+g[1], 0), id = grow[0][0];
-      for (const [g,w] of grow) { if ((pick -= w) <= 0) { id = g; break; } }
-      const edge = [];
-      reg.forEach((v,c) => { if (v === id) beside(c).forEach(d => { if (reg[d] < 0) edge.push(d); }); });
-      if (edge.length) { reg[edge[Math.floor(r()*edge.length)]] = id; free--; }
-    }
-    if (solvable(n, reg)) return {reg, sol};
-  }
-  return null;
-}
-
-/* ---------- game ---------- */
-const COLORS = ['#ffd35c','#ff9f8a','#c9b6ff','#9fdcae','#8fd3e8','#f6b4d8','#e6d3b0','#c4d86a'];
-const HOUSE = '<svg viewBox="0 0 48 48"><path d="M19 20h10l4 23H15zM18 12h12v8H18zM15 43h18M5 9l6 3M43 9l-6 3M24 5v2"/></svg>';
-const prefs = {mode:'daily', size:7, ...read('beacon:prefs')}; if (window.PUZLR?.day) prefs.mode = 'daily';
-let g, puzzle, key, n, history = [], hinted = -1;
-const say = t => $('msg').textContent = t;
-const clock = s => `${s/60|0}:${pad(s%60)}`;
-const save = () => store(key, g);
-function fresh(){ return {seed: prefs.mode === 'daily' ? `beacon:${today()}` : `beacon:${Date.now()}:${Math.random()}`, date: today(), size: prefs.mode === 'daily' ? 7 : prefs.size, marks: null, secs:0, hints:0, done:false}; }
-function load(another){
-  store('beacon:prefs', prefs);
-  key = prefs.mode === 'daily' ? `beacon:daily:${today()}` : `beacon:unlimited:${prefs.size}`;
-  g = (!another && read(key)) || fresh();
-  n = g.size;
-  puzzle = generate(n, g.seed);
-  if (!puzzle) { g = fresh(); g.seed += ':retry'; puzzle = generate(n, g.seed); }
-  g.marks ||= Array(n*n).fill(0); /* 0 empty, 1 cross, 2 lighthouse */
-  history = []; hinted = -1;
-  build(); save(); render();
-  say(g.done ? `All lit in ${clock(g.secs)}!` : '');
-}
-function build(){
-  const {reg} = puzzle;
-  $('grid').style.gridTemplate = `repeat(${n},1fr) / repeat(${n},1fr)`;
-  $('grid').innerHTML = reg.map((id,c) => `<button class="c ${c>=n && reg[c-n]!==id?'bt':''} ${c%n && reg[c-1]!==id?'bl':''}" data-c="${c}" style="background-color:${COLORS[id]}"></button>`).join('');
-}
-function broken(){
-  const on = g.marks.flatMap((v,c) => v === 2 ? [c] : []);
-  return new Set(on.filter(a => on.some(b => clash(a,b,n,puzzle.reg))));
-}
-function render(){
-  const bad = broken();
-  [...$('grid').children].forEach((el,c) => {
-    const v = g.marks[c];
-    el.classList.toggle('x', v === 1); el.classList.toggle('bad', bad.has(c)); el.classList.toggle('hint', c === hinted);
-    if (!!el.firstChild !== (v === 2)) el.innerHTML = v === 2 ? HOUSE : '';
-    el.setAttribute('aria-label', `Row ${(c/n|0)+1}, column ${c%n+1}, region ${puzzle.reg[c]+1}: ${['empty','crossed','lighthouse'][v]}${bad.has(c)?', breaks a rule':''}`);
-  });
-  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === prefs.mode));
-  document.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.size === prefs.size));
-  $('sizes').hidden = prefs.mode === 'daily';
-  $('nextBtn').hidden = prefs.mode === 'daily';
-  $('shareBtn').hidden = !g.done;
-  $('undoBtn').disabled = g.done || !history.length;
-  $('hintBtn').disabled = $('clearBtn').disabled = g.done;
-  $('label').textContent = prefs.mode === 'daily' ? `Daily No. ${dayNo(g.date)}` : 'Unlimited';
-  $('time').textContent = clock(g.secs);
-}
-function check(){
-  const on = g.marks.filter(v => v === 2).length;
-  if (on === n && !broken().size) { g.done = true; hinted = -1; say(`All lit in ${clock(g.secs)}!`); }
-  else say('');
-  save(); render();
-}
-let paint = null;
-function set(c, v){ if (g.marks[c] !== v) { history.push([c, g.marks[c]]); g.marks[c] = v; } }
-function tap(c){ hinted = -1; set(c, (g.marks[c]+1)%3); check(); }
-$('grid').addEventListener('pointerdown', e => {
-  const el = e.target.closest('.c'); if (!el || g.done || e.button > 0) return;
-  paint = {start:+el.dataset.c, dragged:false};
-});
-addEventListener('pointermove', e => {
-  if (!paint) return;
-  const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('.c'); if (!el) return;
-  const c = +el.dataset.c;
-  if (c === paint.start && !paint.dragged) return;
-  if (!paint.dragged) { paint.dragged = true; if (!g.marks[paint.start]) set(paint.start, 1); }
-  if (!g.marks[c]) set(c, 1);
-  render();
-});
-addEventListener('pointerup', () => { if (!paint) return; const p = paint; paint = null; if (p.dragged) { save(); render(); } else tap(p.start); });
-addEventListener('pointercancel', () => paint = null);
-$('grid').addEventListener('click', e => { const el = e.target.closest('.c'); if (el && e.detail === 0 && !g.done) tap(+el.dataset.c); }); /* keyboard */
-$('undoBtn').onclick = () => { const last = history.pop(); if (last) { g.marks[last[0]] = last[1]; hinted = -1; check(); } };
-$('clearBtn').onclick = () => { g.marks.forEach((v,c) => set(c,0)); hinted = -1; check(); };
-$('hintBtn').onclick = () => {
-  const wrong = g.marks.findIndex((v,c) => v === 2 && !puzzle.sol.includes(c));
-  const missed = g.marks.findIndex((v,c) => v === 1 && puzzle.sol.includes(c));
-  g.hints++;
-  let text;
-  if (wrong >= 0) { set(wrong,1); hinted = wrong; text = 'That lighthouse was in the wrong place.'; }
-  else if (missed >= 0) { set(missed,0); hinted = missed; text = 'You crossed out a square that needs a second look.'; }
-  else { const c = puzzle.sol.find(c => g.marks[c] !== 2); set(c,2); hinted = c; text = 'A lighthouse goes here.'; }
-  check(); if (!g.done) say(text);
-};
-$('modes').onclick = e => { const b = e.target.closest('button'); if (b) { prefs.mode = b.dataset.mode; load(); } };
-$('sizes').onclick = e => { const b = e.target.closest('button'); if (b) { prefs.size = +b.dataset.size; load(); } };
-$('nextBtn').onclick = () => load(true);
-$('shareBtn').onclick = () => share(`Beacon ${prefs.mode === 'daily' ? 'No. '+dayNo(g.date) : 'Unlimited'} · ${n}×${n}\n🗼 All lit in ${clock(g.secs)}\n${g.hints ? '💡 Hints: '+g.hints : 'No hints'}\n${location.href.split(/[?#]/)[0]}`);
-setInterval(() => {
-  if (document.hidden || g.done || $('help').open || !g.marks.some(Boolean)) return;
-  g.secs++; save(); $('time').textContent = clock(g.secs);
-}, 1000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && prefs.mode === 'daily' && g.date !== today()) load(); });
-load();
-$('helpBtn').onclick = () => $('help').showModal();
-</script>
+<dialog id="help"><h2>How to play</h2>
+<p>The sea is dark. Place one lighthouse in every <b>row</b>, every <b>column</b> and every <b>region</b> to light it up. The white lines mark the regions.</p>
+<div class="egs"><figure><svg viewBox="0 0 96 96" id="egGood"></svg>One each, well apart</figure><figure><svg viewBox="0 0 96 96" id="egBad"></svg>Never touching, not even at a corner</figure></div>
+<p><b>Tap</b> once for ×, again for a lighthouse, again to clear. <b>Drag</b> to mark several squares with ×. Red stripes mean a rule is broken.</p>
+<p>Every puzzle has one answer, and you never need to guess.</p>
+<div class="acts" style="justify-content:flex-start"><form method="dialog" style="margin:0"><button class="btn main">Got it</button></form><button class="btn" data-sound-settings>Sound settings</button></div></dialog>
+<script src="game.js?v=1"></script>
 </body>
 </html>

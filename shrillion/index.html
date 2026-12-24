@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<script src="../puzlr.js?v=5"></script>
+<script src="../puzlr.js?v=6"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Shrillion">
@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#0b1a3a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/tilt-prism.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -28,7 +28,7 @@
   <header>
     <a class="chip" href="../">← PUZLR</a>
     <span class="grow"></span>
-    <button class="chip icon" id="sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="off" d="m17 9 5 6M22 9l-5 6"/></svg></button>
+    <button class="chip icon mute"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="off" d="m17 9 5 6M22 9l-5 6"/></svg></button>
     <button class="chip" id="help">How to play</button>
   </header>
 
@@ -45,7 +45,7 @@
   <div id="reached" role="status"><span>You reached</span><b></b></div>
 
   <section id="play" hidden>
-    <div class="hud"><button class="chip icon" id="quit" aria-label="Leave this round"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><div id="gems" class="gems" role="img"></div><output id="dist"></output></div>
+    <div class="hud"><div class="left"><button class="chip icon" id="quit" aria-label="Leave this round"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><button class="chip icon mute"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="off" d="m17 9 5 6M22 9l-5 6"/></svg></button></div><div id="gems" class="gems" role="img"></div><output id="dist"></output></div>
     <p id="label"></p>
     <div id="ask" class="panel" hidden>
       <h2 id="q"></h2>
@@ -58,6 +58,7 @@
   </section>
 
   <section id="result" hidden>
+    <button class="chip icon mute"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="off" d="m17 9 5 6M22 9l-5 6"/></svg></button>
     <div class="sheet">
       <p id="rlabel"></p><h2 id="rdist"></h2><div id="grade"><b id="pct"></b><div><strong id="rank"></strong><span id="rpts"></span></div></div><div class="meter"><div id="bar"></div></div><div id="rgems" class="gems" role="img"></div>
       <div class="acts"><button class="cta" id="share">Share result</button><button class="second" id="again"></button><button class="second" id="home2">All worlds</button><a class="second" href="../">← Back to PUZLR</a></div>
@@ -80,8 +81,8 @@
   <ul><li><svg class="g t0" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Basic</b> 5 to 7 blocks</li><li><svg class="g t1" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Uncommon</b> 8 to 11 blocks</li><li><svg class="g t2" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Rare</b> 12 to 15 blocks</li><li><svg class="g t3" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Legendary</b> 16 to 19 blocks</li><li><svg class="g t5" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Mythic</b> 20 to 25 blocks</li><li><svg class="g t4" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>One in a Shrillion</b> 30 blocks</li></ul>
   <p>Every world has a new daily that’s the same for everyone, plus extra rounds to play whenever you like. Finish a round to see all of its One in a Shrillion answers.</p>
   <p class="small">Inspired by the trivia games Krillion and Minellion, and not connected to them. Not an official Minecraft product, and not approved by or associated with Mojang or Microsoft. The rarity of each answer is our own estimate.</p>
-  <form method="dialog"><button class="second">Got it</button></form></dialog>
+  <div class="acts"><form method="dialog"><button class="second">Got it</button></form><button class="second" data-sound-settings="live">Sound settings</button></div></dialog>
 <noscript>Shrillion needs JavaScript to run.</noscript>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

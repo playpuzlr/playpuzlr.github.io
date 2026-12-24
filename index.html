@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="puzlr.js?v=5"></script>
+<script src="puzlr.js?v=6"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="PUZLR">
@@ -59,6 +59,7 @@ dialog{margin:auto;width:min(440px,calc(100% - 28px));max-height:calc(100% - 40p
 dialog::backdrop{background:rgb(5 10 14/.6)}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .head h2{font-size:22px}
+.part{font-size:15px;margin:18px 0 6px}.head+.part{margin-top:8px}
 .item{border-top:1px solid var(--muted);padding:12px 0}
 .item time{font-size:13px;color:var(--muted)}
 .item h3{font-size:17px}
@@ -191,12 +192,16 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
 </dialog>
 <dialog id="app" aria-label="Add to Home Screen"><div class="head"><h2>Add to Home Screen</h2><button class="link" data-close>Close</button></div><div id="appHow"></div></dialog>
 <dialog id="set" aria-label="Settings"><div class="head"><h2>Settings</h2><button class="link" data-close>Close</button></div>
+  <h3 class="part">Sound</h3>
+  <div id="soundSet"></div>
+  <h3 class="part">Look</h3>
   <label class="set">Theme<select data-set="theme"><option value="auto">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
   <label class="set">Text size<select data-set="size"><option value="normal">Normal</option><option value="large">Large</option></select></label>
+  <label class="set">Animations<input type="checkbox" data-set="motion"></label>
+  <h3 class="part">Homepage</h3>
   <label class="set">Countdown to next puzzle<input type="checkbox" data-set="countdown"></label>
   <label class="set">Show Play / Played status<input type="checkbox" data-set="status"></label>
-  <label class="set">Animations<input type="checkbox" data-set="motion"></label>
-  <p style="font-size:13px;color:var(--muted)">These apply to this homepage, on this device.</p>
+  <p style="font-size:13px;color:var(--muted)">Sound settings apply to every game. Everything is saved on this device.</p>
 </dialog>
 <script>
 const $ = id => document.getElementById(id);
@@ -265,6 +270,7 @@ document.querySelectorAll('[data-set]').forEach(el => {
   el.onchange = () => { prefs[k] = box ? el.checked : el.value; store(PREFS, prefs); applyPrefs(); };
 });
 applyPrefs();
+PUZLR.sound.controls($('soundSet'));
 
 /* announcements and changelog, read from the .json files next to this page */
 const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };

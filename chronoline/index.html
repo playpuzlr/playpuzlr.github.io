@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%23c9b6ff%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M13%205v38M23%2012h18M23%2024h12M23%2036h18%27/%3E%3Cg%20fill%3D%27%2314232b%27%3E%3Ccircle%20cx%3D%2713%27%20cy%3D%2712%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%2713%27%20cy%3D%2724%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%2713%27%20cy%3D%2736%27%20r%3D%274%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="../puzlr.js?v=5"></script>
+<script src="../puzlr.js?v=6"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Chronoline">
@@ -328,9 +328,9 @@ function load(k){ if(k in mem) return mem[k]; try{ const v = JSON.parse(localSto
 function save(k,v){ mem[k]=v; try{ localStorage.setItem("chronoline:"+k, JSON.stringify(v)); }catch(e){} }
 
 /* ---------- sound ---------- */
-let actx, muted;
+let actx; /* mute and volume are shared by the whole site: see ../puzlr.js */
 function tone(freq,at,dur,type,vol){
-  if(muted) return;
+  vol *= PUZLR.sound.level("fx"); if(!vol) return;
   try{
     actx = actx || new (window.AudioContext||window.webkitAudioContext)();
     if(actx.state==="suspended") actx.resume();
@@ -578,12 +578,12 @@ $("genres").innerHTML = Object.entries(CATS).map(([c,n]) => `<button data-cat="$
 $("genres").onclick = ev => { const b=ev.target.closest("button"); if(b){ cat=b.dataset.cat; sfx.click(); start(); } };
 $("modes").onclick = ev => { const b=ev.target.closest("button"); if(b){ mode=b.dataset.mode; sfx.click(); start(); } };
 $("recBtn").onclick = showRecords;
-function soundIcon(){
+PUZLR.sound.watch(({on}) => {
   const b = $("soundBtn");
-  b.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.500-3.5H4z"/>${muted?'<path d="M16 9.500l5 5M21 9.500l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>'}</svg>`;
-  b.setAttribute("aria-label", muted?"Turn sound on":"Turn sound off"); b.title = muted?"Sound off":"Sound on";
-}
-$("soundBtn").onclick = () => { muted=!muted; save("muted",muted); soundIcon(); sfx.click(); };
+  b.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.500-3.5H4z"/>${on?'<path d="M15.5 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>':'<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`;
+  b.setAttribute("aria-label", on?"Mute all sound":"Turn sound on"); b.title = on?"Mute":"Unmute";
+});
+$("soundBtn").onclick = () => { PUZLR.sound.set({on:!PUZLR.sound.now.on}); sfx.click(); };
 $("themeBtn").onclick = () => {
   const root = document.documentElement;
   const dark = root.dataset.theme ? root.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -593,7 +593,6 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden && mod
 
 function boot(data){
   if(data.mem) mem = data.mem;
-  muted = !!load("muted"); soundIcon();
   const t = load("theme"); if(t) document.documentElement.dataset.theme = t;
   const p = load("prefs"); if(p && CATS[p.cat]){ cat=p.cat; mode=p.mode==="endless"&&!window.PUZLR?.day?"endless":"daily"; }
   start();

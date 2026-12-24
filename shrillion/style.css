@@ -22,7 +22,7 @@ header{display:flex;gap:8px;align-items:center}
 .chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:rgb(10 14 42/.55);color:#fff;text-decoration:none;font-weight:700;font-size:14px;clip-path:var(--nip);transition:background .2s}
 .chip:hover{background:rgb(10 14 42/.85)}
 .icon{width:44px;padding:0;justify-content:center;flex:none}.icon svg{width:22px;height:22px}
-#sound .off,#sound[aria-pressed=false] .on{display:none}#sound[aria-pressed=false] .off{display:inline}
+.mute .off,.mute[aria-pressed=false] .on{display:none}.mute[aria-pressed=false] .off{display:inline}
 [data-screen=play] header,[data-screen=result] header{display:none}
 
 /* home */
@@ -119,3 +119,10 @@ dialog::backdrop{background:rgb(6 8 28/.72)}dialog[open]{animation:rise .35s cub
 .short[data-world=minecraft] #q{font-size:32px}@media (min-width:700px){[data-world=minecraft] #tier{white-space:nowrap}}
 
 .waiting .cta{opacity:.75;cursor:progress}
+
+/* the mute button stays within reach during a round and on the results */
+.hud .left{display:flex;gap:6px}#result>.mute{position:fixed;z-index:3;top:max(14px,env(safe-area-inset-top));right:16px}
+@media (max-width:480px){.hud{grid-template-columns:auto 1fr auto;gap:8px}.hud .gems{justify-content:center;gap:1px}.hud .g{width:22px;height:22px}#dist{font-size:14px}}
+@media (max-width:374px){.hud .g{width:18px;height:18px}}
+#how .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;margin-top:0}
+dialog{--pz:var(--accent)}

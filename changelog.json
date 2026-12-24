@@ -1,6 +1,20 @@
 [
   {
     "date": "2026-12-25",
+    "title": "v1.7 Sound and scenery",
+    "changes": [
+      "Shrillion has music: an original tune for the lobby and every world, which speeds up as time runs out",
+      "One mute button for the whole site. Mute one game and they all go quiet",
+      "New sound settings with sliders for overall volume, sound effects and music, plus a switch for typing sounds",
+      "Letterlock is now a brass padlock on a door. Crack the word and the door swings open",
+      "Beacon is now a night sea. Every lighthouse lights up its patch of water, and solving it brings the dawn",
+      "Letterlock and Beacon have sound effects",
+      "Beacon tells you which rule is broken, and you can move around the board with the arrow keys",
+      "Quality of life and polish"
+    ]
+  },
+  {
+    "date": "2026-12-25",
     "title": "v1.6 A month of Shrillion",
     "changes": [
       "1,861 new Shrillion questions, taking the total from 270 to 2,131",

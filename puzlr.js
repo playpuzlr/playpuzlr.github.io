@@ -1,4 +1,4 @@
-/* PUZLR: the daily set, the streak and the archive, shared by the homepage and every game.
+/* PUZLR: the daily set, the streak, the archive and the sound settings, shared by the homepage and every game.
    Finishing any daily puzzle on its own day adds one to the streak and earns one archive day.
    An archive day opens every puzzle from one past date. Archive games never change the streak. */
 (() => {
@@ -91,7 +91,41 @@
     setTimeout(() => { if (calm || !t.isConnected) return t.remove(); t.animate(slide,{duration:260,direction:'reverse'}).onfinish = () => t.remove(); },5200);
   }
 
-  window.PUZLR = {FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,get day(){ return day; },get data(){ return load(); }};
+
+  /* ---------- sound: one setting for the whole site ----------
+     on = the mute button. all, fx and music are sliders from 0 to 100. keys = typing sounds.
+     Games ask for sound.level('fx') or sound.level('music') and listen with sound.watch(). */
+  const sound = (() => {
+    const KEY = 'puzlr:sound', base = {on:true, all:80, fx:80, music:60, keys:true}, hears = [];
+    const old = read(KEY), quiet = [read('krilliant2:prefs')?.sound === false, read('wordbridge:prefs')?.sound === false, read('chronoline:muted') === true];
+    let v = {...base,...old}; if (!old && quiet.some(Boolean)) v.on = false;   /* anyone who had already muted a game stays muted */
+    const tell = () => hears.forEach(f => f(v));
+    const set = change => { v = {...v,...change}; store(KEY,v); tell(); };
+    const again = () => { const now = read(KEY); if (now && JSON.stringify(now) !== JSON.stringify(v)){ v = {...base,...now}; tell(); } };
+    addEventListener('storage',e => { if (e.key === KEY) again(); }); addEventListener('pageshow',again);
+    const curve = n => Math.pow(n/100,1.6);   /* so half-way sounds half as loud */
+    const level = kind => v.on ? curve(v.all)*curve(v[kind])/curve(base.all)/curve(base[kind]) : 0;   /* 1 at the starting settings */
+    const watch = f => { hears.push(f); f(v); };
+    /* a mute button: any button with .on and .off drawings inside it */
+    const button = b => { if (!b) return; b.onclick = () => set({on:!v.on}); watch(() => { b.setAttribute('aria-pressed',v.on); b.setAttribute('aria-label',v.on ? 'Mute all sound' : 'Turn sound on'); b.title = v.on ? 'Mute' : 'Unmute'; }); };
+    /* a short sample, so you can hear what a slider does */
+    let ctx; const sample = kind => { const loud = level(kind); if (!loud) return; try { ctx ||= new (window.AudioContext||window.webkitAudioContext)(); ctx.resume(); } catch { return; }
+      (kind === 'fx' ? [[784,0,.5],[1175,.09,.7]] : [[196,0,1.8],[294,.05,1.8],[392,.1,1.8],[494,.4,1.5]]).forEach(([f,at,len]) => { const t = ctx.currentTime+at, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime((kind === 'fx' ? .16 : .07)*loud+.0002,t+(kind === 'fx' ? .01 : .09)); g.gain.exponentialRampToValueAtTime(.0001,t+len); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+len+.05); }); };
+    const ROWS = [['all','Overall volume'],['fx','Sound effects'],['music','Music','Plays in Shrillion']];
+    /* the same controls appear in the homepage settings and inside the games */
+    function controls(box){
+      if (!document.getElementById('pz-sound')){ const c = document.createElement('style'); c.id = 'pz-sound'; c.textContent = '.pz-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent);padding:12px 0;text-align:left}.pz-row small{display:block;font-size:13px;font-weight:400;opacity:.72}.pz-row output{font-variant-numeric:tabular-nums;opacity:.8}.pz-row input[type=range]{grid-column:1/-1;width:100%;height:30px;margin:0;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,var(--pz,#e8503a) var(--v,50%),color-mix(in srgb,currentColor 24%,transparent) var(--v,50%)) center/100% 8px no-repeat;border-radius:4px;cursor:pointer}.pz-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--pz,#e8503a);border:3px solid #fff;box-shadow:0 1px 5px #0006}.pz-row input[type=range]::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:var(--pz,#e8503a);border:3px solid #fff;box-shadow:0 1px 5px #0006}.pz-row input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--pz,#e8503a)}.pz-off .pz-dim{opacity:.45}'; document.head.append(c); }
+      box.innerHTML = `<label class="pz-row"><span>Sound on<small>The mute button in any game turns this off</small></span><input type="checkbox" data-pz="on"></label>${ROWS.map(([k,name,note]) => `<label class="pz-row pz-dim"><span>${name}${note ? `<small>${note}</small>` : ''}</span><output data-for="${k}"></output><input type="range" min="0" max="100" step="5" data-pz="${k}"></label>`).join('')}<label class="pz-row pz-dim"><span>Typing sounds</span><input type="checkbox" data-pz="keys"></label>`;
+      box.querySelectorAll('[data-pz]').forEach(e => { const k = e.dataset.pz; e.oninput = () => set({[k]:e.type === 'checkbox' ? e.checked : +e.value,...(e.type === 'range' && !v.on ? {on:true} : {})}); if (e.type === 'range') e.onchange = () => { if (k !== 'music' || !box.dataset.live) sample(k === 'music' ? 'music' : 'fx'); }; });
+      watch(() => { box.classList.toggle('pz-off',!v.on); box.querySelectorAll('[data-pz]').forEach(e => { const k = e.dataset.pz; e.type === 'checkbox' ? e.checked = v[k] : (e.value = v[k], e.style.setProperty('--v',v[k]+'%')); const o = box.querySelector(`[data-for="${k}"]`); if (o) o.textContent = v[k]+'%'; }); });
+    }
+    /* inside a game, any button with data-sound-settings opens them; live = this page is already playing music */
+    let sheet; function panel(live){ if (!sheet){ sheet = document.createElement('dialog'); sheet.setAttribute('aria-label','Sound settings'); sheet.innerHTML = '<h2>Sound settings</h2><div></div><form method="dialog"><button class="second">Done</button></form>'; sheet.onclick = e => { if (e.target === sheet) sheet.close(); }; document.body.append(sheet); if (live) sheet.children[1].dataset.live = 1; controls(sheet.children[1]); } sheet.showModal(); }
+    addEventListener('click',e => { const b = e.target.closest?.('[data-sound-settings]'); if (b){ e.preventDefault(); b.closest('dialog')?.close(); panel(b.dataset.soundSettings === 'live'); } });
+    return {level,watch,set,button,controls,panel,get now(){ return v; }};
+  })();
+
+  window.PUZLR = {FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
 
   /* ---------- inside a game ---------- */
   const game = GAMES.find(g => location.pathname.includes(`/${g.id}/`)); if (!game) return;

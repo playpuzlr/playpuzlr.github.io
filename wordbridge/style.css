@@ -47,3 +47,5 @@ dialog{margin:auto;width:min(460px,calc(100% - 24px));max-height:calc(100% - 24p
 @media (min-width:700px){#scene{height:clamp(270px,39.500dvh,460px)}}
 /* phone keyboard open */
 @media (max-height:540px) and (max-width:699px){#scene{height:150px}h1{display:none}.info{margin:4px 2px}.note{min-height:30px}.ask{margin-bottom:6px}}
+
+.more{margin:14px 0 0;text-align:center}.more button{font:inherit;font-weight:700;color:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}dialog .second{margin-top:14px;min-height:46px;padding:0 22px;border:0;border-radius:23px;background:var(--ink);color:var(--sheet);font:inherit;font-weight:700;cursor:pointer}
