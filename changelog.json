@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-24",
+    "title": "v1.5 Did you mean?",
+    "changes": [
+      "Krilliant now asks what you meant when you misspell an answer"
+    ]
+  },
+  {
+    "date": "2026-12-24",
     "title": "v1.4 Krilliant, rebuilt",
     "changes": [
       "Eleven animated 3D worlds to travel through, from a coral reef to the edge of the galaxy",

@@ -55,7 +55,7 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 :root[data-size="large"] body{zoom:1.15}
 :root[data-motion="off"] *{transition:none!important}
 :root[data-countdown="off"] #next,:root[data-status="off"] .go.status{display:none}
-.card .star{display:inline-block;width:24px;height:24px;vertical-align:-3px;fill:#ffd23f;stroke:#14232b;stroke-width:2;stroke-linejoin:round}
+.card .new{display:inline-block;background:#d3231c;color:#fff;font-size:13px;line-height:1;font-weight:800;padding:5px 9px;border-radius:99px;vertical-align:4px;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -73,7 +73,7 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
   <!-- To add a puzzle: copy one card, then change the link, colour, icon and text. -->
   <a class="card" href="krilliant/" style="background:#7fd6e6">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 11h20l8 10-18 20L6 21ZM6 21h36M18 21l6 20 6-20-6-10Z"/></svg>
-    <span><b>Krilliant <svg class="star" viewBox="0 0 24 24" role="img" aria-label="Featured"><path d="m12 2 3 6.600 7.200.8-5.400 4.800 1.500 7.100L12 17.700l-6.300 3.600 1.500-7.100L1.800 9.400 9 8.600Z"/></svg></b><small>Eleven worlds of trivia. Rarer answers go farther.</small></span>
+    <span><b>Krilliant <span class="new">New</span></b><small>Eleven worlds of trivia. Rarer answers go farther.</small></span>
     <span class="go status" id="s-krilliant">Play</span>
   </a>
   <a class="card" href="redacted/" style="background:#ffd35c">

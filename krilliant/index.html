@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b1a3a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/tilt-prism.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -38,7 +38,7 @@
       <h2 id="q"></h2>
       <div class="time"><div class="bar"><div id="fill"></div></div><span id="secs"></span></div>
       <form id="form" autocomplete="off"><input id="answer" aria-label="Your answer" placeholder="Type one answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="send" aria-label="Send answer"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button></form>
-      <div class="under"><p id="msg" role="status" aria-live="polite"></p><button id="pass" class="quiet">Pass</button></div>
+      <div class="under"><p id="msg" role="status" aria-live="polite"></p><div id="mean" role="group" aria-label="Did you mean" aria-live="polite" hidden></div><button id="pass" class="quiet">Pass</button></div>
     </div>
     <div id="won" class="panel" hidden><p id="tier"></p><h2 id="got"></h2><p id="plus"></p><button class="cta" id="next"></button></div>
   </section>
@@ -57,13 +57,13 @@
 
 <dialog id="sets"><h2 id="setsTitle"></h2><p>Seven questions in each round. Replay any of them to beat your best.</p><div id="grid"></div><form method="dialog"><button class="second">Close</button></form></dialog>
 <dialog id="how"><h2>How to play</h2>
-  <p>Pick a world, then answer <b>seven questions</b>. Each one has lots of right answers, but you only give one. You have <b>30 seconds</b>, and you can keep trying until one is accepted.</p>
+  <p>Pick a world, then answer <b>seven questions</b>. Each one has lots of right answers, but you only give one. You have <b>30 seconds</b>, and you can keep trying until one is accepted. If you misspell something, we’ll ask what you meant.</p>
   <p>The less obvious your answer, the better the stone and the farther your krill travels:</p>
   <ul><li><svg class="g t0" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Rough</b> 30 points</li><li><svg class="g t1" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Polished</b> 60 points</li><li><svg class="g t2" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Brilliant</b> 100 points</li></ul>
   <p>Every world has a new daily that’s the same for everyone, plus extra rounds to play whenever you like.</p>
   <p class="small">Inspired by the daily trivia game Krillion, and not connected to it. The rarity of each answer is our own estimate.</p>
   <form method="dialog"><button class="second">Got it</button></form></dialog>
 <noscript>Krilliant needs JavaScript to run.</noscript>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
