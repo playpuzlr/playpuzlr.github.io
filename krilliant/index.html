@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<script src="../puzlr.js?v=3"></script>
+<script src="../puzlr.js?v=4"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Krilliant">
@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#0b1a3a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/tilt-prism.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -42,16 +42,19 @@
     <nav id="rail" aria-label="Worlds"></nav>
   </section>
 
+  <div id="reached" role="status"><span>You reached</span><b></b></div>
+
   <section id="play" hidden>
     <div class="hud"><button class="chip icon" id="quit" aria-label="Leave this round"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><div id="gems" class="gems" role="img"></div><output id="dist"></output></div>
     <p id="label"></p>
     <div id="ask" class="panel" hidden>
       <h2 id="q"></h2>
       <div class="time"><div class="bar"><div id="fill"></div></div><span id="secs"></span></div>
-      <form id="form" autocomplete="off"><input id="answer" aria-label="Your answer" placeholder="Type one answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="send" aria-label="Send answer"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button></form>
+      <form id="form" autocomplete="off"><input id="answer" aria-label="Your answer" placeholder="Type one answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="send" aria-label="Send answer"><b class="mineword" aria-hidden="true">Mine</b><svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button></form>
       <div class="under"><p id="msg" role="status" aria-live="polite"></p><div id="mean" role="group" aria-label="Did you mean" aria-live="polite" hidden></div><button id="pass" class="quiet">Pass</button></div>
     </div>
     <div id="won" class="panel" hidden><p id="tier"></p><h2 id="got"></h2><p id="plus"></p><button class="cta" id="next"></button></div>
+    <div id="hotbar" hidden role="img" aria-label="Blocks you have mined"></div>
   </section>
 
   <section id="result" hidden>
@@ -60,7 +63,7 @@
       <div class="acts"><button class="cta" id="share">Share result</button><button class="second" id="again"></button><button class="second" id="home2">All worlds</button><a class="second" href="../">← Back to PUZLR</a></div>
       <p id="rmsg" role="status"></p>
       <ol id="list"></ol>
-      <section id="reveal"><h3 id="revealTitle"></h3><p>These all score 100 points.</p><ol id="gemlist"></ol></section>
+      <section id="reveal"><h3 id="revealTitle"></h3><p id="revealNote"></p><ol id="gemlist"></ol></section>
     </div>
   </section>
 </div>
@@ -72,10 +75,13 @@
   <p>Pick a world, then answer <b>seven questions</b>. Each one has lots of right answers, but you only give one. You have <b>30 seconds</b>, and you can keep trying until one is accepted. If you misspell something, we’ll ask what you meant.</p>
   <p>The less obvious your answer, the more points you score and the farther your krill travels:</p>
   <ul><li><svg class="g t0" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Common</b> 10 points</li><li><svg class="g t1" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Uncommon</b> 30 points</li><li><svg class="g t2" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Rare</b> 60 points</li><li><svg class="g t3" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Legendary</b> 85 points</li><li><svg class="g t4" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>One in a Million</b> 100 points</li></ul>
+  <h3>The Minecraft dig</h3>
+  <p>Minecraft plays differently. You get <b>20 seconds</b>, and every answer mines blocks. Start at Y 64, reach bedrock after 128 blocks, and keep going into the Nether.</p>
+  <ul><li><svg class="g t0" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Basic</b> 5 to 7 blocks</li><li><svg class="g t1" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Uncommon</b> 8 to 11 blocks</li><li><svg class="g t2" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Rare</b> 12 to 15 blocks</li><li><svg class="g t3" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Legendary</b> 16 to 19 blocks</li><li><svg class="g t5" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Mythic</b> 20 to 25 blocks</li><li><svg class="g t4" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>One in a Million</b> 30 blocks</li></ul>
   <p>Every world has a new daily that’s the same for everyone, plus extra rounds to play whenever you like. Finish a round to see all of its One in a Million answers.</p>
-  <p class="small">Inspired by the daily trivia game Krillion, and not connected to it. The rarity of each answer is our own estimate.</p>
+  <p class="small">Inspired by the trivia games Krillion and Minellion, and not connected to them. Not an official Minecraft product, and not approved by or associated with Mojang or Microsoft. The rarity of each answer is our own estimate.</p>
   <form method="dialog"><button class="second">Got it</button></form></dialog>
 <noscript>Krilliant needs JavaScript to run.</noscript>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

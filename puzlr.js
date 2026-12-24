@@ -26,8 +26,8 @@
   const TOPICS = ['mixed','history','science','nature','screen','gaming','minecraft','geography','sports','music','words'];
   const clock = s => `${s/60|0}:${pad(s%60)}`;
   const ROUNDS = {
-    krilliant: d => { const r = all(TOPICS.map(t => `krilliant2:daily:${d}:${t}`)), pts = r.filter(x => x.done).map(x => x.answers.reduce((s,a) => s+a.points,0));
-      return {done:!!pts.length, going:!!r.length, note:`${Math.max(...pts)}/700`}; },
+    krilliant: d => { const r = all(TOPICS.map(t => `krilliant2:daily:${d}:${t}`)), dig = read(`krilliant2:daily:${d}:dig`), sum = x => x.answers.reduce((s,a) => s+a.points,0), pts = r.filter(x => x.done).map(x => sum(x)/7); if (dig){ r.push(dig); if (dig.done) pts.push(sum(dig)/2.1); }
+      return {done:!!pts.length, going:!!r.length, note:`${Math.round(Math.max(...pts))}%`}; },
     wordbridge: d => { const r = ['classic','creative'].map(m => [m,read(`wordbridge:daily:${d}:${m}`)]).filter(x => x[1]);
       return {done:r.some(x => x[1].done), going:r.some(x => x[1].chain?.length > 1), note:r.filter(x => x[1].done).map(([m,s]) => `${m === 'classic' ? 'Classic' : 'Creative'} ${s.gave ? 'bridge out' : `${s.chain.length-1}/${s.par}`}`).join(', ')}; },
     redacted: d => { const live = read('redacted.v1')?.daily, g = read(`redacted:day:${d}`) || (live?.date === d ? live : null), n = g?.guesses?.filter(x => !x.hint).length;

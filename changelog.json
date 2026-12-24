@@ -1,6 +1,17 @@
 [
   {
     "date": "2026-12-24",
+    "title": "v1.5 The Minecraft dig",
+    "changes": [
+      "Krilliant’s Minecraft world is now a dig: mine down to bedrock, then break through to the Nether",
+      "Every answer is worth 5 to 30 blocks, with a new Mythic tier",
+      "A 20-second clock, a Y level counter, layers to reach and a hotbar of what you’ve mined",
+      "56 Minecraft prompts instead of 21",
+      "Minecraft answers are up to date with Deep Freeze, including poplar and the zombie nautilus"
+    ]
+  },
+  {
+    "date": "2026-12-24",
     "title": "v1.4.3 Krilliant improvements",
     "changes": [
       "New Uncommon tier. Answers now score 10, 30, 60, 85 or 100 points",
