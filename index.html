@@ -56,6 +56,8 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 :root[data-motion="off"] *{transition:none!important}
 :root[data-countdown="off"] #next,:root[data-status="off"] .go.status{display:none}
 .card .new{display:inline-block;background:#d3231c;color:#fff;font-size:13px;line-height:1;font-weight:800;padding:5px 9px;border-radius:99px;vertical-align:4px;letter-spacing:0}
+/* zero width, so PUZLR itself stays centred */
+.by{display:inline-block;width:0;white-space:pre;font-size:12px;font-weight:600;letter-spacing:0;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -66,7 +68,7 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
     <button class="icon" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
   </div>
   <header>
-    <h1>PUZLR</h1>
+    <h1>PUZLR<small class="by"> by Aiz</small></h1>
     <p>Small games to play every day.</p>
     <div class="date"><span id="date"></span><span id="next"></span></div>
   </header>
