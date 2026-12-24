@@ -38,6 +38,13 @@ dialog p{margin-bottom:10px}
 .n{background:#6c757a;border-color:#6c757a;color:#fff}
 .key.n{opacity:.3}
 .r.shake{animation:shake .4s}
+/* flip: the colour appears at the half-way point, when the tile is edge-on */
+.t.flip{animation:flip .55s ease-in-out both;animation-delay:calc(var(--i)*.28s)}
+@keyframes flip{0%{transform:rotateX(0);background:transparent;border-color:var(--ink);color:var(--ink)}49%{background:transparent;border-color:var(--ink);color:var(--ink)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.t.pop{animation:pop .14s ease-out}
+@keyframes pop{50%{transform:scale(1.12)}}
+.t.win{animation:win .7s ease both;animation-delay:calc(var(--i)*.1s)}
+@keyframes win{30%{transform:translateY(-14px)}55%{transform:translateY(3px)}75%{transform:translateY(-5px)}}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 .kr{display:flex;gap:4px;justify-content:center;margin-bottom:6px}
 .key{flex:1;max-width:44px;min-width:0;padding:0;height:46px;font-weight:700;text-transform:uppercase}
@@ -46,7 +53,7 @@ dialog p{margin-bottom:10px}
 h1{font-size:32px}.sub{padding-bottom:4px;margin-bottom:6px}.row{margin-bottom:6px}.msg{min-height:28px}
 #lens button,#modes button,#packs button{padding:4px 9px;font-size:14px}
 #board{gap:5px}.r{gap:5px}
-@media (prefers-reduced-motion:reduce){.r.shake{animation:none}}
+@media (prefers-reduced-motion:reduce){.r.shake,.t.flip,.t.pop,.t.win{animation:none}}
 </style>
 </head>
 <body>
@@ -94,6 +101,9 @@ const valid = {}; for (const n of [4,5,6]) valid[n] = new Set(split(W.g[n], n));
 const answers = {}; for (const n of [4,5,6]) answers[n] = W.a[n].split(' ');
 const prefs = {mode:'daily', len:5, pack:'classic', hard:false, ...read('letterlock:prefs')};
 let game, key, typed = '';
+let flipping = -1, winning = false, popped = -1, flipTimer;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stopAnim(){ clearTimeout(flipTimer); flipping = -1; winning = false; popped = -1; }
 
 const pool = () => prefs.mode === 'daily' || prefs.pack === 'classic' ? answers[prefs.len] : W.p[prefs.pack].split(' ').filter(w => w.length === prefs.len);
 function newGame(){
@@ -132,7 +142,7 @@ function load(){
   key = prefs.mode === 'daily' ? `letterlock:daily:${today()}:${prefs.len}` : `letterlock:unlimited:${prefs.pack}:${prefs.len}`;
   game = read(key);
   if (!game?.word || game.word.length !== prefs.len) { game = newGame(); store(key, game); }
-  typed = '';
+  typed = ''; stopAnim();
   say(game.done ? endText() : '');
   render();
 }
@@ -152,23 +162,25 @@ function render(){
     const text = guess || (r === game.guesses.length ? typed : '');
     html += `<div class="r">` + Array.from({length:n}, (_,i) => {
       const c = text[i] || '';
-      if (res && (marks[c] === undefined || rank[res[i]] > rank[marks[c]])) marks[c] = res[i];
+      const anim = r === flipping ? 'flip' : winning && r === game.guesses.length-1 ? 'win' : !res && r === game.guesses.length && i === popped ? 'pop' : '';
+      if (res && r !== flipping && (marks[c] === undefined || rank[res[i]] > rank[marks[c]])) marks[c] = res[i];
       const label = res ? `${c} ${res[i]==='g'?'right place':res[i]==='y'?'wrong place':'not in word'}` : c;
-      return `<div class="t ${res?res[i]:c?'full':''}" aria-label="${label}">${c}</div>`;
+      return `<div class="t ${res?res[i]:c?'full':''} ${anim}" style="--i:${i}" aria-label="${label}">${c}</div>`;
     }).join('') + `</div>`;
   }
   $('board').innerHTML = html;
   document.querySelectorAll('.key[data-k]').forEach(b => b.className = 'key ' + (b.dataset.k.length > 1 ? 'wide' : marks[b.dataset.k] || ''));
-  $('after').hidden = !game.done;
+  $('after').hidden = !game.done || flipping >= 0;
   $('nextBtn').hidden = prefs.mode === 'daily';
-  $('kb').hidden = game.done;
+  $('kb').hidden = game.done && flipping < 0;
+  popped = -1;
 }
 function press(k){
-  if (game.done) return;
+  if (game.done || flipping >= 0) return;
   if (prefs.mode === 'daily' && game.date !== today()) return load();
   if (k === 'back') typed = typed.slice(0,-1);
   else if (k === 'enter') return submit();
-  else if (typed.length < prefs.len) typed += k;
+  else if (typed.length < prefs.len) { popped = typed.length; typed += k; }
   say(''); render();
 }
 function submit(){
@@ -178,8 +190,11 @@ function submit(){
   game.guesses.push(typed); typed = '';
   game.done = solved() || game.guesses.length === 6;
   store(key, game);
-  say(game.done ? endText() : '');
-  render();
+  say('');
+  const finish = () => { flipping = -1; winning = !calm && solved(); say(game.done ? endText() : ''); render(); };
+  if (calm) return finish();
+  flipping = game.guesses.length-1; render();
+  flipTimer = setTimeout(finish, (prefs.len-1)*280 + 600);
 }
 $('kb').innerHTML = ['qwertyuiop','asdfghjkl','zxcvbnm'].map((row,i) => `<div class="kr">${i===2?'<button class="key wide" data-k="enter">Enter</button>':''}${[...row].map(c => `<button class="key" data-k="${c}">${c}</button>`).join('')}${i===2?'<button class="key wide" data-k="back" aria-label="Delete">⌫</button>':''}</div>`).join('');
 $('kb').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { press(b.dataset.k); b.blur(); } };
@@ -199,7 +214,7 @@ $('lens').onclick = e => {
   prefs.len = +b.dataset.len; load();
 };
 $('packs').onclick = e => { const b = e.target.closest('button'); if (b) { prefs.pack = b.dataset.pack; load(); } };
-$('nextBtn').onclick = () => { game = newGame(); store(key, game); typed = ''; say(''); render(); };
+$('nextBtn').onclick = () => { game = newGame(); store(key, game); typed = ''; stopAnim(); say(''); render(); };
 $('shareBtn').onclick = () => {
   const head = `Letterlock ${prefs.mode === 'daily' ? 'No. '+dayNo(game.date) : 'Unlimited'} · ${prefs.len} letters ${solved() ? game.guesses.length : 'X'}/6${game.hard ? ' *' : ''}`;
   share(head + '\n' + game.guesses.map(g => score(g, game.word).map(r => ({g:'🟩',y:'🟨',n:'⬛'})[r]).join('')).join('\n') + '\n' + location.href.split(/[?#]/)[0]);

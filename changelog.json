@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-24",
+    "title": "v1.3 Krilliant",
+    "changes": [
+      "Krilliant: seven timed questions on a topic you choose, where rarer answers score more",
+      "Letterlock tiles now flip, pop and bounce"
+    ]
+  },
+  {
+    "date": "2026-12-24",
     "title": "v1.2 Two new games",
     "changes": [
       "Letterlock: a daily and unlimited word game with 4, 5 and 6 letters, hard mode and themed word packs",
