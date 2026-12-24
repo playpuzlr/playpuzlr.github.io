@@ -55,6 +55,7 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 :root[data-size="large"] body{zoom:1.15}
 :root[data-motion="off"] *{transition:none!important}
 :root[data-countdown="off"] #next,:root[data-status="off"] .go.status{display:none}
+.card .star{display:inline-block;width:24px;height:24px;vertical-align:-3px;fill:#ffd23f;stroke:#14232b;stroke-width:2;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -70,6 +71,11 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
     <div class="date"><span id="date"></span><span id="next"></span></div>
   </header>
   <!-- To add a puzzle: copy one card, then change the link, colour, icon and text. -->
+  <a class="card" href="krilliant/" style="background:#7fd6e6">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 11h20l8 10-18 20L6 21ZM6 21h36M18 21l6 20 6-20-6-10Z"/></svg>
+    <span><b>Krilliant <svg class="star" viewBox="0 0 24 24" role="img" aria-label="Featured"><path d="m12 2 3 6.600 7.200.8-5.400 4.800 1.500 7.100L12 17.700l-6.300 3.600 1.500-7.100L1.800 9.400 9 8.600Z"/></svg></b><small>Eleven worlds of trivia. Rarer answers go farther.</small></span>
+    <span class="go status" id="s-krilliant">Play</span>
+  </a>
   <a class="card" href="redacted/" style="background:#ffd35c">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 5h20l8 8v30H10z"/><path d="M16 19h16M16 34h9" /><path d="M16 27h16" stroke-width="7"/></svg>
     <span><b>Redacted</b><small>Uncover the hidden words.</small><small class="num" data-num></small></span>
@@ -94,11 +100,6 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 20h10l4 23H15zM18 12h12v8H18zM15 43h18M5 9l6 3M43 9l-6 3M24 5v2"/></svg>
     <span><b>Beacon</b><small>Place the lighthouses with pure logic.</small><small class="num" data-since="2026-12-24"></small></span>
     <span class="go status" id="s-beacon">Play</span>
-  </a>
-  <a class="card" href="krilliant/" style="background:#7fd6e6">
-    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 11h20l8 10-18 20L6 21ZM6 21h36M18 21l6 20 6-20-6-10Z"/></svg>
-    <span><b>Krilliant</b><small>Eleven worlds of trivia. Rarer answers go farther.</small></span>
-    <span class="go status" id="s-krilliant">Play</span>
   </a>
   <footer>New puzzles at midnight, your time.</footer>
 </main>
