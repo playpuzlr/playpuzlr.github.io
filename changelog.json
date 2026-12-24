@@ -1,5 +1,16 @@
 [
   {
+    "date": "2026-12-25",
+    "title": "v1.6 A month of Shrillion",
+    "changes": [
+      "1,861 new Shrillion questions, taking the total from 270 to 2,131",
+      "Every world now has 30 days of daily questions before anything repeats, up from three in most worlds",
+      "30 extra rounds in every world, instead of three in most",
+      "Each day now mixes different kinds of question",
+      "Nearly 200,000 answers count, from Pokémon and footballers to scientists and films"
+    ]
+  },
+  {
     "date": "2026-12-24",
     "title": "v1.5.1 Hello, Shrillion",
     "changes": [
