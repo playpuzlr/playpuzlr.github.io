@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-24",
+    "title": "v1.5.1 Hello, Shrillion",
+    "changes": [
+      "Krilliant is now called Shrillion, and the krill is now a shrimp",
+      "The top tier is now One in a Shrillion",
+      "Your progress, streak and archive days are all still here, and old links still work"
+    ]
+  },
+  {
+    "date": "2026-12-24",
     "title": "v1.5 The Minecraft dig",
     "changes": [
       "Krilliant’s Minecraft world is now a dig: mine down to bedrock, then break through to the Nether",

@@ -4,7 +4,7 @@
 (() => {
   const FIRST = '2026-12-24', STORE = 'puzlr:progress';
   const GAMES = [
-    {id:'krilliant',  name:'Krilliant',   emoji:'💎', from:'2026-12-24'},
+    {id:'shrillion',  name:'Shrillion',   emoji:'🦐', from:'2026-12-24'},
     {id:'wordbridge', name:'Wordbridge',  emoji:'🐐', from:'2026-12-24'},
     {id:'redacted',   name:'Redacted',    emoji:'🕵️', from:FIRST},
     {id:'atlas',      name:'Atlas Daily', emoji:'🌍', from:FIRST},
@@ -26,7 +26,7 @@
   const TOPICS = ['mixed','history','science','nature','screen','gaming','minecraft','geography','sports','music','words'];
   const clock = s => `${s/60|0}:${pad(s%60)}`;
   const ROUNDS = {
-    krilliant: d => { const r = all(TOPICS.map(t => `krilliant2:daily:${d}:${t}`)), dig = read(`krilliant2:daily:${d}:dig`), sum = x => x.answers.reduce((s,a) => s+a.points,0), pts = r.filter(x => x.done).map(x => sum(x)/7); if (dig){ r.push(dig); if (dig.done) pts.push(sum(dig)/2.1); }
+    shrillion: d => { const r = all(TOPICS.map(t => `krilliant2:daily:${d}:${t}`)), dig = read(`krilliant2:daily:${d}:dig`), sum = x => x.answers.reduce((s,a) => s+a.points,0), pts = r.filter(x => x.done).map(x => sum(x)/7); if (dig){ r.push(dig); if (dig.done) pts.push(sum(dig)/2.1); }
       return {done:!!pts.length, going:!!r.length, note:`${Math.round(Math.max(...pts))}%`}; },
     wordbridge: d => { const r = ['classic','creative'].map(m => [m,read(`wordbridge:daily:${d}:${m}`)]).filter(x => x[1]);
       return {done:r.some(x => x[1].done), going:r.some(x => x[1].chain?.length > 1), note:r.filter(x => x[1].done).map(([m,s]) => `${m === 'classic' ? 'Classic' : 'Creative'} ${s.gave ? 'bridge out' : `${s.chain.length-1}/${s.par}`}`).join(', ')}; },
@@ -46,7 +46,7 @@
   let p;
   const load = () => { p = {done:{},streak:0,best:0,last:null,earned:0,opened:[],...read(STORE)};
     /* nothing counts from before PUZLR opened */
-    for (const d in p.done) if (d < FIRST) delete p.done[d]; p.opened = p.opened.filter(d => d >= FIRST); if (p.last < FIRST) p.last = null;
+    for (const d in p.done) if (d < FIRST) delete p.done[d]; for (const d in p.done) p.done[d] = p.done[d].map(id => id === 'krilliant' ? 'shrillion' : id); p.opened = p.opened.filter(d => d >= FIRST); if (p.last < FIRST) p.last = null;
     const most = p.last ? gap(FIRST,p.last)+1 : 0; for (const k of ['streak','best','earned']) p[k] = Math.min(p[k],most); return p; };
   const note = (d,id) => { const l = p.done[d] ||= []; if (l.includes(id)) return false; l.push(id); return true; };
   function credit(d){
