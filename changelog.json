@@ -1,0 +1,20 @@
+[
+  {
+    "date": "2026-12-24",
+    "title": "v1.1",
+    "changes": [
+      "New homepage design with today's date and a countdown",
+      "Puzzle numbers and your progress for today",
+      "Announcements, with a red dot when there's something new",
+      "Changelog",
+      "Settings for theme, text size and more"
+    ]
+  },
+  {
+    "date": "2026-12-24",
+    "title": "v1.0 Initial Release",
+    "changes": [
+      "PUZLR opens with Redacted, Atlas Daily and Chronoline"
+    ]
+  }
+]

@@ -7,8 +7,9 @@
 <meta name="description" content="Small games to play every day.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2314232b'/><text x='16' y='23' font-family='Arial' font-size='20' font-weight='bold' text-anchor='middle' fill='%23ffd35c'>P</text></svg>">
 <style>
-:root{--bg:#f7f4ec;--ink:#14232b;--muted:#5d6b72;--shadow:#14232b}
-@media (prefers-color-scheme:dark){:root{--bg:#11191e;--ink:#f0ede4;--muted:#9fadb4;--shadow:#000}}
+:root{color-scheme:light;--bg:#f7f4ec;--ink:#14232b;--muted:#5d6b72;--shadow:#14232b;--sheet:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#11191e;--ink:#f0ede4;--muted:#9fadb4;--shadow:#000;--sheet:#1b262d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#11191e;--ink:#f0ede4;--muted:#9fadb4;--shadow:#000;--sheet:#1b262d}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:32px 18px}
 main{max-width:640px;margin:0 auto}
@@ -30,10 +31,39 @@ header p{color:var(--muted)}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
 @media (max-width:420px){.card{grid-template-columns:40px minmax(0,1fr);gap:6px 12px;padding:14px}.card svg{width:40px;height:40px}.go{grid-column:2;justify-self:start}}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
+.bar{display:flex;justify-content:flex-end;gap:6px;margin-bottom:4px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.icon{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.icon:hover{background:var(--sheet);color:var(--ink)}
+.icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dot{position:absolute;top:9px;right:10px;width:10px;height:10px;border-radius:50%;background:#e8503a;border:2px solid var(--bg)}
+[hidden]{display:none!important}
+.link{font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:8px}
+dialog{margin:auto;width:min(440px,calc(100% - 28px));max-height:calc(100% - 40px);overflow-y:auto;padding:22px;background:var(--sheet);color:var(--ink);border:2.5px solid var(--ink);border-radius:16px}
+dialog::backdrop{background:rgb(5 10 14/.6)}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.head h2{font-size:22px}
+.item{border-top:1px solid var(--muted);padding:12px 0}
+.item time{font-size:13px;color:var(--muted)}
+.item h3{font-size:17px}
+.item p,.item ul{white-space:pre-line}
+.item ul{padding-left:20px;white-space:normal}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--muted);padding:12px 0}
+.set select{font:inherit;color:inherit;background:var(--sheet);border:1.5px solid var(--ink);border-radius:8px;padding:5px 8px}
+.set input{width:22px;height:22px;accent-color:#e8503a}
+:root[data-size="large"] body{zoom:1.15}
+:root[data-motion="off"] *{transition:none!important}
+:root[data-countdown="off"] #next,:root[data-status="off"] .go.status{display:none}
 </style>
 </head>
 <body>
 <main>
+  <div class="bar">
+    <button class="icon" id="newsBtn" aria-label="Announcements" title="Announcements"><svg viewBox="0 0 24 24"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg><span class="dot" id="dot" hidden></span></button>
+    <button class="icon" id="logBtn" aria-label="What’s new" title="What’s new"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2zM19 17v4M17 19h4"/></svg><span class="dot" id="logDot" hidden></span></button>
+    <button class="icon" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+  </div>
   <header>
     <h1>PUZLR</h1>
     <p>Small games to play every day.</p>
@@ -43,7 +73,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
   <a class="card" href="redacted/" style="background:#ffd35c">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 5h20l8 8v30H10z"/><path d="M16 19h16M16 34h9" /><path d="M16 27h16" stroke-width="7"/></svg>
     <span><b>Redacted</b><small>Uncover the hidden words.</small><small class="num" data-num></small></span>
-    <span class="go" id="s-redacted">Play</span>
+    <span class="go status" id="s-redacted">Play</span>
   </a>
   <a class="card" href="atlas/" style="background:#ff9f8a">
     <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="M5 24h38M24 5c-13 11-13 27 0 38M24 5c13 11 13 27 0 38"/></svg>
@@ -53,10 +83,21 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
   <a class="card" href="chronoline/" style="background:#c9b6ff">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 5v38"/><circle cx="13" cy="12" r="4" fill="#14232b"/><circle cx="13" cy="24" r="4" fill="#14232b"/><circle cx="13" cy="36" r="4" fill="#14232b"/><path d="M23 12h18M23 24h12M23 36h18"/></svg>
     <span><b>Chronoline</b><small>Put history in the right order.</small><small class="num" data-num></small></span>
-    <span class="go" id="s-chronoline">Play</span>
+    <span class="go status" id="s-chronoline">Play</span>
   </a>
   <footer>New puzzles at midnight, your time.</footer>
 </main>
+
+<dialog id="news" aria-label="Announcements"><div class="head"><h2>Announcements</h2><button class="link" data-close>Close</button></div><div id="newsList"></div></dialog>
+<dialog id="log" aria-label="What’s new"><div class="head"><h2>What’s new</h2><button class="link" data-close>Close</button></div><div id="logList"></div></dialog>
+<dialog id="set" aria-label="Settings"><div class="head"><h2>Settings</h2><button class="link" data-close>Close</button></div>
+  <label class="set">Theme<select data-set="theme"><option value="auto">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <label class="set">Text size<select data-set="size"><option value="normal">Normal</option><option value="large">Large</option></select></label>
+  <label class="set">Countdown to next puzzle<input type="checkbox" data-set="countdown"></label>
+  <label class="set">Show Play / Played status<input type="checkbox" data-set="status"></label>
+  <label class="set">Animations<input type="checkbox" data-set="motion"></label>
+  <p style="font-size:13px;color:var(--muted)">These apply to this homepage, on this device.</p>
+</dialog>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,'0');
@@ -85,6 +126,56 @@ update();
 setInterval(update, 15000);
 addEventListener('pageshow', update);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });
+
+/* settings */
+const PREFS = 'puzlr:settings';
+const prefs = {theme:'auto', size:'normal', countdown:true, status:true, motion:true, ...read(PREFS)};
+const store = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+function applyPrefs(){
+  const d = document.documentElement.dataset;
+  d.theme = prefs.theme; d.size = prefs.size;
+  for (const k of ['countdown','status','motion']) d[k] = prefs[k] ? 'on' : 'off';
+}
+document.querySelectorAll('[data-set]').forEach(el => {
+  const k = el.dataset.set, box = el.type === 'checkbox';
+  if (box) el.checked = prefs[k]; else el.value = prefs[k];
+  el.onchange = () => { prefs[k] = box ? el.checked : el.value; store(PREFS, prefs); applyPrefs(); };
+});
+applyPrefs();
+
+/* announcements and changelog, read from the .json files next to this page */
+const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
+const niceDay = d => { const t = new Date(d+'T12:00'); return isNaN(t) ? String(d||'') : t.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}); };
+async function load(file, box, empty){
+  try {
+    const res = await fetch(file, {cache:'no-cache'});
+    if (!res.ok) throw 0;
+    const list = (await res.json()).slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
+    box.replaceChildren(...list.map(n => {
+      const item = el('article'); item.className = 'item';
+      item.append(el('time', niceDay(n.date)), el('h3', n.title));
+      if (n.text) item.append(el('p', n.text));
+      if (n.changes) { const ul = el('ul'); ul.append(...n.changes.map(c => el('li', c))); item.append(ul); }
+      return item;
+    }));
+    if (!list.length) box.append(el('p', empty));
+    return list;
+  } catch { box.replaceChildren(el('p', 'Couldn’t load this right now. Try again later.')); return []; }
+}
+/* red dot until the newest list has been opened */
+function feed(file, listId, empty, dotId, btnId, dialogId, seenKey){
+  let latest = '';
+  const refresh = () => load(file, $(listId), empty).then(list => {
+    latest = list.map(n => n.date + '|' + n.title).join(';');
+    $(dotId).hidden = !list.length || read(seenKey) === latest;
+  });
+  $(btnId).onclick = () => { $(dialogId).showModal(); if (latest) { store(seenKey, latest); $(dotId).hidden = true; } };
+  refresh();
+}
+feed('announcements.json', 'newsList', 'No announcements yet.', 'dot', 'newsBtn', 'news', 'puzlr:seen');
+feed('changelog.json', 'logList', 'Nothing here yet.', 'logDot', 'logBtn', 'log', 'puzlr:seen-log');
+$('setBtn').onclick = () => $('set').showModal();
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
 </script>
 </body>
 </html>
