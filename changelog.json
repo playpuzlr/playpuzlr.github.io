@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-24",
+    "title": "v1.4.2 Rarer answers",
+    "changes": [
+      "Krilliant answers are now Common, Rare, Legendary or One in a Million",
+      "One in a Million answers are the hardest to think of, and score the full 100 points",
+      "Today is now day 1 for every game, and the archive starts today too",
+      "Links to PUZLR and its games now show a picture when you share them"
+    ]
+  },
+  {
+    "date": "2026-12-24",
     "title": "v1.4.1 Streaks and archive",
     "changes": [
       "Daily set: see how many of today’s games you’ve finished, and share them all as one result",

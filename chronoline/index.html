@@ -4,7 +4,18 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%23c9b6ff%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M13%205v38M23%2012h18M23%2024h12M23%2036h18%27/%3E%3Cg%20fill%3D%27%2314232b%27%3E%3Ccircle%20cx%3D%2713%27%20cy%3D%2712%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%2713%27%20cy%3D%2724%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%2713%27%20cy%3D%2736%27%20r%3D%274%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="../puzlr.js?v=1"></script>
+<script src="../puzlr.js?v=2"></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PUZLR">
+<meta property="og:title" content="Chronoline">
+<meta property="og:description" content="Put events from history in the right order. Three lives, a new set every day.">
+<meta property="og:url" content="https://playpuzlr.github.io/chronoline/">
+<meta property="og:image" content="https://playpuzlr.github.io/previews/chronoline.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Chronoline on PUZLR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Put events from history in the right order. Three lives, a new set every day.">
 <title>Chronoline</title>
 <meta name="claude:search" content="Chronoline is a daily history puzzle where you place event cards in the right order on a vertical timeline, with three lives. It has a daily 10-card challenge, an endless streak mode and topic filters for history, science and space, inventions, and war and empires. A clean editorial game in light and dark, similar in spirit to the card game Timeline.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -307,7 +318,7 @@ w:[
 
 const EVENTS = Object.entries(DATA).flatMap(([cat,list]) => list.map(([year,title,desc,approx]) => ({id:title,cat,year,title,desc,approx:!!approx})));
 const BY_ID = new Map(EVENTS.map(e => [e.id, e]));
-const LAUNCH = Date.UTC(2026,11,23);
+const LAUNCH = Date.UTC(2026,11,24);
 const $ = id => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 

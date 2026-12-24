@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="puzlr.js?v=1"></script>
+<script src="puzlr.js?v=2"></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PUZLR">
+<meta property="og:title" content="PUZLR">
+<meta property="og:description" content="Seven free daily puzzles in one place. New games every day at midnight.">
+<meta property="og:url" content="https://playpuzlr.github.io/">
+<meta property="og:image" content="https://playpuzlr.github.io/previews/puzlr.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PUZLR on PUZLR">
+<meta name="twitter:card" content="summary_large_image">
 <title>PUZLR</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -145,7 +155,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   </a>
   <a class="card" href="redacted/" style="background:#ffd35c">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 5h20l8 8v30H10z"/><path d="M16 19h16M16 34h9" /><path d="M16 27h16" stroke-width="7"/></svg>
-    <span><b>Redacted</b><small>Uncover the hidden words.</small><small class="num" data-num></small></span>
+    <span><b>Redacted</b><small>Uncover the hidden words.</small><small class="num" data-since="2026-12-24"></small></span>
     <span class="go status" id="s-redacted">Play</span>
   </a>
   <a class="card" href="atlas/" style="background:#ff9f8a">
@@ -155,7 +165,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   </a>
   <a class="card" href="chronoline/" style="background:#c9b6ff">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 5v38"/><circle cx="13" cy="12" r="4" fill="#14232b"/><circle cx="13" cy="24" r="4" fill="#14232b"/><circle cx="13" cy="36" r="4" fill="#14232b"/><path d="M23 12h18M23 24h12M23 36h18"/></svg>
-    <span><b>Chronoline</b><small>Put history in the right order.</small><small class="num" data-num></small></span>
+    <span><b>Chronoline</b><small>Put history in the right order.</small><small class="num" data-since="2026-12-24"></small></span>
     <span class="go status" id="s-chronoline">Play</span>
   </a>
   <a class="card" href="letterlock/" style="background:#9fdcae">
@@ -228,8 +238,6 @@ function update(){
   $('date').textContent = now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const mins = Math.ceil((new Date(now.getFullYear(),now.getMonth(),now.getDate()+1) - now)/60000);
   $('next').textContent = `Next puzzle in ${Math.floor(mins/60)}h ${pad(mins%60)}m`;
-  const no = Math.round((Date.parse(key) - Date.parse('2026-12-23'))/864e5) + 1;
-  document.querySelectorAll('[data-num]').forEach(e => e.textContent = 'No. ' + no);
 
   document.querySelectorAll('[data-since]').forEach(e => e.textContent = 'No. ' + (Math.round((Date.parse(key) - Date.parse(e.dataset.since))/864e5) + 1));
   const news = PUZLR.sync();
@@ -313,6 +321,7 @@ function paintArch(){
     const d = `${month}-${pad(i+1)}`, off = d < PUZLR.FIRST || d > now; if (off) return `<button disabled>${i+1}</button>`;
     const n = doneOn(d).length, all = PUZLR.gamesOn(d).length;
     return `<button data-d="${d}" class="on${n === all ? ' all' : ''}${PUZLR.opened(d) ? ' free' : ''}" style="--p:${n/all*100}%" aria-pressed="${d === picked}" aria-label="${PUZLR.nice(d)}, ${n} of ${all} done${PUZLR.opened(d) ? ', open' : ''}">${i+1}</button>`; }).join('');
+  if (now === PUZLR.FIRST) { $('spare').textContent = 'PUZLR opened today, so there’s nothing to catch up on yet.'; if (!picked) { $('pick').innerHTML = `<p class="how">${spare ? 'You’ve already earned an archive day. Keep it' : 'Each day you play earns an archive day. Save it'} for a day you miss: one opens all of that day’s puzzles.</p>`; return; } }
   if (!picked) { $('pick').innerHTML = '<p class="how">Pick a day you missed. One archive day opens all of its puzzles, and it stays open. Archive games don’t change your streak.</p>'; return; }
   const games = PUZLR.gamesOn(picked), n = doneOn(picked).length, free = picked === now || PUZLR.opened(picked), rest = games.length-n;
   const list = () => `<div class="plays">${games.map(g => { const st = PUZLR.state(g.id,picked); return `<a href="${g.id}/${picked === now ? '' : '?day='+picked}" style="--c:${cards[g.id].color}">${g.name}<small>${st === 'done' ? '✓ Done' : st === 'going' ? 'Continue' : 'Play'}</small></a>`; }).join('')}</div>`;

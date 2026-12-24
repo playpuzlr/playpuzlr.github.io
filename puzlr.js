@@ -2,7 +2,7 @@
    Finishing any daily puzzle on its own day adds one to the streak and earns one archive day.
    An archive day opens every puzzle from one past date. Archive games never change the streak. */
 (() => {
-  const FIRST = '2026-12-23', STORE = 'puzlr:progress';
+  const FIRST = '2026-12-24', STORE = 'puzlr:progress';
   const GAMES = [
     {id:'krilliant',  name:'Krilliant',   emoji:'💎', from:'2026-12-24'},
     {id:'wordbridge', name:'Wordbridge',  emoji:'🐐', from:'2026-12-24'},
@@ -44,7 +44,10 @@
 
   /* saved progress: done {date:[ids]}, streak, best, last (last day played), earned, opened [dates] */
   let p;
-  const load = () => { p = {done:{},streak:0,best:0,last:null,earned:0,opened:[],...read(STORE)}; return p; };
+  const load = () => { p = {done:{},streak:0,best:0,last:null,earned:0,opened:[],...read(STORE)};
+    /* nothing counts from before PUZLR opened */
+    for (const d in p.done) if (d < FIRST) delete p.done[d]; p.opened = p.opened.filter(d => d >= FIRST); if (p.last < FIRST) p.last = null;
+    const most = p.last ? gap(FIRST,p.last)+1 : 0; for (const k of ['streak','best','earned']) p[k] = Math.min(p[k],most); return p; };
   const note = (d,id) => { const l = p.done[d] ||= []; if (l.includes(id)) return false; l.push(id); return true; };
   function credit(d){
     if (p.last && d <= p.last) return false;
@@ -56,7 +59,7 @@
   function sync(){
     const now = today(), fresh = !read(STORE), out = {streak:false,full:false}; let changed = fresh; load();
     if (fresh){ /* first visit since streaks arrived: count the days already played */
-      const won = read('redacted.v1')?.stats?.lastWin; if (won && won < now) note(won,'redacted');
+      const won = read('redacted.v1')?.stats?.lastWin; if (won && won >= FIRST && won < now) note(won,'redacted');
       for (let d = FIRST; d < now; d = plus(d,1)){ collect(d); if (p.done[d]) credit(d); }
     }
     if (day && collect(day)) changed = true;
