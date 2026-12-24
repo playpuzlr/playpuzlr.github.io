@@ -2,216 +2,68 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%232bb3c9%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M36%2014c-10-7-26-3-26%2011%200%208%207%2014%2014%2012M36%2014l7-6M36%2014l8%202M14%2029l-6%205M19%2035l-3%208M26%2037v7M22%2020h.5M28%2017c-3%206-1%2013%205%2015%27/%3E%3C/g%3E%3C/svg%3E">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Krilliant</title>
-<meta name="description" content="Seven timed questions on a topic you choose. Rarer answers sink deeper.">
-<style>
-:root{color-scheme:light;--bg:#f7f4ec;--ink:#14232b;--muted:#5d6b72;--sheet:#fff;--line:#b9bfbc}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#11191e;--ink:#f0ede4;--muted:#9fadb4;--sheet:#1b262d;--line:#40505a}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#11191e;--ink:#f0ede4;--muted:#9fadb4;--sheet:#1b262d;--line:#40505a}
-*{box-sizing:border-box;margin:0}
-[hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:10px 10px 24px}
-main{max-width:520px;margin:0 auto;text-align:center}
-button{font:inherit;color:inherit;background:var(--sheet);border:1.5px solid var(--line);border-radius:8px;cursor:pointer;padding:6px 12px;touch-action:manipulation}
-button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.top{display:flex;justify-content:space-between;align-items:center;font-size:14px}
-.top a{color:var(--muted);padding:6px 0}
-h1{font-size:40px;line-height:1.1;font-weight:900;letter-spacing:-.03em}
-.sub{color:var(--muted);font-size:14px;border-bottom:4px double var(--ink);padding-bottom:8px;margin-bottom:10px}
-.row{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.msg{min-height:44px;font-weight:700;display:grid;place-items:center}
-dialog{margin:auto;width:min(400px,calc(100% - 28px));padding:22px;background:var(--sheet);color:var(--ink);border:2.5px solid var(--ink);border-radius:16px;text-align:left}
-dialog::backdrop{background:rgb(5 10 14/.6)}
-dialog h2{margin-bottom:8px}
-dialog p{margin-bottom:10px}
-
-#topics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-#topics button{padding:14px 8px;font-weight:700;border-width:2px}
-#topics button small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
-#topics button[aria-pressed="true"] small{color:var(--bg)}
-.big{font-size:18px;font-weight:800;padding:12px 26px;background:#14232b;border-color:#14232b;color:#fff}
-:root[data-theme="dark"] .big{background:#8fe3f0;border-color:#8fe3f0;color:#062a36}
-#sea{position:relative;height:170px;border-radius:14px;overflow:hidden;background:linear-gradient(#8fe3f0,#1a7fa0 35%,#0b3f63 65%,#041327);margin:8px 0}
-#krill{position:absolute;left:50%;top:6px;font-size:40px;transform:translateX(-50%);transition:top 1s cubic-bezier(.3,1.3,.5,1)}
-#depth{position:absolute;right:10px;bottom:8px;color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
-#bubble{position:absolute;left:10px;top:8px;color:#062a36;background:#fff;border-radius:99px;padding:3px 10px;font-weight:800;font-size:14px}
-#q{font-size:22px;line-height:1.25;margin:10px 0}
-#bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
-#fill{height:100%;background:#2bb3c9}
-#fill.low{background:#e8503a}
-form{display:flex;gap:8px;margin-top:10px}
-#answer{flex:1;min-width:0;font:inherit;font-size:18px;color:inherit;background:var(--sheet);border:2px solid var(--ink);border-radius:8px;padding:10px 12px}
-ol{list-style:none;padding:0;text-align:left;margin:10px 0}
-li{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
-li b{font-size:15px}
-.note{font-size:12px;color:var(--muted);margin-top:14px}
-@media (prefers-reduced-motion:reduce){#krill{transition:none}}
-</style>
+<meta name="description" content="Pick a world, answer seven questions, and go farther with rarer answers.">
+<meta name="theme-color" content="#0b1a3a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/tilt-prism.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
 </head>
 <body>
-<main>
-<div class="top"><a href="../">← PUZLR</a><button id="helpBtn">How to play</button></div>
-<h1>Krilliant</h1>
-<p class="sub">Pick your waters. Rarer answers sink deeper.</p>
-<section id="start">
-  <div class="row" id="modes"><button data-mode="daily">Daily</button><button data-mode="unlimited">Unlimited</button></div>
-  <div id="topics"></div>
-  <button class="big" id="goBtn">Dive</button>
-</section>
-<section id="play" hidden>
-  <div id="sea"><span id="bubble"></span><span id="krill">🦐</span><span id="depth"></span></div>
-  <div id="asking">
-    <h2 id="q"></h2>
-    <div id="bar"><div id="fill"></div></div>
-    <form id="form" autocomplete="off"><input id="answer" aria-label="Your answer" placeholder="Type one answer" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button>Dive</button></form>
-  </div>
-  <div class="msg" id="msg" role="status" aria-live="polite"></div>
-  <button class="big" id="nextBtn">Next question</button>
-  <div id="summary"><ol id="list"></ol><div class="row"><button id="shareBtn">Share result</button><button id="againBtn">Choose another topic</button></div></div>
-</section>
-<p class="note">A topic-picking take on the game Krillion. Not affiliated with it. Rarity is our own estimate, not live player data.</p>
-<dialog id="help"><h2>How to play</h2>
-<p>Choose a topic, then answer <b>seven questions</b>. Each has many right answers. You get <b>25 seconds</b> per question and can keep trying until one is accepted.</p>
-<p>The less obvious your answer, the deeper you go:<br>🐚 Shallows: 30 points<br>🐙 Deep: 60 points<br>🐋 Abyss: 100 points</p>
-<p>Daily gives everyone the same seven questions for each topic. Unlimited shuffles them every time.</p>
-<form method="dialog"><button>Got it</button></form></dialog>
-</main>
-<script>
-"use strict";
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="shade"></div>
+<div id="app">
+  <header>
+    <a class="chip" href="../">← PUZLR</a>
+    <span class="grow"></span>
+    <button class="chip icon" id="sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="off" d="m17 9 5 6M22 9l-5 6"/></svg></button>
+    <button class="chip" id="help">How to play</button>
+  </header>
 
-const $ = id => document.getElementById(id);
-const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const store = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-const pad = n => String(n).padStart(2,'0');
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
-const dayNo = key => Math.round((Date.parse(key) - Date.parse('2026-12-24'))/864e5) + 1;
-function rng(str){ let h = 2166136261; for (const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h,16777619); }
-  return () => { h = h+0x6D2B79F5|0; let t = Math.imul(h^h>>>15,1|h); t ^= t+Math.imul(t^t>>>7,61|t); return ((t^t>>>14)>>>0)/4294967296; }; }
-function shuffle(a,r){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
-async function share(text){
-  try { await navigator.clipboard.writeText(text); say('Result copied.'); }
-  catch { prompt('Copy your result:', text); }
-}
-/* follow the theme chosen on the homepage */
-const home = read('puzlr:settings'); if (home?.theme) document.documentElement.dataset.theme = home.theme;
-const BANK = {"history":{"name":"Weird History","q":[["Name a Roman emperor","augustus,nero,caligula,constantine,marcus aurelius","claudius,hadrian,trajan,commodus,tiberius,titus,vespasian,diocletian","domitian,nerva,antoninus pius,septimius severus,caracalla,elagabalus,aurelian,valerian,theodosius,julian,caracalla,pertinax,didius julianus,macrinus,alexander severus,gordian,decius,probus,galba,otho,vitellius,honorius,romulus augustulus,geta,carus,gallienus,maximinus thrax/maximinus,philip the arab,valens,valentinian"],["Name an English or British monarch","henry viii,elizabeth i,elizabeth ii,victoria,charles iii,george vi","henry v,richard iii,richard the lionheart/richard i,george iii,charles i,charles ii,mary i/bloody mary,william the conqueror/william i,john","alfred the great/alfred,athelstan,aethelred/ethelred,cnut/canute,harold godwinson/harold ii,stephen,henry ii,henry iii,henry iv,henry vi,henry vii,edward i,edward ii,edward iii,edward iv,edward v,edward vi,edward vii,edward viii,edward the confessor,richard ii,william ii,william iii,william iv,james i,james ii,anne,george i,george ii,george iv,george v,mary ii,lady jane grey,matilda"],["Name one of the Seven Wonders of the Ancient World","great pyramid of giza/great pyramid/pyramid of giza/pyramids,hanging gardens of babylon/hanging gardens","colossus of rhodes/colossus,lighthouse of alexandria/pharos of alexandria/lighthouse","temple of artemis/temple of artemis at ephesus,statue of zeus/statue of zeus at olympia,mausoleum at halicarnassus/mausoleum of halicarnassus/mausoleum"],["Name an ancient Egyptian god or goddess","ra/re,anubis,osiris,isis,horus","set/seth,thoth,bastet,hathor,amun/amon,sobek","sekhmet,maat,ptah,nut,geb,shu,tefnut,nephthys,khonsu,khnum,mut,aten,atum,bes,taweret,wadjet,nekhbet,hapi,khepri,serket,neith,min,montu,anhur,heka,seshat,ammit"],["Name a wife of Henry VIII","anne boleyn,catherine of aragon/katherine of aragon","jane seymour,anne of cleves","catherine howard/katherine howard,catherine parr/katherine parr"],["Name a Greek god or goddess","zeus,poseidon,hades,athena,apollo,aphrodite,ares","hera,artemis,hermes,dionysus,hephaestus,demeter,cronus/kronos","hestia,persephone,nike,nemesis,eros,pan,hecate,iris,hypnos,thanatos,morpheus,gaia,uranus,rhea,hyperion,helios,selene,eos,nyx,chaos,tyche,hebe,eris,themis,asclepius,triton,atlas,prometheus"],["Name a person who explored the world by sea","christopher columbus/columbus,ferdinand magellan/magellan,captain cook/james cook/cook","vasco da gama/da gama,francis drake/drake,amerigo vespucci/vespucci,leif erikson/leif ericson","zheng he,john cabot/cabot,bartolomeu dias/dias,henry hudson/hudson,abel tasman/tasman,hernan cortes,francisco pizarro,ibn battuta,jacques cartier/cartier,walter raleigh,juan sebastian elcano/elcano,willem barentsz/barents,vitus bering/bering,roald amundsen/amundsen,pytheas"],["Name a country that was ever part of the Soviet Union","russia,ukraine,kazakhstan,belarus,georgia","lithuania,latvia,estonia,uzbekistan,armenia,azerbaijan","moldova,turkmenistan,tajikistan,kyrgyzstan"],["Name a President of the United States","lincoln/abraham lincoln,washington/george washington,trump/donald trump,obama/barack obama,biden/joe biden,kennedy/john f kennedy/jfk","jefferson/thomas jefferson,roosevelt/franklin roosevelt/theodore roosevelt/fdr,reagan/ronald reagan,clinton/bill clinton,bush/george bush,nixon/richard nixon,adams/john adams,truman,eisenhower","madison,monroe,andrew jackson/jackson,van buren,harrison,tyler,polk,taylor,fillmore,pierce,buchanan,andrew johnson/johnson/lyndon johnson,grant,hayes,garfield,arthur,cleveland,mckinley,taft,wilson,harding,coolidge,hoover,ford,carter"],["Name something that was invented before the year 1500","wheel,paper,printing press,gunpowder,compass","glasses/eyeglasses/spectacles,clock/mechanical clock,plow/plough,sword,bow and arrow/bow,calendar,abacus","stirrup,sundial,water wheel/watermill,windmill,paper money,porcelain,silk,aqueduct,concrete,soap,glass,coin/coins,catapult,trebuchet,astrolabe,wheelbarrow,seismoscope,crossbow,kite,umbrella,candle,scissors,button,lever,pulley,sail,pottery,needle,axe,spear"]]},"science":{"name":"Science","q":[["Name a chemical element","hydrogen,oxygen,carbon,nitrogen,gold,iron,helium,sodium,calcium,silver","copper,lithium,neon,chlorine,potassium,magnesium,aluminium/aluminum,zinc,lead,uranium,fluorine,sulfur/sulphur,phosphorus,silicon,mercury,tin,nickel,platinum,argon,boron,beryllium,iodine","scandium,titanium,vanadium,chromium,manganese,cobalt,gallium,germanium,arsenic,selenium,bromine,krypton,rubidium,strontium,yttrium,zirconium,niobium,molybdenum,technetium,ruthenium,rhodium,palladium,cadmium,indium,antimony,tellurium,xenon,caesium/cesium,barium,lanthanum,cerium,praseodymium,neodymium,promethium,samarium,europium,gadolinium,terbium,dysprosium,holmium,erbium,thulium,ytterbium,lutetium,hafnium,tantalum,tungsten,rhenium,osmium,iridium,thallium,bismuth,polonium,astatine,radon,francium,radium,actinium,thorium,protactinium,neptunium,plutonium,americium,curium,berkelium,californium,einsteinium,fermium,mendelevium,nobelium,lawrencium,rutherfordium,dubnium,seaborgium,bohrium,hassium,meitnerium,darmstadtium,roentgenium,copernicium,nihonium,flerovium,moscovium,livermorium,tennessine,oganesson"],["Name an organ in the human body","heart,brain,lungs/lung,liver,kidney,stomach","skin,pancreas,small intestine,large intestine,intestine,bladder,spleen,appendix","gallbladder/gall bladder,oesophagus/esophagus,trachea,thyroid,thymus,uterus,ovary,testis/testes,prostate,eye,ear,tongue,nose,adrenal gland,pituitary gland,larynx,diaphragm,ureter,urethra,spinal cord"],["Name a planet or dwarf planet in our solar system","mars,earth,jupiter,saturn,venus","mercury,neptune,uranus,pluto","ceres,eris,haumea,makemake"],["Name a unit of measurement used in physics","metre/meter,kilogram/kg,second,newton,joule,watt,volt","amp/ampere,kelvin,pascal,hertz,ohm,coulomb,gram,litre/liter,mole","candela,tesla,weber,farad,henry,siemens,lumen,lux,becquerel,gray,sievert,katal,radian,steradian,light year/lightyear,parsec,astronomical unit,electronvolt/electron volt,calorie,bar,atmosphere,degree celsius/celsius,fahrenheit,angstrom,curie,decibel"],["Name a bone in the human body","skull,femur,rib/ribs,spine,humerus","tibia,fibula,radius,ulna,pelvis,clavicle/collarbone,sternum,patella/kneecap,scapula/shoulder blade,jaw/mandible","vertebra/vertebrae,cranium,maxilla,hyoid,sacrum,coccyx/tailbone,phalanges/phalanx,metacarpal/metacarpals,metatarsal/metatarsals,carpal/carpals,tarsal/tarsals,stapes/stirrup,incus/anvil,malleus/hammer,frontal bone,parietal bone,temporal bone,occipital bone,zygomatic bone,sphenoid,ethmoid,talus,calcaneus,scaphoid,ilium,ischium,pubis,atlas,axis,vomer"],["Name a part of a plant or animal cell","nucleus,cell membrane,mitochondria/mitochondrion,cytoplasm,cell wall","chloroplast,vacuole,ribosome,dna","golgi apparatus/golgi body/golgi,endoplasmic reticulum,lysosome,nucleolus,chromosome,centriole,centrosome,cytoskeleton,peroxisome,vesicle,amyloplast,plasmodesmata,microtubule,microfilament,nuclear envelope/nuclear membrane,chromatin,tonoplast,stroma,thylakoid,cristae"],["Name a type of energy","kinetic,potential,thermal/heat,electrical/electric,light,sound,nuclear,chemical","gravitational/gravitational potential,elastic/elastic potential,solar,wind,magnetic","radiant,mechanical,ionisation,electromagnetic,geothermal,tidal,hydroelectric,biomass,internal,dark energy,electrostatic"],["Name a famous scientist","einstein/albert einstein,newton/isaac newton,darwin/charles darwin,marie curie/curie,hawking/stephen hawking","galileo,tesla/nikola tesla,pasteur/louis pasteur,mendel,mendeleev,faraday,bohr,fleming,copernicus,archimedes,rosalind franklin/franklin","rutherford,maxwell,kepler,dalton,lavoisier,boyle,hooke,jenner,lister,watson,crick,feynman,planck,heisenberg,schrodinger,dirac,fermi,oppenheimer,ada lovelace/lovelace,turing,linnaeus,harvey,volta,ampere,ohm,joule,kelvin,hubble,sagan,jane goodall/goodall,lise meitner/meitner,dorothy hodgkin/hodgkin,leeuwenhoek,pythagoras,euclid,aristotle,ibn al haytham/alhazen,avicenna/ibn sina,al khwarizmi"],["Name a gas","oxygen,nitrogen,carbon dioxide,hydrogen,helium","methane,neon,argon,carbon monoxide,chlorine,water vapour/water vapor/steam","ozone,ammonia,propane,butane,ethane,krypton,xenon,radon,fluorine,sulfur dioxide/sulphur dioxide,nitrous oxide/laughing gas,nitrogen dioxide,nitric oxide,hydrogen sulfide/hydrogen sulphide,hydrogen chloride,ethene/ethylene,ethyne/acetylene,phosgene"],["Name one of the states of matter or a change of state","solid,liquid,gas,melting,freezing","evaporation,condensation,boiling,plasma,sublimation","deposition,ionisation,bose einstein condensate,recombination,desublimation,solidification,vaporisation/vaporization,fermionic condensate"]]},"nature":{"name":"Strange Nature","q":[["Name an animal that lays eggs","chicken,duck,turtle,snake,crocodile,frog,fish","penguin,eagle,ostrich,lizard,shark,spider,butterfly,owl,parrot,pigeon,alligator,tortoise,ant,bee","platypus,echidna,octopus,squid,crab,lobster,shrimp,snail,worm,salamander,axolotl,newt,toad,gecko,iguana,chameleon,komodo dragon,emu,kiwi,swan,goose,turkey,peacock,flamingo,hummingbird,seahorse,salmon,mosquito,fly,cockroach,ladybird/ladybug,dragonfly,scorpion,quail,crow,sparrow"],["Name an animal that lives in the ocean","shark,whale,dolphin,octopus,fish,turtle,jellyfish,crab","squid,seal,starfish,seahorse,lobster,stingray,eel,orca/killer whale,walrus,shrimp,clownfish,manta ray","krill,narwhal,anglerfish,manatee,dugong,sea otter,sea urchin,sea cucumber,cuttlefish,nautilus,swordfish,marlin,tuna,barracuda,pufferfish,blobfish,hagfish,lamprey,coelacanth,sponge,coral,anemone,oyster,clam,mussel,barnacle,nudibranch/sea slug,sea snake,sea lion,whale shark,blue whale,sperm whale,humpback whale,hammerhead,sunfish,flying fish,grouper,parrotfish,lionfish,moray eel"],["Name a bird that cannot fly","penguin,ostrich,emu","kiwi,dodo,cassowary","rhea,kakapo,takahe,weka,great auk,moa,elephant bird,flightless cormorant,steamer duck,inaccessible island rail,guam rail,campbell teal"],["Name a wild cat (big or small)","lion,tiger,cheetah,leopard,jaguar,panther","cougar/puma/mountain lion,lynx,snow leopard,bobcat,ocelot","caracal,serval,clouded leopard,margay,fishing cat,sand cat,pallas cat/manul,jungle cat,wildcat,black footed cat,jaguarundi,leopard cat,rusty spotted cat,flat headed cat,marbled cat,golden cat,kodkod"],["Name a type of tree","oak,pine,palm,maple,apple,coconut","birch,willow,mango,banyan,cherry,cedar,redwood,fir,olive","ash,beech,elm,yew,spruce,larch,cypress,juniper,sequoia,baobab,eucalyptus,teak,mahogany,ebony,sandalwood,poplar,aspen,sycamore,chestnut,walnut,hazel,holly,magnolia,acacia,mangrove,breadfruit,tamarind,neem,fig,date palm,ginkgo,rubber,cocoa,almond,pear,plum,orange,lemon,papaya,guava,jackfruit,screwpine/pandanus"],["Name an insect","ant,bee,butterfly,mosquito,fly,cockroach,beetle","wasp,dragonfly,grasshopper,ladybird/ladybug,moth,termite,cricket,flea","praying mantis/mantis,stick insect,locust,earwig,louse/lice,aphid,cicada,firefly,hornet,damselfly,weevil,silverfish,bumblebee,stag beetle,dung beetle,leaf insect,lacewing,mayfly,caddisfly,water strider,glow worm,katydid,thrips,stink bug,bed bug,gnat,midge,horsefly,hoverfly"],["Name a reptile","snake,crocodile,lizard,turtle,alligator","tortoise,gecko,iguana,chameleon,komodo dragon,python,cobra","tuatara,gharial,caiman,skink,monitor lizard,anaconda,boa/boa constrictor,viper,rattlesnake,mamba/black mamba,terrapin,gila monster,frilled lizard,bearded dragon,thorny devil,slow worm,krait,adder,anole,basilisk"],["Name an animal native to Australia","kangaroo,koala,emu,crocodile","wombat,platypus,dingo,wallaby,tasmanian devil,kookaburra,possum","echidna,quokka,bandicoot,bilby,numbat,quoll,cassowary,lyrebird,cockatoo,budgie/budgerigar,taipan,funnel web spider,redback spider,thorny devil,frilled lizard,sugar glider,flying fox,dugong,galah,lorikeet,goanna,box jellyfish,blue ringed octopus"],["Name a fruit","apple,banana,mango,orange,strawberry,grape,watermelon","pineapple,kiwi,peach,pear,cherry,papaya,lemon,coconut,lychee,pomegranate,blueberry,guava","dragon fruit,passion fruit,durian,jackfruit,rambutan,mangosteen,star fruit/carambola,fig,date,apricot,plum,lime,grapefruit,melon,cantaloupe,raspberry,blackberry,cranberry,gooseberry,mulberry,persimmon,quince,tamarind,soursop,breadfruit,longan,loquat,kumquat,nectarine,tangerine,clementine,elderberry,boysenberry,currant,blackcurrant,avocado,tomato,olive,sapodilla,custard apple"],["Name an animal that hunts at night","owl,bat,cat,wolf","lion,tiger,leopard,fox,hyena,raccoon,crocodile","hedgehog,badger,aye aye,tarsier,slow loris,kiwi,opossum,possum,jaguar,coyote,gecko,scorpion,firefly,moth,nightjar,tasmanian devil,aardvark,pangolin,porcupine,skunk,civet,genet,ocelot,jackal,frogmouth"]]},"screen":{"name":"Movies & TV","q":[["Name a Pixar movie","toy story,finding nemo,cars,up,inside out,coco","monsters inc/monsters incorporated,the incredibles/incredibles,ratatouille,wall e/walle,brave,soul,luca,monsters university","a bugs life/bugs life,toy story 2,toy story 3,toy story 4,cars 2,cars 3,finding dory,incredibles 2,inside out 2,the good dinosaur/good dinosaur,onward,turning red,lightyear,elemental,elio,hoppers"],["Name a member of the Simpson family or a Springfield resident","homer,bart,marge,lisa","maggie,ned flanders/flanders,mr burns/burns,milhouse,krusty,moe,apu","abe/grampa,smithers,barney,lenny,carl,ralph,chief wiggum/wiggum,principal skinner/skinner,nelson,patty,selma,otto,comic book guy,groundskeeper willie/willie,edna krabappel,martin,maude,rod,todd,reverend lovejoy,hibbert,frink,sideshow bob,santas little helper,snowball,kent brockman,troy mcclure,lionel hutz,disco stu,hans moleman,mayor quimby/quimby,fat tony,snake,cletus"],["Name a Harry Potter character","harry/harry potter,hermione,ron,dumbledore,voldemort,snape","hagrid,draco,sirius,mcgonagall,dobby,luna,neville,ginny,bellatrix","lupin,fred,george,percy,molly,arthur,cedric,cho,lucius,narcissa,pettigrew/wormtail,moody,tonks,umbridge,slughorn,trelawney,flitwick,sprout,quirrell,lockhart,filch,hedwig,fang,crookshanks,scabbers,buckbeak,fawkes,nagini,kreacher,crabbe,goyle,seamus,dean,lavender,parvati,padma,oliver wood,krum,fleur,myrtle,peeves,firenze,aragog,griphook,ollivander,grindelwald,regulus,dudley,petunia,vernon,lily,james,bill,charlie,kingsley,fudge"],["Name a Disney princess or queen from an animated film","elsa,anna,cinderella,ariel,snow white,rapunzel","belle,jasmine,moana,mulan,aurora/sleeping beauty,pocahontas,merida,tiana","raya,asha,kida,eilonwy,nala,megara,vanellope,giselle,sofia,elena,the evil queen/evil queen,queen of hearts"],["Name a Marvel superhero","spider man/spiderman,iron man,hulk,thor,captain america,black panther","black widow,doctor strange,ant man,wolverine,deadpool,hawkeye,captain marvel,scarlet witch","vision,falcon,war machine,winter soldier,star lord,gamora,drax,groot,rocket,mantis,nebula,wasp,shang chi,ms marvel,she hulk,moon knight,daredevil,punisher,blade,ghost rider,storm,cyclops,jean grey,rogue,beast,gambit,iceman,professor x,nick fury,okoye,shuri,wong,quicksilver,nova,silver surfer,mr fantastic,invisible woman,human torch,the thing/thing"],["Name a film directed by Steven Spielberg","jaws,jurassic park,et/e t,indiana jones/raiders of the lost ark","schindlers list,saving private ryan,catch me if you can,ready player one,war of the worlds,lincoln","duel,the sugarland express,close encounters of the third kind/close encounters,1941,temple of doom/indiana jones and the temple of doom,the color purple,empire of the sun,last crusade/indiana jones and the last crusade,always,hook,the lost world,amistad,ai/artificial intelligence,minority report,the terminal,munich,crystal skull,the adventures of tintin/tintin,war horse,bridge of spies,the bfg/bfg,the post,west side story,the fabelmans"],["Name a character from Friends","ross,rachel,monica,joey,chandler,phoebe","gunther,janice,mike,richard,emily,carol,ben,emma","susan,jack,judy,frank,ursula,david,paolo,pete,julie,charlie,kathy,estelle,marcel,ugly naked guy,mr heckles,fun bobby,joanna,mona,elizabeth,tag,frank jr,alice,amy,jill"],["Name a cartoon that has a talking animal","tom and jerry,scooby doo,spongebob/spongebob squarepants,mickey mouse","looney tunes,paw patrol,peppa pig,garfield,winnie the pooh,bluey,the lion king/lion king,zootopia,kung fu panda,madagascar","we bare bears,adventure time,regular show,phineas and ferb,courage the cowardly dog/courage,pinky and the brain,animaniacs,tiny toons,ducktales,talespin,chip n dale,yogi bear,top cat,the pink panther,arthur,franklin,maisy,shaun the sheep,bojack horseman,family guy,the amazing world of gumball/gumball,oggy and the cockroaches,pokemon,dora the explorer,blues clues,finding nemo,shrek,sing,ice age,stuart little,babe,paddington,bugs bunny,donald duck,daffy duck"],["Name an animated film that is not by Pixar","frozen,shrek,the lion king/lion king,moana,aladdin,minions","despicable me,kung fu panda,madagascar,ice age,zootopia,tangled,how to train your dragon,spirited away,encanto","coraline,wallace and gromit,chicken run,fantastic mr fox,klaus,wolfwalkers,the iron giant/iron giant,anastasia,the prince of egypt/prince of egypt,my neighbor totoro/my neighbour totoro/totoro,princess mononoke,howls moving castle,your name,ponyo,akira,rango,megamind,the lego movie/lego movie,sing,trolls,rio,hotel transylvania,the boss baby/boss baby,monsters vs aliens,bolt,big hero 6,wreck it ralph,mulan,tarzan,hercules,pinocchio,bambi,dumbo,fantasia,paprika,persepolis,the wild robot/wild robot,puss in boots,spider verse/into the spider verse,flow,wish"],["Name a famous sitcom","friends,the office,brooklyn nine nine,the big bang theory/big bang theory,modern family","seinfeld,how i met your mother,parks and recreation/parks and rec,the fresh prince of bel air/fresh prince,young sheldon,two and a half men","i love lucy,cheers,frasier,scrubs,community,arrested development,the good place,schitts creek,fawlty towers,only fools and horses,blackadder,the it crowd,peep show,fleabag,abbott elementary,full house,the golden girls/golden girls,mash,taxi,roseanne,will and grace,malcolm in the middle,everybody loves raymond,king of queens,that 70s show,new girl,superstore,30 rock,veep,curb your enthusiasm,the simpsons,derry girls,ghosts,miranda,gavin and stacey,the inbetweeners,mr bean"]]},"gaming":{"name":"Sci-Fi & Gaming","q":[["Name a Pokémon","pikachu,charizard,bulbasaur,squirtle,charmander,mewtwo,eevee","mew,snorlax,gengar,jigglypuff,meowth,psyduck,lucario,greninja,blastoise,venusaur,dragonite,magikarp,gyarados,lapras,ditto","pidgey,rattata,zubat,onix,abra,kadabra,alakazam,machop,machamp,geodude,ponyta,slowpoke,magnemite,gastly,haunter,cubone,koffing,rhyhorn,chansey,horsea,staryu,scyther,pinsir,tauros,porygon,omanyte,kabuto,aerodactyl,articuno,zapdos,moltres,dratini,chikorita,cyndaquil,totodile,togepi,mareep,sudowoodo,espeon,umbreon,wobbuffet,lugia,ho oh,celebi,treecko,torchic,mudkip,gardevoir,rayquaza,kyogre,groudon,piplup,chimchar,turtwig,garchomp,arceus,snivy,tepig,oshawott,zorua,froakie,fennekin,chespin,sylveon,rowlet,litten,popplio,mimikyu,grookey,scorbunny,sobble,sprigatito,fuecoco,quaxly,vulpix,ninetales,growlithe,arcanine,oddish,caterpie,butterfree,weedle,beedrill,sandshrew,clefairy,diglett,mankey,poliwag,tentacool,doduo,seel,grimer,shellder,drowzee,krabby,voltorb,exeggcute,hitmonlee,hitmonchan,lickitung,tangela,kangaskhan,goldeen,electabuzz,magmar,jynx,vaporeon,jolteon,flareon"],["Name a Mario series character","mario,luigi,peach/princess peach,bowser,yoshi,toad","daisy,wario,donkey kong,waluigi,rosalina,koopa/koopa troopa,goomba,boo","shy guy,bowser jr,toadette,birdo,diddy kong,dry bones,lakitu,hammer bro,piranha plant,chain chomp,thwomp,king boo,kamek,pauline,nabbit,petey piranha,cappy,bullet bill,blooper,cheep cheep,wiggler,pokey,monty mole,professor e gadd/e gadd,luma,koopalings,larry,roy,wendy,iggy,morton,lemmy,ludwig,king k rool,cranky kong,funky kong"],["Name a video game console","playstation/ps1,ps4,ps5,xbox,nintendo switch/switch,wii","ps2,ps3,xbox 360,xbox one,game boy,ds/nintendo ds,3ds,nintendo 64/n64","gamecube,nes,snes/super nintendo,famicom,wii u,switch 2,xbox series x,xbox series s,psp,ps vita/vita,sega genesis/mega drive,master system,saturn,dreamcast,game gear,atari 2600/atari,atari jaguar,neo geo,game boy advance,game boy color,virtual boy,steam deck,magnavox odyssey,colecovision,intellivision,3do,turbografx 16,n gage,ouya"],["Name a Star Wars character","darth vader,luke/luke skywalker,yoda,leia/princess leia,han solo,chewbacca","obi wan/obi wan kenobi,r2d2/r2 d2,c3po/c 3po,anakin,rey,kylo ren,grogu/baby yoda,palpatine,darth maul","padme,mace windu,qui gon/qui gon jinn,lando,boba fett,jango fett,jabba,ahsoka,mandalorian/din djarin,finn,poe,bb8/bb 8,count dooku,general grievous,jar jar/jar jar binks,admiral ackbar,tarkin,snoke,phasma,maz kanata,jyn erso,cassian andor,k2so,thrawn,ventress,cad bane,greedo,wicket,nien nunb,wedge,uncle owen,aunt beru,sebulba,watto,shmi,bail organa,mon mothma,rose tico,holdo,sabine,ezra,kanan,hera,captain rex,cody"],["Name a best selling video game or series","minecraft,fortnite,gta/grand theft auto,roblox,mario,call of duty,fifa","pokemon,tetris,zelda/the legend of zelda,among us,the sims,mario kart,pubg,overwatch,valorant","red dead redemption,wii sports,terraria,stardew valley,the witcher,skyrim,elden ring,animal crossing,super smash bros,sonic,pac man,halo,god of war,league of legends,counter strike,dota,diablo,world of warcraft,final fantasy,resident evil,assassins creed,the last of us,uncharted,need for speed,forza,gran turismo,street fighter,tekken,mortal kombat,doom,half life,portal,metal gear,dark souls,cyberpunk,hollow knight,fall guys,rocket league,clash of clans,candy crush,subway surfers,free fire,genshin impact,apex legends"],["Name a robot or AI from film, TV or games","r2d2/r2 d2,c3po/c 3po,wall e/walle,terminator,baymax,bumblebee","optimus prime,megatron,jarvis,hal/hal 9000,bb8/bb 8,bender,glados","eve,data,robocop,ultron,vision,k9,dalek,cortana,sonny,t800,t1000,the iron giant/iron giant,marvin,robby,johnny 5,ava,david,bishop,ash,tars,k2so,l3,claptrap,codsworth,legion,edi,wheatley,roz,m3gan,skynet,samantha,kitt,voltron,mega man,astro boy,metal sonic,hk47"],["Name a Sonic the Hedgehog character","sonic,tails,knuckles,shadow,eggman/dr eggman/robotnik","amy/amy rose,metal sonic,silver,cream","blaze,rouge,big,espio,vector,charmy,omega,cheese,sticks,infinite,chaos,maria,jet,wave,storm,mighty,ray,fang,sally,cubot,orbot,gerald,tikal,marine,whisper,tangle,sage"],["Name a sci fi film","star wars,avatar,interstellar,the matrix/matrix,jurassic park,avengers","dune,inception,alien,et,the terminator/terminator,back to the future,wall e,the martian/martian,gravity,star trek","blade runner,aliens,arrival,ex machina,2001 a space odyssey/2001,district 9,moon,looper,edge of tomorrow,oblivion,elysium,tenet,ready player one,i robot,men in black,independence day,armageddon,the fifth element/fifth element,total recall,predator,robocop,tron,contact,sunshine,passengers,ad astra,minority report,gattaca,solaris,stalker,metropolis,war of the worlds,the thing,her,annihilation,nope,prometheus,godzilla,pacific rim,transformers,the creator,project hail mary"],["Name a Legend of Zelda character","link,zelda,ganon/ganondorf","navi,epona,tingle,impa","midna,saria,malon,sheik,skull kid,majora,ruto,darunia,nabooru,rauru,talon,beedle,purah,robbie,sidon,mipha,revali,daruk,urbosa,riju,yunobo,tulin,mineru,sonia,fi,groose,ghirahim,demise,zant,linebeck,tetra,vaati,ezlo,marin,hestu,kass,paya"],["Name an item or thing from space that appears in science fiction","spaceship,alien,planet,black hole,rocket","space station,wormhole,asteroid,laser,lightsaber","warp drive,hyperdrive,teleporter,death star,nebula,comet,meteor,star,moon,galaxy,satellite,ufo,flying saucer,stargate,tardis,phaser,blaster,cryosleep,space elevator,mothership,time machine,supernova,pulsar,quasar,antimatter,force field,tractor beam,escape pod,spacesuit"]]},"minecraft":{"name":"Minecraft","q":[["Name a hostile Minecraft mob","creeper,zombie,skeleton,spider,enderman","witch,ghast,blaze,slime,warden,wither skeleton,phantom,drowned,pillager","husk,stray,cave spider,silverfish,endermite,guardian,elder guardian,magma cube,hoglin,zoglin,piglin,piglin brute,vex,vindicator,evoker,ravager,shulker,wither,ender dragon,breeze,bogged,creaking,illusioner,zombie villager,zombified piglin"],["Name a passive or neutral Minecraft mob","pig,cow,sheep,chicken,wolf/dog,villager","cat,horse,iron golem,bee,fox,panda,axolotl,parrot,dolphin","mooshroom,rabbit,squid,glow squid,bat,cod,salmon,pufferfish,tropical fish,turtle,polar bear,llama,trader llama,wandering trader,donkey,mule,ocelot,goat,frog,tadpole,allay,strider,sniffer,camel,armadillo,snow golem,skeleton horse,happy ghast,copper golem,nautilus"],["Name a Minecraft ore or mineral","diamond,iron,gold,coal,emerald","redstone,lapis/lapis lazuli,copper,netherite/ancient debris","quartz/nether quartz,amethyst,nether gold"],["Name a Minecraft biome","desert,forest,plains,jungle,ocean,swamp","taiga,savanna,badlands/mesa,snowy plains/tundra,mushroom fields/mushroom island,cherry grove,deep dark,nether wastes","river,beach,birch forest,dark forest,flower forest,meadow,grove,snowy slopes,jagged peaks,frozen peaks,stony peaks,windswept hills,lush caves,dripstone caves,mangrove swamp,bamboo jungle,sparse jungle,ice spikes,old growth taiga,old growth pine taiga,snowy taiga,savanna plateau,eroded badlands,wooded badlands,warm ocean,frozen ocean,deep ocean,cold ocean,lukewarm ocean,crimson forest,warped forest,soul sand valley,basalt deltas,the end,end highlands,pale garden,sunflower plains,stony shore,frozen river,snowy beach"],["Name a Minecraft tool or weapon","sword,pickaxe,axe,bow,shovel","hoe,crossbow,trident,fishing rod,shield","mace,flint and steel,shears,brush,spyglass,compass,clock,lead,name tag,spear"],["Name a food you can eat in Minecraft","bread,apple,steak/cooked beef,carrot,cooked porkchop/porkchop,cake","golden apple,melon/melon slice,potato,baked potato,cooked chicken,cookie,pumpkin pie,golden carrot","beetroot,beetroot soup,mushroom stew,rabbit stew,suspicious stew,sweet berries,glow berries,dried kelp,chorus fruit,honey bottle,cooked cod,cooked salmon,raw cod,raw salmon,cooked mutton,cooked rabbit,rotten flesh,spider eye,poisonous potato,pufferfish,tropical fish,enchanted golden apple,raw beef,raw chicken,raw porkchop,raw mutton,raw rabbit,milk"],["Name a Minecraft enchantment","sharpness,protection,unbreaking,mending,fortune,silk touch","efficiency,infinity,looting,fire aspect,feather falling,power,knockback,flame","punch,thorns,respiration,aqua affinity,depth strider,frost walker,smite,bane of arthropods,sweeping edge,fire protection,blast protection,projectile protection,channeling,riptide,loyalty,impaling,multishot,piercing,quick charge,soul speed,swift sneak,lure,luck of the sea,curse of vanishing,curse of binding,density,breach,wind burst,lunge"],["Name a block you can find in the Nether","netherrack,soul sand,glowstone,lava,obsidian","nether brick/nether bricks,basalt,blackstone,nether quartz ore,ancient debris,magma block,soul soil","crimson stem,warped stem,crimson nylium,warped nylium,shroomlight,nether wart block,warped wart block,weeping vines,twisting vines,crying obsidian,gravel,nether gold ore,gilded blackstone,bone block,crimson fungus,warped fungus,nether sprouts,crimson roots,warped roots,fire,soul fire,nether wart,brown mushroom,red mushroom,chest,spawner,nether portal"],["Name a redstone component","redstone dust/redstone,piston,redstone torch,lever,button","repeater,comparator,observer,hopper,dispenser,dropper,sticky piston,pressure plate","redstone block,redstone lamp,daylight detector,tripwire hook,target,sculk sensor,calibrated sculk sensor,note block,crafter,lightning rod,trapped chest,tnt,door,trapdoor,fence gate,rail,powered rail,detector rail,activator rail,bell,copper bulb,lectern,slime block,honey block"],["Name a structure that generates in Minecraft","village,stronghold,desert temple/desert pyramid,nether fortress,mineshaft","jungle temple,woodland mansion,ocean monument,end city,shipwreck,ancient city,pillager outpost","igloo,witch hut/swamp hut,ruined portal,bastion remnant/bastion,buried treasure,ocean ruins,trail ruins,trial chambers,dungeon,end ship,nether fossil,desert well,fossil,amethyst geode/geode"]]},"geography":{"name":"Geography","q":[["Name a country in Africa","Nigeria,Ethiopia,DR Congo/dr congo/drc/democratic republic of the congo/congo,Egypt,Tanzania,South Africa,Kenya,Uganda,Sudan,Algeria,Angola,Morocco,Ghana","Mozambique,Ivory Coast/ivory coast,Cameroon,Madagascar,Niger,Burkina Faso,Mali,Zambia,Malawi,Somalia,Chad,Senegal,Zimbabwe,Benin,Guinea,Rwanda,Burundi,South Sudan,Tunisia","Sierra Leone,Togo,Libya,Eritrea,Republic of the Congo/republic of the congo/congo,Central African Republic,Liberia,Mauritania,Namibia,Gambia,Botswana,Gabon,Lesotho,Guinea-Bissau,Equatorial Guinea,Mauritius,Eswatini/swaziland,Djibouti,Comoros,Cape Verde/cape verde,São Tomé and Príncipe,Seychelles"],["Name a country in Asia","India,China,Indonesia,Pakistan,Bangladesh,Japan,Philippines,Vietnam,Iran,Türkiye/turkey,Thailand,Myanmar/burma","South Korea/south korea/korea,Afghanistan,Iraq,Uzbekistan,Saudi Arabia,Malaysia,Yemen,Nepal,North Korea/north korea/korea,Syria,Taiwan,Sri Lanka,Kazakhstan,Cambodia,Jordan,Azerbaijan,Tajikistan,United Arab Emirates/uae","Israel,Laos,Kyrgyzstan,Singapore,Turkmenistan,Lebanon,Georgia,Oman,Palestine,Mongolia,Kuwait,Armenia,Qatar,Bahrain,Timor-Leste/east timor,Bhutan,Brunei,Maldives"],["Name a country in Europe","Russia,Germany,United Kingdom/uk/britain/great britain,France,Italy,Spain,Poland,Ukraine,Romania,Netherlands,Belgium","Czechia/czech republic,Sweden,Greece,Portugal,Hungary,Belarus,Austria,Switzerland,Bulgaria,Serbia,Denmark,Slovakia,Finland,Norway,Ireland,Croatia","Bosnia and Herzegovina/bosnia,Moldova,Lithuania,Albania,North Macedonia/macedonia,Slovenia,Kosovo,Latvia,Estonia,Cyprus,Luxembourg,Montenegro,Malta,Iceland,Andorra,Liechtenstein,San Marino,Monaco,Vatican City/vatican/vatican city"],["Name a country in South America","Brazil,Colombia,Argentina","Peru,Venezuela,Chile,Ecuador","Bolivia,Paraguay,Uruguay,Guyana,Suriname"],["Name a country that borders China","India,Pakistan,Russia","Vietnam,Myanmar/burma,Afghanistan,Nepal","North Korea/north korea/korea,Kazakhstan,Tajikistan,Laos,Kyrgyzstan,Mongolia,Bhutan"],["Name a country that borders Brazil","Colombia,Argentina","Peru,Venezuela,Bolivia","Paraguay,Uruguay,Guyana,Suriname"],["Name a country that borders Germany","France,Poland","Netherlands,Belgium,Czechia/czech republic","Austria,Switzerland,Denmark,Luxembourg"],["Name a country that borders Russia","China,Poland,Ukraine","North Korea/north korea/korea,Kazakhstan,Azerbaijan,Belarus","Finland,Norway,Georgia,Mongolia,Lithuania,Latvia,Estonia"],["Name a country starting with M","Mexico,Myanmar/burma,Morocco,Malaysia","Mozambique,Madagascar,Mali,Malawi,Mauritania,Moldova","Mongolia,Mauritius,Montenegro,Malta,Maldives,Micronesia,Marshall Islands,Monaco"],["Name a country starting with S","South Africa,South Korea/south korea/korea,Sudan,Spain,Saudi Arabia,Syria","Sri Lanka,Somalia,Senegal,South Sudan,Sweden,Sierra Leone,Switzerland,Serbia,Singapore","Slovakia,Slovenia,Solomon Islands,Suriname,São Tomé and Príncipe,Samoa,Saint Lucia,Saint Vincent and the Grenadines,Seychelles,Saint Kitts and Nevis,San Marino"],["Name a country starting with B","Brazil,Bangladesh,Burkina Faso,Benin","Burundi,Bolivia,Belgium,Belarus,Bulgaria,Bosnia and Herzegovina/bosnia","Botswana,Bahrain,Bhutan,Brunei,Belize,Bahamas,Barbados"],["Name a landlocked country","Ethiopia,Uganda,Afghanistan,Uzbekistan,Nepal,Niger,Burkina Faso,Mali,Zambia,Malawi,Kazakhstan","Chad,Zimbabwe,Rwanda,Burundi,South Sudan,Bolivia,Czechia/czech republic,Azerbaijan,Tajikistan,Hungary,Belarus,Austria,Switzerland,Laos,Paraguay,Serbia","Kyrgyzstan,Central African Republic,Turkmenistan,Slovakia,Moldova,Mongolia,Armenia,Botswana,Lesotho,North Macedonia/macedonia,Eswatini/swaziland,Bhutan,Luxembourg,Andorra,Liechtenstein,San Marino,Vatican City/vatican/vatican city"],["Name a capital city in Europe","Moscow,Berlin,London,Paris,Rome,Madrid,Warsaw,Kyiv,Bucharest,Amsterdam,Brussels","Prague,Stockholm,Athens,Lisbon,Budapest,Minsk,Vienna,Bern,Sofia,Belgrade,Copenhagen,Bratislava,Helsinki,Oslo,Dublin,Zagreb","Sarajevo,Chișinău,Vilnius,Tirana,Skopje,Ljubljana,Pristina,Riga,Tallinn,Nicosia,Luxembourg,Podgorica,Valletta,Reykjavik,Andorra la Vella,Vaduz,City of San Marino,Monaco,Vatican City"],["Name a capital city in Asia","New Delhi,Beijing,Jakarta,Islamabad,Dhaka,Tokyo,Manila,Hanoi,Tehran,Ankara,Bangkok,Naypyidaw","Seoul,Kabul,Baghdad,Tashkent,Riyadh,Kuala Lumpur,Sana'a,Kathmandu,Pyongyang,Damascus,Taipei,Colombo,Astana,Phnom Penh,Amman,Baku,Dushanbe,Abu Dhabi","Jerusalem,Vientiane,Bishkek,Singapore,Ashgabat,Beirut,Tbilisi,Muscat,Ramallah,Ulan Bator,Kuwait City,Yerevan,Doha,Manama,Dili,Thimphu,Bandar Seri Begawan,Malé"],["Name a capital city in Africa","Abuja,Addis Ababa,Kinshasa,Cairo,Dodoma,Pretoria,Nairobi,Kampala,Khartoum,Algiers,Luanda,Rabat,Accra","Maputo,Yamoussoukro,Yaoundé,Antananarivo,Niamey,Ouagadougou,Bamako,Lusaka,Lilongwe,Mogadishu,N'Djamena,Dakar,Harare,Porto-Novo,Conakry,Kigali,Gitega,Juba,Tunis","Freetown,Lomé,Tripoli,Asmara,Brazzaville,Bangui,Monrovia,Nouakchott,Windhoek,Banjul,Gaborone,Libreville,Maseru,Bissau,Malabo,Port Louis,Lobamba,Djibouti,Moroni,Praia,São Tomé,Victoria"]]}};
+  <section id="home" hidden>
+    <h1>Krilliant</h1>
+    <div id="intro"><p id="place"></p><h2 id="topic"></h2><p id="line"></p></div>
+    <span class="grow"></span>
+    <button class="arrow l" id="left" aria-label="Previous world"><svg viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></svg></button>
+    <button class="arrow r" id="right" aria-label="Next world"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+    <div class="acts"><button class="cta" id="go"><b></b><small></small></button><button class="second" id="setsBtn"></button></div>
+    <nav id="rail" aria-label="Worlds"></nav>
+  </section>
 
-const TIERS = [[30,'🐚','Shallows'],[60,'🐙','Deep'],[100,'🐋','Abyss']];
-const LIMIT = 25000;
-const TOPICS = {mixed:'Mixed', ...Object.fromEntries(Object.entries(BANK).map(([k,v]) => [k,v.name]))};
-const prefs = {mode:'daily', topic:'mixed', ...read('krilliant:prefs')};
-if (!TOPICS[prefs.topic]) prefs.topic = 'mixed';
-let run, key, timer;
-const say = t => $('msg').textContent = t;
-const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an) /,'').replace(/^saint /,'st ').replace(/ /g,'');
-function distance(a,b){
-  let row = [...Array(b.length+1).keys()];
-  for (let i=1;i<=a.length;i++) { let prev = row[0]; row[0] = i;
-    for (let j=1;j<=b.length;j++) { const t = row[j]; row[j] = Math.min(row[j]+1, row[j-1]+1, prev + (a[i-1] !== b[j-1])); prev = t; } }
-  return row[b.length];
-}
-const question = ([topic,i]) => BANK[topic].q[i];
-function judge(q, text){
-  const t = norm(text); if (!t) return null;
-  const all = [];
-  q.slice(1).forEach((list,tier) => list.split(',').forEach(a => { const names = a.split('/'); names.forEach(n => all.push({n:norm(n), tier, show:names[0]})); }));
-  const exact = all.find(x => x.n === t) || all.find(x => x.n+'s' === t || x.n === t+'s' || x.n+'es' === t);
-  if (exact) return exact;
-  if (t.length < 6) return null;   /* small spelling slips are forgiven on longer words, if only one answer is that close */
-  const close = all.filter(x => x.n.length >= 6 && distance(x.n,t) <= (t.length >= 11 ? 2 : 1));
-  return close.length && close.every(x => x.show === close[0].show) ? close[0] : null;
-}
-function picks(){
-  const daily = prefs.mode === 'daily', r = daily ? rng(`krilliant:${today()}:${prefs.topic}`) : Math.random;
-  if (prefs.topic === 'mixed') return shuffle(Object.keys(BANK), r).slice(0,7).map(t => [t, Math.floor(r()*BANK[t].q.length)]);
-  const size = BANK[prefs.topic].q.length;
-  if (!daily) return shuffle([...Array(size).keys()], r).slice(0,7).map(i => [prefs.topic,i]);
-  const order = shuffle([...Array(size).keys()], rng('krilliant:'+prefs.topic)), start = (dayNo(today())-1)*7;
-  return [...Array(7)].map((_,k) => [prefs.topic, order[(((start+k)%size)+size)%size]]);
-}
-const total = () => run.answers.reduce((s,a) => s+a.points, 0);
-const save = () => store(key, run);
-function menu(){
-  clearInterval(timer);
-  $('start').hidden = false; $('play').hidden = true;
-  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === prefs.mode));
-  $('topics').innerHTML = Object.entries(TOPICS).map(([k,name]) => {
-    const r = prefs.mode === 'daily' && read(`krilliant:daily:${today()}:${k}`);
-    const note = r?.done ? `✓ ${r.answers.reduce((s,a) => s+a.points,0)} points` : r ? 'In progress' : 'Not played';
-    return `<button data-topic="${k}" aria-pressed="${k === prefs.topic}">${name}${prefs.mode === 'daily' ? `<small>${note}</small>` : ''}</button>`;
-  }).join('');
-}
-function dive(){
-  store('krilliant:prefs', prefs);
-  key = prefs.mode === 'daily' ? `krilliant:daily:${today()}:${prefs.topic}` : 'krilliant:unlimited';
-  const old = prefs.mode === 'daily' && read(key);
-  run = old || {date:today(), topic:prefs.topic, picks:picks(), answers:[], deadline:0, done:false};
-  $('start').hidden = true; $('play').hidden = false;
-  show();
-}
-function sea(){
-  $('krill').style.top = (6 + total()/700*112) + 'px';
-  $('depth').textContent = (total()*10).toLocaleString('en-GB') + ' m';
-}
-function show(){
-  clearInterval(timer);
-  $('asking').hidden = $('nextBtn').hidden = $('summary').hidden = true; say('');
-  if (run.done) return finish();
-  $('bubble').textContent = `${TOPICS[run.topic]} · ${Math.min(run.answers.length+1,7)}/7`;
-  sea();
-  $('asking').hidden = false;
-  $('q').textContent = question(run.picks[run.answers.length])[0];
-  $('answer').value = '';
-  if (!run.deadline) { run.deadline = Date.now()+LIMIT; save(); }
-  tick(); timer = setInterval(tick, 100);
-  $('answer').focus({preventScroll:true});
-}
-function tick(){
-  const left = Math.max(0, run.deadline - Date.now());
-  $('fill').style.width = (left/LIMIT*100)+'%';
-  $('fill').classList.toggle('low', left < 7000);
-  if (!left) settle(null);
-}
-function settle(hit){
-  clearInterval(timer);
-  const points = hit ? TIERS[hit.tier][0] : 0;
-  run.answers.push({answer: hit ? hit.show : '', tier: hit ? hit.tier : -1, points});
-  run.deadline = 0; run.done = run.answers.length === 7; save();
-  $('asking').hidden = true; $('nextBtn').hidden = false;
-  $('nextBtn').textContent = run.done ? 'See your dive' : 'Next question';
-  sea();
-  say(hit ? `${TIERS[hit.tier][1]} ${cap(hit.show)}: ${TIERS[hit.tier][2]}, +${points}` : 'Time’s up. No points this time.');
-  $('nextBtn').focus({preventScroll:true});
-}
-const cap = s => s.replace(/(^|[ -])(\p{L})/gu, (m,a,b) => a+b.toUpperCase());
-function finish(){
-  $('bubble').textContent = `${TOPICS[run.topic]} · ${total()} points`;
-  sea(); $('summary').hidden = false;
-  $('list').innerHTML = run.answers.map((a,i) => {
-    const q = question(run.picks[i]), rare = q[3].split(',').map(x => x.split('/')[0]).filter(x => x !== a.answer);
-    const idea = rare[(i*7 + run.date.length) % rare.length];
-    return `<li><b>${q[0]}</b><br>${a.tier < 0 ? 'No answer' : `${TIERS[a.tier][1]} ${cap(a.answer)} · ${a.points}`}<br><span style="color:var(--muted)">An abyss answer: ${cap(idea)}</span></li>`;
-  }).join('');
-}
-$('modes').onclick = e => { const b = e.target.closest('button'); if (b) { prefs.mode = b.dataset.mode; menu(); } };
-$('topics').onclick = e => { const b = e.target.closest('button'); if (b) { prefs.topic = b.dataset.topic; menu(); } };
-$('goBtn').onclick = dive;
-$('form').onsubmit = e => {
-  e.preventDefault();
-  if (Date.now() >= run.deadline) return settle(null);
-  const text = $('answer').value, hit = judge(question(run.picks[run.answers.length]), text);
-  if (hit) return settle(hit);
-  if (text.trim()) { say(`“${text.trim()}” isn’t on our list. Try another!`); $('answer').select(); }
-};
-$('nextBtn').onclick = () => show();
-$('againBtn').onclick = menu;
-$('shareBtn').onclick = () => share(`Krilliant ${prefs.mode === 'daily' ? 'No. '+dayNo(run.date) : 'Unlimited'} · ${TOPICS[run.topic]}\n🦐 ${(total()*10).toLocaleString('en-GB')} m (${total()}/700)\n${run.answers.map(a => a.tier < 0 ? '⬛' : TIERS[a.tier][1]).join('')}\n${location.href.split(/[?#]/)[0]}`);
-menu();
-$('helpBtn').onclick = () => $('help').showModal();
-</script>
+  <section id="play" hidden>
+    <div class="hud"><button class="chip icon" id="quit" aria-label="Leave this round"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><div id="gems" class="gems" role="img"></div><output id="dist"></output></div>
+    <p id="label"></p>
+    <div id="ask" class="panel" hidden>
+      <h2 id="q"></h2>
+      <div class="time"><div class="bar"><div id="fill"></div></div><span id="secs"></span></div>
+      <form id="form" autocomplete="off"><input id="answer" aria-label="Your answer" placeholder="Type one answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="send" aria-label="Send answer"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button></form>
+      <div class="under"><p id="msg" role="status" aria-live="polite"></p><button id="pass" class="quiet">Pass</button></div>
+    </div>
+    <div id="won" class="panel" hidden><p id="tier"></p><h2 id="got"></h2><p id="plus"></p><button class="cta" id="next"></button></div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="sheet">
+      <p id="rlabel"></p><h2 id="rdist"></h2><p id="rpts"></p><div id="rgems" class="gems" role="img"></div>
+      <div class="acts"><button class="cta" id="share">Share result</button><button class="second" id="again"></button><button class="second" id="home2">All worlds</button></div>
+      <p id="rmsg" role="status"></p>
+      <ol id="list"></ol>
+    </div>
+  </section>
+</div>
+<div id="burst" aria-hidden="true"></div>
+<div id="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<dialog id="sets"><h2 id="setsTitle"></h2><p>Seven questions in each round. Replay any of them to beat your best.</p><div id="grid"></div><form method="dialog"><button class="second">Close</button></form></dialog>
+<dialog id="how"><h2>How to play</h2>
+  <p>Pick a world, then answer <b>seven questions</b>. Each one has lots of right answers, but you only give one. You have <b>30 seconds</b>, and you can keep trying until one is accepted.</p>
+  <p>The less obvious your answer, the better the stone and the farther your krill travels:</p>
+  <ul><li><svg class="g t0" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Rough</b> 30 points</li><li><svg class="g t1" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Polished</b> 60 points</li><li><svg class="g t2" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Brilliant</b> 100 points</li></ul>
+  <p>Every world has a new daily that’s the same for everyone, plus extra rounds to play whenever you like.</p>
+  <p class="small">Inspired by the daily trivia game Krillion, and not connected to it. The rarity of each answer is our own estimate.</p>
+  <form method="dialog"><button class="second">Got it</button></form></dialog>
+<noscript>Krilliant needs JavaScript to run.</noscript>
+<script src="app.js?v=1"></script>
 </body>
 </html>

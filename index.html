@@ -96,8 +96,8 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
     <span class="go status" id="s-beacon">Play</span>
   </a>
   <a class="card" href="krilliant/" style="background:#7fd6e6">
-    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M36 14c-10-7-26-3-26 11 0 8 7 14 14 12M36 14l7-6M36 14l8 2M14 29l-6 5M19 35l-3 8M26 37v7M22 20h.5M28 17c-3 6-1 13 5 15"/></svg>
-    <span><b>Krilliant</b><small>Pick a topic. Rarer answers sink deeper.</small></span>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 11h20l8 10-18 20L6 21ZM6 21h36M18 21l6 20 6-20-6-10Z"/></svg>
+    <span><b>Krilliant</b><small>Eleven worlds of trivia. Rarer answers go farther.</small></span>
     <span class="go status" id="s-krilliant">Play</span>
   </a>
   <footer>New puzzles at midnight, your time.</footer>
@@ -141,7 +141,7 @@ function update(){
   const lit = read(`beacon:daily:${key}`);
   mark('beacon', lit?.done ? 'done' : lit?.marks?.some(Boolean) ? 'going' : '');
 
-  const dives = ['mixed','history','science','nature','screen','gaming','minecraft','geography'].map(t => read(`krilliant:daily:${key}:${t}`)).filter(Boolean);
+  const dives = ['mixed','history','science','nature','screen','gaming','minecraft','geography','sports','music','words'].map(t => read(`krilliant2:daily:${key}:${t}`)).filter(Boolean);
   mark('krilliant', dives.some(d => d.done) ? 'done' : dives.length ? 'going' : '');
 
   const runs = ['all','h','s','i','w'].map(c => read(`chronoline:run:daily:${key}:${c}`)).filter(Boolean);

@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-24",
+    "title": "v1.4 Krilliant, rebuilt",
+    "changes": [
+      "Eleven animated 3D worlds to travel through, from a coral reef to the edge of the galaxy",
+      "New topics: Sports, Music and Words",
+      "More than 200 questions, with a daily and extra rounds in every world",
+      "Sound effects and music, with a mute button"
+    ]
+  },
+  {
+    "date": "2026-12-24",
     "title": "v1.3 Krilliant",
     "changes": [
       "Krilliant: seven timed questions on a topic you choose, where rarer answers score more",
