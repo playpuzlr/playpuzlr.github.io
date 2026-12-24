@@ -27,6 +27,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.4 var(--body);overflow:hi
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* back to the PUZLR homepage */
+.puzlr{display:inline-block;margin-bottom:8px;padding:5px 12px;border:1px solid var(--line);border-radius:99px;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none}
+.puzlr:hover{background:var(--card)}
 </style>
 </head>
 <body>
@@ -58,6 +61,7 @@ h1 i{font-weight:500;color:var(--accent)}
 </style>
 <div class="app">
 <header class="top">
+  <a class="puzlr" href="../">← PUZLR</a>
   <div class="mast">
     <div><h1>Chrono<i>line</i></h1><div class="date" id="date">A daily puzzle in the order of things</div></div>
     <div class="tools">

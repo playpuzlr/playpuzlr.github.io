@@ -23,6 +23,9 @@ button.solid{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 :focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* back to the PUZLR homepage */
+.puzlr{display:inline-block;margin:12px 0;padding:7px 12px;border:1px solid var(--rule);border-radius:2px;color:var(--ink);font-weight:500;text-decoration:none}
+.puzlr:hover{border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -51,6 +54,7 @@ h1:hover i{background:transparent;color:var(--ink)}
 @media (max-width:600px){#genres{flex-wrap:nowrap;overflow-x:auto;padding:9px 2px 5px}}
 </style>
 <header class="wrap">
+  <a class="puzlr" href="../">← PUZLR</a>
   <div class="mast">
     <h1 aria-label="Redacted">Reda<i aria-hidden="true">cted</i></h1>
     <div class="tools">

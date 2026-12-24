@@ -23,6 +23,8 @@ button,input,summary{font:inherit;color:inherit}button{cursor:pointer;min-height
 button:hover{border-color:var(--ink)}:focus-visible{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
 .wrap{padding-inline:max(16px,calc((100vw - 1320px)/2),2.6vw)}.soft{color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* back to the PUZLR homepage */
+.puzlr{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:3px;background:var(--card);text-decoration:none}.puzlr:hover{border-color:var(--ink)}.nav{padding-top:12px}
 </style>
 </head>
 <body>
@@ -36,6 +38,7 @@ button:hover{border-color:var(--ink)}:focus-visible{outline:3px solid var(--red)
 .find li img{width:32px;height:22px;object-fit:contain;flex:none}.find small{display:block;opacity:.75;font-size:13px}
 @media(max-width:640px){.mast{flex-wrap:wrap}.find{order:3;flex:1 0 100%}}
 </style>
+<nav class="nav wrap" aria-label="PUZLR"><a class="puzlr" href="../">← PUZLR</a></nav>
 <header class="mast wrap">
   <b>Atlas Daily</b>
   <div class="find"><input id="q" type="search" autocomplete="off" placeholder="Search a country, capital or old name" aria-label="Jump to a country" role="combobox" aria-expanded="false" aria-controls="hits"><ul id="hits" role="listbox" hidden></ul></div>
