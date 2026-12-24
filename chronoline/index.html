@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chronoline</title>
+<meta name="claude:search" content="Chronoline is a daily history puzzle where you place event cards in the right order on a vertical timeline, with three lives. It has a daily 10-card challenge, an endless streak mode and topic filters for history, science and space, inventions, and war and empires. A clean editorial game in light and dark, similar in spirit to the card game Timeline.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Ink-blue almanac: years set large in a didone, one ruled line, green and red reserved for verdicts.
+   Layout: masthead + card in a side column (bottom dock on phones), the timeline scrolls on its own. */
+:root{
+  --bg:#eef0f4; --card:#fff; --ink:#131a2e; --muted:#566079; --line:#c5cbd9; --accent:#2a43c4; --on-accent:#fff;
+  --good:#13734a; --good-bg:#e2f3ea; --bad:#bd2634; --bad-bg:#fce6e8;
+  --display:"Bodoni Moda","Bodoni 72",Didot,Georgia,serif; --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark; --bg:#0d111c; --card:#171d2d; --ink:#e9ecf5; --muted:#9ea8c0; --line:#323b54; --accent:#93a5ff; --on-accent:#0d111c;
+  --good:#55d695; --good-bg:#12322a; --bad:#ff747c; --bad-bg:#3a1a23;}}
+:root[data-theme="dark"]{
+  color-scheme:dark; --bg:#0d111c; --card:#171d2d; --ink:#e9ecf5; --muted:#9ea8c0; --line:#323b54; --accent:#93a5ff; --on-accent:#0d111c;
+  --good:#55d695; --good-bg:#12322a; --bad:#ff747c; --bad-bg:#3a1a23;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 var(--body);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "line" "dock";
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.top{grid-area:top;padding:10px 16px 8px;border-bottom:3px double var(--line);min-width:0}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font:700 30px/1.1 var(--display);letter-spacing:-.02em}
+h1 i{font-weight:500;color:var(--accent)}
+.date{color:var(--muted);font-size:13px}
+.tools{display:flex;gap:2px}
+.icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.icon:hover{background:var(--card)}
+.icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.modes{display:flex;gap:20px;margin-top:6px}
+.modes button{padding:5px 0;font-weight:600;color:var(--muted);border-bottom:2px solid transparent}
+.modes button[aria-pressed="true"]{color:var(--ink);border-color:var(--accent)}
+.genres{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding:3px;scrollbar-width:none}
+.genres button{flex:none;padding:4px 12px;border:1px solid var(--line);border-radius:99px;font-size:14px}
+.genres button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;font-variant-numeric:tabular-nums}
+.hearts{display:flex;gap:4px}
+.hearts svg{width:22px;height:22px;fill:var(--bad);stroke:var(--bad);stroke-width:1.6}
+.hearts svg.lost{fill:none;stroke:var(--line)}
+.stats{display:flex;gap:16px;color:var(--muted);font-size:14px}
+.stats b{color:var(--ink);font:700 18px var(--display);margin-left:3px}
+</style>
+<div class="app">
+<header class="top">
+  <div class="mast">
+    <div><h1>Chrono<i>line</i></h1><div class="date" id="date">A daily puzzle in the order of things</div></div>
+    <div class="tools">
+      <button class="icon" id="soundBtn"></button>
+      <button class="icon" id="themeBtn" aria-label="Switch light or dark theme" title="Light / dark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" style="fill:currentColor"/></svg></button>
+      <button class="icon" id="recBtn" aria-label="High scores and how to play" title="High scores"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button>
+    </div>
+  </div>
+  <nav class="modes" id="modes" aria-label="Game mode">
+    <button data-mode="daily">Daily 10</button><button data-mode="endless">Endless Streak</button>
+  </nav>
+  <div class="genres" id="genres" aria-label="Genre filter"></div>
+  <div class="hud">
+    <div class="hearts" id="hearts" role="img"></div>
+    <div class="stats"><span>Score<b id="score">0</b></span><span>Streak<b id="streak">0</b></span><span>Best<b id="best">0</b></span></div>
+  </div>
+</header>
+
+<style>
+.scroller{grid-area:line;overflow-y:auto;display:flex;flex-direction:column;padding:12px 16px;min-width:0;overscroll-behavior:contain}
+.line{--yw:82px;list-style:none;margin:auto;width:100%;max-width:620px;position:relative}
+.line::before{content:"";position:absolute;left:calc(var(--yw) + 9px);top:0;bottom:0;width:2px;background:var(--line)}
+.cap{position:relative;padding-left:calc(var(--yw) + 28px);color:var(--muted);font:italic 500 14px var(--display)}
+.ev{position:relative;display:grid;grid-template-columns:var(--yw) 20px minmax(0,1fr);align-items:center;column-gap:8px}
+.yr{text-align:right;font:700 24px/1.1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.yr small{font:600 12px var(--body);color:var(--muted);margin:0 1px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--ink);justify-self:center;z-index:1}
+.body{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:9px 12px;min-width:0}
+.body h3{font:700 17px/1.25 var(--display);text-wrap:balance}
+.body p{font-size:14px;color:var(--muted)}
+.ev.anchor .body{border-color:var(--ink);border-width:2px}
+.ev.ok .yr,.ev.ok .yr small{color:var(--good)} .ev.ok .dot{border-color:var(--good);background:var(--good)} .ev.ok .body{border-left:4px solid var(--good)}
+.ev.miss .yr,.ev.miss .yr small{color:var(--bad)} .ev.miss .dot{border-color:var(--bad);background:var(--bad)} .ev.miss .body{border-left:4px solid var(--bad)}
+.ev.flip .yr{animation:flip .6s cubic-bezier(.3,1.5,.6,1)}
+.ev.ok.flip .body{animation:good .9s} .ev.miss.flip .body{animation:bad .7s}
+@keyframes flip{from{transform:perspective(300px) rotateX(-95deg);opacity:0}}
+@keyframes good{30%{background:var(--good-bg);border-color:var(--good)}}
+@keyframes bad{0%,40%,80%{background:var(--bad-bg);border-color:var(--bad)}20%{transform:translateX(-7px)}60%{transform:translateX(7px)}}
+.slot{position:relative;padding:5px 0 5px calc(var(--yw) + 28px)}
+.slot button{display:block;width:100%;min-height:34px;border:1.5px dashed var(--line);border-radius:4px;font-size:13px;color:var(--muted);text-align:left;padding:4px 12px;font-variant-numeric:tabular-nums;transition:background .15s,min-height .15s}
+.slot button::before{content:"";position:absolute;left:calc(var(--yw) + 10px);width:18px;top:50%;border-top:1.5px dashed var(--line)}
+.slot button:hover,.slot.hot button{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.slot.hot button{min-height:58px;border-style:solid;font-weight:700}
+.line.idle .slot{padding-block:6px} .line.idle .slot button{visibility:hidden;min-height:0;height:2px;padding:0;border:0}
+@media (max-width:420px){.line{--yw:70px}.yr{font-size:20px}}
+</style>
+<main class="scroller" id="scroller">
+  <ol class="line" id="line" aria-label="Timeline, earliest at the top"></ol>
+</main>
+
+<style>
+.dock{grid-area:dock;border-top:3px double var(--line);padding:8px 16px 12px;min-width:0}
+.msg{min-height:22px;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.msg.ok{color:var(--good)} .msg.miss{color:var(--bad)}
+.mystery{background:var(--card);border:2px solid var(--accent);border-radius:6px;padding:10px 14px;display:flex;gap:14px;align-items:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 18px -10px var(--accent)}
+.mystery.deal{animation:deal .4s ease-out}
+@keyframes deal{from{transform:translateY(16px) rotate(-1.5deg);opacity:0}}
+.mystery .q{font:italic 500 26px var(--display);color:var(--accent);flex:none}
+.mystery h2{font:700 19px/1.2 var(--display);text-wrap:balance}
+.mystery p{font-size:14px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted)}
+.mystery.away{opacity:.35}
+.ghost{position:fixed;z-index:20;pointer-events:none;width:min(300px,80vw);transform:translate(-50%,-110%) rotate(-2deg)}
+.done h2{font:700 22px var(--display)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{padding:8px 16px;border-radius:4px;border:1.5px solid var(--ink);font-weight:700}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.how{display:none;color:var(--muted);font-size:14px;margin-top:14px;max-width:34ch}
+@media (min-width:860px){
+  .app{grid-template-columns:400px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top line" "dock line"}
+  .top,.dock{border-right:1px solid var(--line)}
+  .top{padding:24px 28px 16px} h1{font-size:42px}
+  .genres{flex-wrap:wrap}
+  .dock{border-top:0;padding:18px 28px;overflow-y:auto}
+  .mystery{flex-direction:column;align-items:flex-start;padding:22px;gap:10px;min-height:190px}
+  .mystery .q{font-size:44px} .mystery h2{font-size:26px} .mystery p{font-size:16px}
+  .scroller{padding:28px 32px}
+  .how{display:block}
+}
+</style>
+<footer class="dock">
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  <div id="hand"></div>
+  <p class="how">Drag the card onto the line, or click the gap where it belongs. Earlier events sit higher. Three wrong placements end the round.</p>
+</footer>
+</div>
+
+<style>
+dialog{margin:auto;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow-y:auto;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:6px;padding:22px}
+dialog::backdrop{background:rgb(8 11 20/.6)}
+dialog h2{font:700 26px/1.2 var(--display)}
+dialog h3{font:700 17px var(--display);margin:18px 0 6px}
+.big{font:700 58px/1 var(--display);margin:12px 0 4px}
+.squares{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}
+.squares i{width:22px;height:22px;border-radius:3px;border:1.5px solid var(--line)}
+.squares i.y{background:var(--good);border-color:var(--good)} .squares i.n{background:var(--bad);border-color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:5px 0 5px 8px;border-bottom:1px solid var(--line)} th:first-child,td:first-child{text-align:left;padding-left:0}
+textarea{width:100%;margin-top:10px;font:14px/1.4 var(--body);background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:8px;border-radius:4px}
+.muted{color:var(--muted);font-size:14px}
+</style>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+
+<script>
+"use strict";
+const CATS = { all:"All Topics", h:"World History", s:"Science & Space", i:"Famous Inventions", w:"War & Empires" };
+/* [year, title, one-line description, 1 if the date is approximate]. Negative years are BC. */
+const DATA = {
+h:[
+[-3200,"Writing appears in Mesopotamia","Scribes press wedge-shaped marks into wet clay.",1],
+[-2560,"Great Pyramid of Giza completed","Khufu's tomb rises over the desert plateau.",1],
+[-1754,"Code of Hammurabi","A Babylonian king has his laws carved in stone.",1],
+[-776,"First recorded Olympic Games","Runners compete at Olympia in honour of Zeus."],
+[-44,"Julius Caesar assassinated","Senators strike down Rome's dictator on the Ides of March."],
+[79,"Vesuvius buries Pompeii","Ash and pumice seal a Roman town for centuries."],
+[1215,"Magna Carta sealed","English barons force limits on their king."],
+[1347,"Black Death reaches Europe","Plague arrives aboard trading ships in Sicily."],
+[1492,"Columbus reaches the Americas","Three ships make landfall in the Caribbean."],
+[1517,"Luther's Ninety-five Theses","A monk's protest sets off the Reformation."],
+[1522,"First voyage around the world ends","Magellan's last ship limps home without him."],
+[1666,"Great Fire of London","A bakery blaze sweeps through the old city."],
+[1776,"US Declaration of Independence","Thirteen colonies break with Britain."],
+[1789,"Storming of the Bastille","A Paris crowd seizes a royal fortress."],
+[1833,"Britain votes to abolish slavery","Parliament passes the act covering most of its empire."],
+[1869,"Suez Canal opens","Ships can now skip the long route around Africa."],
+[1893,"New Zealand women win the vote","The first self-governing country to grant it."],
+[1912,"Titanic sinks","An 'unsinkable' liner meets an iceberg."],
+[1917,"Bolsheviks seize power in Russia","Lenin's party storms the Winter Palace."],
+[1922,"Tutankhamun's tomb found","Howard Carter peers in and sees wonderful things."],
+[1929,"Wall Street Crash","Share prices collapse and a depression follows."],
+[1947,"India gains independence","British rule ends and the subcontinent is partitioned."],
+[1953,"Everest first summited","Tenzing Norgay and Edmund Hillary stand on top."],
+[1989,"Berlin Wall falls","Crowds climb and chip away at a divided city's barrier."],
+[1994,"Mandela becomes president","South Africa's first fully democratic election."],
+[2002,"Euro cash enters circulation","A dozen countries swap old notes for new."],
+[2016,"Brexit referendum","British voters choose to leave the European Union."],
+[2020,"COVID-19 declared a pandemic","Borders close and classrooms move online."],
+[2022,"Queen Elizabeth II dies","Britain's longest reign comes to an end."]
+],
+s:[
+[-240,"Eratosthenes measures the Earth","A shadow and some geometry give the planet's size.",1],
+[1543,"Copernicus puts the Sun at the centre","A book that sets the Earth in motion."],
+[1610,"Galileo spots Jupiter's moons","Four points of light circle another world."],
+[1628,"Harvey explains blood circulation","The heart is shown to pump blood in a loop."],
+[1687,"Newton's Principia","Three laws of motion and universal gravitation."],
+[1781,"Uranus discovered","William Herschel finds a new planet from his garden."],
+[1796,"First smallpox vaccination","Edward Jenner tests cowpox as protection."],
+[1808,"Dalton's atomic theory","Elements are built from their own kinds of atom."],
+[1846,"Neptune discovered","Mathematics points the telescope to a hidden planet."],
+[1859,"On the Origin of Species","Darwin sets out evolution by natural selection."],
+[1866,"Mendel's pea plant paper","A friar uncovers the rules of inheritance."],
+[1869,"Mendeleev's periodic table","Gaps are left for elements nobody has found yet."],
+[1895,"X-rays discovered","Röntgen sees the bones of a living hand."],
+[1898,"Radium discovered","Marie and Pierre Curie isolate a glowing mystery."],
+[1905,"Special relativity","Einstein rewrites space and time; E = mc² follows."],
+[1911,"The atomic nucleus revealed","Rutherford explains why some particles bounce back."],
+[1928,"Penicillin discovered","A stray mould kills bacteria on Fleming's plate."],
+[1930,"Pluto discovered","Clyde Tombaugh finds a faint moving dot."],
+[1953,"DNA double helix","Watson and Crick build on Franklin's X-ray images."],
+[1957,"Sputnik 1 launched","A beeping metal ball becomes the first satellite."],
+[1961,"First human in space","Yuri Gagarin completes one orbit."],
+[1969,"Apollo 11 lands on the Moon","Armstrong and Aldrin walk on the Sea of Tranquility."],
+[1977,"Voyager 1 launched","A probe sets off carrying a golden record."],
+[1980,"Smallpox declared eradicated","The first human disease wiped out worldwide."],
+[1990,"Hubble Space Telescope launched","An observatory above the blur of the atmosphere."],
+[1996,"Dolly the sheep is born","The first mammal cloned from an adult cell."],
+[2003,"Human Genome Project completed","Our genetic instruction book is read."],
+[2012,"Higgs boson found","CERN catches a long-predicted particle."],
+[2015,"Gravitational waves detected","Ripples from colliding black holes reach LIGO."],
+[2019,"First image of a black hole","A glowing orange ring in galaxy M87."],
+[2021,"James Webb Telescope launched","A giant gold mirror unfolds far from Earth."],
+[2023,"Chandrayaan-3 lands on the Moon","India touches down near the lunar south pole."],
+[2026,"Artemis II flies around the Moon","Four astronauts make a crewed lunar flyby."]
+],
+i:[
+[-3500,"The wheel","Early wheeled carts and potter's wheels appear.",1],
+[105,"Cai Lun's papermaking","Bark, rags and nets become a writing surface.",1],
+[850,"Gunpowder","Chinese alchemists stumble on an explosive mixture.",1],
+[1286,"Eyeglasses","Italian craftsmen help ageing eyes to read.",1],
+[1440,"Gutenberg's printing press","Movable metal type makes books far cheaper.",1],
+[1608,"The telescope","A Dutch spectacle maker seeks a patent for it."],
+[1656,"Pendulum clock","Christiaan Huygens makes timekeeping far more accurate."],
+[1712,"Newcomen's steam engine","A beam engine pumps water out of mines."],
+[1764,"Spinning jenny","One worker can now spin many threads at once.",1],
+[1783,"Hot-air balloon","The Montgolfier brothers send people aloft."],
+[1800,"The electric battery","Volta stacks metal discs and gets a steady current."],
+[1829,"Stephenson's Rocket","A locomotive wins the Rainhill speed trials."],
+[1839,"Daguerreotype photography","Images are fixed on silvered copper plates."],
+[1849,"Safety pin","Walter Hunt patents a bent wire with a clasp."],
+[1876,"Telephone patented","Alexander Graham Bell sends speech down a wire."],
+[1879,"Edison's light bulb","A carbon filament glows for hours on end."],
+[1886,"The motor car","Karl Benz patents a three-wheeled Motorwagen."],
+[1903,"Wright brothers fly","A powered aeroplane lifts off at Kitty Hawk."],
+[1913,"Moving assembly line","Ford brings the car to the worker."],
+[1926,"Television demonstrated","John Logie Baird shows moving pictures in London."],
+[1939,"First jet aircraft flight","The Heinkel He 178 flies without a propeller."],
+[1947,"The transistor","Bell Labs builds a tiny solid-state amplifier."],
+[1958,"Integrated circuit","Jack Kilby puts a whole circuit on one chip."],
+[1960,"The first laser","Theodore Maiman fires pulses from a ruby crystal."],
+[1973,"First handheld mobile call","A Motorola engineer rings his rival from the street."],
+[1974,"Rubik's Cube","A Hungarian professor builds a twisting puzzle."],
+[1991,"First website goes online","The World Wide Web opens to the public."],
+[2001,"Wikipedia launches","An encyclopedia that anyone can edit."],
+[2007,"The iPhone is unveiled","A touchscreen phone without a keypad."],
+[2009,"Bitcoin network starts","The first block of a new digital currency is mined."],
+[2015,"Orbital rocket booster lands","A Falcon 9 first stage returns upright."],
+[2022,"ChatGPT released","A chatbot reaches millions within days."]
+],
+w:[
+[-490,"Battle of Marathon","Athenians turn back a Persian invasion."],
+[-331,"Battle of Gaugamela","Alexander breaks the power of Persia."],
+[-221,"Qin unifies China","The First Emperor ends the Warring States."],
+[-218,"Hannibal crosses the Alps","An army with war elephants descends on Italy."],
+[-27,"Augustus becomes emperor","The Roman Republic gives way to an empire."],
+[476,"Western Roman Empire falls","The last emperor in the west is deposed."],
+[800,"Charlemagne crowned emperor","A Frankish king is crowned in Rome on Christmas Day."],
+[1066,"Battle of Hastings","William of Normandy takes the English throne."],
+[1099,"First Crusade takes Jerusalem","A European army storms the city after a siege."],
+[1206,"Genghis Khan proclaimed","The steppe tribes unite under one ruler."],
+[1429,"Joan of Arc relieves Orléans","A teenage commander turns a long war."],
+[1453,"Fall of Constantinople","Ottoman cannon breach the ancient walls."],
+[1521,"Fall of Tenochtitlan","Cortés and his allies take the Aztec capital."],
+[1526,"Mughal Empire founded","Babur wins at Panipat and takes Delhi."],
+[1588,"Spanish Armada defeated","A great invasion fleet fails against England."],
+[1600,"Battle of Sekigahara","Tokugawa Ieyasu clears his path to rule Japan."],
+[1648,"Peace of Westphalia","Treaties end the Thirty Years' War."],
+[1805,"Battle of Trafalgar","Nelson wins at sea and loses his life."],
+[1815,"Battle of Waterloo","Napoleon's final defeat."],
+[1863,"Battle of Gettysburg","A turning point in the American Civil War."],
+[1868,"Meiji Restoration","Japan's emperor returns to power and reform begins."],
+[1914,"First World War begins","An assassination in Sarajevo pulls in the great powers."],
+[1918,"Armistice ends the Great War","The guns stop on the Western Front."],
+[1939,"Second World War begins in Europe","Germany invades Poland."],
+[1944,"D-Day landings","Allied troops come ashore in Normandy."],
+[1962,"Cuban Missile Crisis","Thirteen days on the edge of nuclear war."],
+[1975,"Fall of Saigon","The Vietnam War ends."],
+[1991,"Soviet Union dissolves","Fifteen republics go their separate ways."],
+[1997,"Hong Kong handed back to China","More than 150 years of British rule end."],
+[2021,"Taliban retake Kabul","Foreign forces leave Afghanistan."],
+[2022,"Russia's full-scale invasion of Ukraine","The largest war in Europe in decades."]
+]};
+
+const EVENTS = Object.entries(DATA).flatMap(([cat,list]) => list.map(([year,title,desc,approx]) => ({id:title,cat,year,title,desc,approx:!!approx})));
+const BY_ID = new Map(EVENTS.map(e => [e.id, e]));
+const LAUNCH = Date.UTC(2026,11,23);
+const $ = id => document.getElementById(id);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- storage (memory first, mirrored to localStorage when allowed) ---------- */
+let mem = {};
+function load(k){ if(k in mem) return mem[k]; try{ const v = JSON.parse(localStorage.getItem("chronoline:"+k)); if(v!==null) return mem[k]=v; }catch(e){} return null; }
+function save(k,v){ mem[k]=v; try{ localStorage.setItem("chronoline:"+k, JSON.stringify(v)); }catch(e){} }
+
+/* ---------- sound ---------- */
+let actx, muted;
+function tone(freq,at,dur,type,vol){
+  if(muted) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended") actx.resume();
+    const t = actx.currentTime+at, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.008); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+const sfx = {
+  click(){ tone(1400,0,.04,"triangle",.12); },
+  good(){ tone(659,.08,.35,"sine",.16); tone(988,.18,.5,"sine",.14); },
+  bad(){ tone(180,.08,.22,"sawtooth",.09); tone(130,.2,.3,"sawtooth",.09); },
+  end(){ [523,659,784,1047].forEach((f,i)=>tone(f,.5+i*.11,.45,"sine",.11)); }
+};
+
+/* ---------- seeded shuffle ---------- */
+function rng(str){
+  let h = 2166136261; for(const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h,16777619); }
+  return () => { h = h+0x6D2B79F5|0; let t = Math.imul(h^h>>>15,1|h); t ^= t+Math.imul(t^t>>>7,61|t); return ((t^t>>>14)>>>0)/4294967296; };
+}
+function shuffle(a,rand){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rand()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function today(){ const d=new Date(), p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+const puzzleNo = iso => Math.round((Date.parse(iso+"T00:00:00Z")-LAUNCH)/864e5)+1;
+const niceDate = iso => new Date(iso+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+/* ---------- game state ---------- */
+let mode="daily", cat="all", S, gen=0, busy=false;
+const runKey = () => mode==="daily" ? `daily:${today()}:${cat}` : `endless:${cat}`;
+
+function newRun(){
+  const pool = EVENTS.filter(e => cat==="all" || e.cat===cat);
+  const date = today();
+  const deck = shuffle(pool, mode==="daily" ? rng(date+"|"+cat) : Math.random);
+  const a = deck.findIndex(e => e.year>=500 && e.year<=1950);
+  const [anchor] = deck.splice(a<0?0:a,1);
+  return { date, deck:(mode==="daily"?deck.slice(0,10):deck).map(e=>e.id), i:0, line:[{id:anchor.id,st:"anchor"}], lives:3, results:[], streak:0, top:0 };
+}
+const valid = r => r && Array.isArray(r.line) && Array.isArray(r.deck) && r.line.every(c=>BY_ID.has(c.id)) && r.deck.every(id=>BY_ID.has(id));
+function start(fresh){
+  gen++; busy=false; endDrag();
+  S = fresh ? null : load("run:"+runKey());
+  if(!valid(S)){ S = newRun(); save("run:"+runKey(),S); }
+  save("prefs",{mode,cat});
+  $("msg").className="msg";
+  $("msg").textContent = over() ? "" : S.i ? "Welcome back. Your round is where you left it." : "Where does this card belong?";
+  $("date").textContent = mode==="daily" ? `No. ${puzzleNo(S.date)} · ${niceDate(S.date)}` : "Endless: keep going until three misses";
+  for(const b of $("modes").children) b.setAttribute("aria-pressed", b.dataset.mode===mode);
+  for(const b of $("genres").children) b.setAttribute("aria-pressed", b.dataset.cat===cat);
+  renderLine(S.line); renderHand(); renderHud();
+  $("scroller").scrollTop = 0; reveal(S.line[S.line.length>>1].id,false);
+}
+const over = () => S.lives<=0 || S.i>=S.deck.length;
+const score = () => S.results.filter(Boolean).length;
+const records = () => load("records") || {};
+function record(){
+  const r = records(), k = mode+":"+cat, o = r[k] || {score:0,streak:0};
+  r[k] = {score:Math.max(o.score,score()), streak:Math.max(o.streak,S.top)};
+  save("records",r);
+}
+
+/* ---------- rendering ---------- */
+function yearHTML(e){
+  const y = Math.abs(e.year), c = e.approx?"<small>c.</small>":"";
+  if(e.year<0) return `${c}${y}<small>BC</small>`;
+  return e.year<1000 ? `${c}<small>AD</small>${y}` : `${c}${y}`;
+}
+const yearText = e => (e.approx?"c. ":"") + (e.year<0 ? `${-e.year} BC` : e.year<1000 ? `AD ${e.year}` : e.year);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+
+function renderLine(list, flipId){
+  const ol = $("line"), old = new Map([...ol.querySelectorAll(".ev")].map(n => [n.dataset.id, n.getBoundingClientRect().top]));
+  const slots = !over() && !busy;
+  ol.classList.toggle("idle",!slots);
+  const slot = i => {
+    const a = list[i-1] && BY_ID.get(list[i-1].id), b = list[i] && BY_ID.get(list[i].id);
+    const label = !a ? `Earlier than ${yearText(b)}` : !b ? `Later than ${yearText(a)}` : `Between ${yearText(a)} and ${yearText(b)}`;
+    return `<li class="slot" data-slot="${i}"><button ${slots?"":"disabled tabindex='-1' aria-hidden='true'"}>${label}</button></li>`;
+  };
+  let html = `<li class="cap">Earlier</li>` + slot(0);
+  list.forEach((c,i) => {
+    const e = BY_ID.get(c.id);
+    html += `<li class="ev ${c.st}${c.id===flipId?" flip":""}" data-id="${esc(c.id)}"><div class="yr">${yearHTML(e)}</div><span class="dot"></span><div class="body"><h3>${esc(e.title)}</h3><p>${esc(e.desc)}</p></div></li>` + slot(i+1);
+  });
+  ol.innerHTML = html + `<li class="cap">Later</li>`;
+  if(still || !old.size) return;
+  for(const n of ol.querySelectorAll(".ev")){
+    const was = old.get(n.dataset.id), now = n.getBoundingClientRect().top;
+    if(was===undefined) n.animate([{transform:"scale(.92)",opacity:0},{transform:"none",opacity:1}],{duration:300,easing:"ease-out"});
+    else if(Math.abs(was-now)>1) n.animate([{transform:`translateY(${was-now}px)`},{transform:"none"}],{duration:550,easing:"cubic-bezier(.3,1.2,.4,1)"});
+  }
+}
+function reveal(id,smooth=true){
+  const sc = $("scroller"), n = [...$("line").querySelectorAll(".ev")].find(x => x.dataset.id===id);
+  if(!n) return;
+  const top = n.offsetTop - sc.offsetTop - (sc.clientHeight-n.offsetHeight)/2;
+  sc.scrollTo({top, behavior: smooth && !still ? "smooth" : "auto"});
+}
+function renderHand(){
+  const hand = $("hand");
+  if(over()){
+    const head = S.lives<=0 ? "Out of lives" : mode==="daily" ? "Daily complete" : "You cleared the whole deck";
+    hand.innerHTML = `<div class="done"><h2>${head}</h2><div class="muted">${score()} placed correctly${mode==="daily"?" of "+S.deck.length+". A new puzzle arrives at midnight.":"."}</div>
+      <div class="row"><button class="btn primary" data-act="share">Share Result</button><button class="btn" data-act="next">${mode==="daily"?"Play Endless":"New run"}</button></div></div>`;
+    return;
+  }
+  const e = BY_ID.get(S.deck[S.i]);
+  hand.innerHTML = `<div class="mystery deal" id="card"><span class="q" aria-label="Year hidden">????</span><div><div class="count">${mode==="daily"?`Card ${S.i+1} of ${S.deck.length}`:`Card ${S.i+1}`} · ${CATS[e.cat]}</div><h2>${esc(e.title)}</h2><p>${esc(e.desc)}</p></div></div>`;
+}
+function renderHud(){
+  $("hearts").innerHTML = [0,1,2].map(i => `<svg viewBox="0 0 24 24" class="${i<S.lives?"":"lost"}"><path d="M12 20S3.5 14.8 3.5 8.8A4.6 4.6 0 0 1 12 6.3a4.6 4.6 0 0 1 8.5 2.5C20.500 14.800 12 20 12 20z"/></svg>`).join("");
+  $("hearts").setAttribute("aria-label",`${S.lives} of 3 lives left`);
+  $("score").textContent = score(); $("streak").textContent = S.streak;
+  const r = records()[mode+":"+cat] || {score:0,streak:0};
+  $("best").textContent = mode==="daily" ? r.score : r.streak;
+}
+
+/* ---------- placing a card ---------- */
+function place(slot){
+  if(busy || over()) return;
+  busy = true; const g = gen;
+  const e = BY_ID.get(S.deck[S.i]), before = S.line.slice();
+  const prev = before[slot-1], next = before[slot];
+  const ok = (!prev || BY_ID.get(prev.id).year<=e.year) && (!next || BY_ID.get(next.id).year>=e.year);
+  const card = {id:e.id, st: ok?"ok":"miss"};
+  let at = slot;
+  if(!ok){ at = before.findIndex(c => BY_ID.get(c.id).year>e.year); if(at<0) at = before.length; }
+  S.line.splice(at,0,card); S.results.push(ok); S.i++;
+  S.streak = ok ? S.streak+1 : 0; S.top = Math.max(S.top,S.streak);
+  if(!ok) S.lives--;
+  save("run:"+runKey(),S); record();
+
+  sfx.click(); ok ? sfx.good() : sfx.bad();
+  const shown = before.slice(); shown.splice(slot,0,card);
+  renderLine(shown,e.id); renderHud(); reveal(e.id);
+  $("hand").firstElementChild.style.visibility = "hidden";
+  const m = $("msg"); m.className = "msg "+card.st;
+  m.textContent = ok ? `Correct: ${yearText(e)}.` : `Not quite. It was ${yearText(e)}. You lose a life.`;
+
+  setTimeout(() => {
+    if(g!==gen) return;
+    busy = false;
+    renderLine(S.line); renderHand(); reveal(e.id);
+    if(over()){ sfx.end(); setTimeout(() => { if(g===gen) showResult(); }, 900); }
+  }, ok ? 850 : 1300);
+}
+
+/* ---------- drag and click ---------- */
+let drag = null;
+function endDrag(){
+  if(!drag) return;
+  cancelAnimationFrame(drag.raf); drag.ghost?.remove(); $("card")?.classList.remove("away");
+  document.querySelector(".slot.hot")?.classList.remove("hot"); drag = null;
+}
+function aim(){
+  const r = $("scroller").getBoundingClientRect(), {x,y} = drag;
+  let best = null, dist = Infinity;
+  if(x>=r.left && x<=r.right && y>=r.top && y<=r.bottom)
+    for(const s of $("line").querySelectorAll(".slot")){ const b=s.getBoundingClientRect(), d=Math.abs(y-(b.top+b.height/2)); if(d<dist){dist=d;best=s;} }
+  const cur = document.querySelector(".slot.hot");
+  if(cur!==best){ cur?.classList.remove("hot"); best?.classList.add("hot"); }
+}
+function autoScroll(){
+  if(!drag) return;
+  const sc = $("scroller"), r = sc.getBoundingClientRect();
+  if(drag.ghost && drag.x>=r.left && drag.x<=r.right){
+    const up = r.top+60-drag.y, down = drag.y-(r.bottom-60);
+    if(up>0) sc.scrollTop -= Math.min(14,up/4); else if(down>0) sc.scrollTop += Math.min(14,down/4);
+    if(up>0||down>0) aim();
+  }
+  drag.raf = requestAnimationFrame(autoScroll);
+}
+$("hand").addEventListener("pointerdown", ev => {
+  const c = ev.target.closest("#card");
+  if(!c || busy || ev.button>0) return;
+  endDrag(); drag = {id:ev.pointerId, x0:ev.clientX, y0:ev.clientY, x:ev.clientX, y:ev.clientY};
+  drag.raf = requestAnimationFrame(autoScroll);
+});
+addEventListener("pointermove", ev => {
+  if(!drag || ev.pointerId!==drag.id) return;
+  drag.x = ev.clientX; drag.y = ev.clientY;
+  if(!drag.ghost){
+    if(Math.hypot(drag.x-drag.x0, drag.y-drag.y0)<8) return;
+    const c = $("card"); drag.ghost = c.cloneNode(true);
+    drag.ghost.removeAttribute("id"); drag.ghost.className = "mystery ghost"; document.body.append(drag.ghost); c.classList.add("away"); sfx.click();
+  }
+  drag.ghost.style.left = drag.x+"px"; drag.ghost.style.top = drag.y+"px";
+  aim();
+});
+addEventListener("pointerup", ev => {
+  if(!drag || ev.pointerId!==drag.id) return;
+  const hot = drag.ghost && document.querySelector(".slot.hot");
+  endDrag(); if(hot) place(+hot.dataset.slot);
+});
+addEventListener("pointercancel", endDrag);
+addEventListener("keydown", ev => { if(ev.key==="Escape") endDrag(); });
+$("line").addEventListener("click", ev => { const s = ev.target.closest(".slot"); if(s) place(+s.dataset.slot); });
+
+/* ---------- dialogs and sharing ---------- */
+const dlg = $("dlg");
+const openDlg = html => { dlg.innerHTML = html; if(!dlg.open) dlg.showModal(); };
+function shareText(){
+  const marks = S.results.map(ok => ok?"🟩":"🟥");
+  if(mode==="daily") while(marks.length<S.deck.length) marks.push("⬜");
+  const rows = []; for(let i=0;i<marks.length;i+=10) rows.push(marks.slice(i,i+10).join(""));
+  const head = mode==="daily" ? `Chronoline No. ${puzzleNo(S.date)} · Daily · ${CATS[cat]}` : `Chronoline · Endless · ${CATS[cat]}`;
+  const line = mode==="daily" ? `${score()}/${S.deck.length}` : `${score()} placed, best streak ${S.top}`;
+  return `${head}\n${line}  ${"❤️".repeat(Math.max(S.lives,0))}${"🤍".repeat(3-Math.max(S.lives,0))}\n${rows.join("\n")}`;
+}
+function showResult(){
+  const r = records()[mode+":"+cat] || {score:0,streak:0};
+  openDlg(`<h2 id="dlgTitle">${S.lives<=0?"Out of lives":mode==="daily"?"Daily complete":"Deck cleared"}</h2>
+    <div class="muted">${CATS[cat]} · ${mode==="daily"?niceDate(S.date):"Endless Streak"}</div>
+    <div class="big">${score()}${mode==="daily"?" / "+S.deck.length:""}</div>
+    <div class="muted">Best streak this round: ${S.top}. Your record: ${mode==="daily"?r.score+" correct":r.streak+" in a row"}.</div>
+    <div class="squares" role="img" aria-label="${score()} correct, ${S.results.length-score()} wrong">${S.results.map(ok=>`<i class="${ok?"y":"n"}"></i>`).join("")}${mode==="daily"?"<i></i>".repeat(S.deck.length-S.results.length):""}</div>
+    <div class="row"><button class="btn primary" data-act="share">Share Result</button><button class="btn" data-act="next">${mode==="daily"?"Play Endless":"New run"}</button><button class="btn" data-act="close">View timeline</button></div>
+    <div id="shareOut" role="status"></div>`);
+}
+function share(){
+  if(!dlg.open) showResult();
+  const text = shareText(), out = $("shareOut");
+  const manual = () => { out.innerHTML = `<p class="muted">Copying is blocked here. Select the text and copy it.</p><textarea id="shareBox" rows="5" readonly></textarea>`; const t=$("shareBox"); t.value=text; t.focus(); t.select(); };
+  try{ navigator.clipboard.writeText(text).then(() => out.innerHTML = `<p class="muted">Result copied. Paste it anywhere.</p>`, manual); }
+  catch(e){ manual(); }
+}
+function showRecords(){
+  const r = records(), v = (m,c,k) => r[m+":"+c]?.[k] ?? "–";
+  openDlg(`<h2 id="dlgTitle">High scores</h2>
+    <table><thead><tr><th>Genre</th><th>Daily best</th><th>Endless score</th><th>Endless streak</th></tr></thead><tbody>
+    ${Object.entries(CATS).map(([c,n]) => `<tr><td>${n}</td><td>${v("daily",c,"score")}</td><td>${v("endless",c,"score")}</td><td>${v("endless",c,"streak")}</td></tr>`).join("")}</tbody></table>
+    <h3>How to play</h3>
+    <p class="muted">Drag the mystery card onto the line, or tap the gap where it belongs. Earlier events sit higher. A wrong placement costs one of three lives, and the card moves to its true place. Events in the same year can go in either order. "c." marks an approximate date.</p>
+    <div class="row"><button class="btn primary" data-act="close">Back to the game</button></div>`);
+}
+function act(a){
+  if(a==="share") share();
+  if(a==="close") dlg.close();
+  if(a==="next"){ dlg.close(); if(mode==="daily"){ mode="endless"; const r=load("run:"+runKey()); start(valid(r) && (r.lives<=0||r.i>=r.deck.length)); } else start(true); }
+}
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-act]"); if(b) act(b.dataset.act); });
+
+/* ---------- controls ---------- */
+$("genres").innerHTML = Object.entries(CATS).map(([c,n]) => `<button data-cat="${c}">${n}</button>`).join("");
+$("genres").onclick = ev => { const b=ev.target.closest("button"); if(b){ cat=b.dataset.cat; sfx.click(); start(); } };
+$("modes").onclick = ev => { const b=ev.target.closest("button"); if(b){ mode=b.dataset.mode; sfx.click(); start(); } };
+$("recBtn").onclick = showRecords;
+function soundIcon(){
+  const b = $("soundBtn");
+  b.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.500-3.5H4z"/>${muted?'<path d="M16 9.500l5 5M21 9.500l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>'}</svg>`;
+  b.setAttribute("aria-label", muted?"Turn sound on":"Turn sound off"); b.title = muted?"Sound off":"Sound on";
+}
+$("soundBtn").onclick = () => { muted=!muted; save("muted",muted); soundIcon(); sfx.click(); };
+$("themeBtn").onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark?"light":"dark"; save("theme",root.dataset.theme);
+};
+document.addEventListener("visibilitychange", () => { if(!document.hidden && mode==="daily" && S && S.date!==today()){ dlg.close(); start(); } });
+
+function boot(data){
+  if(data.mem) mem = data.mem;
+  muted = !!load("muted"); soundIcon();
+  const t = load("theme"); if(t) document.documentElement.dataset.theme = t;
+  const p = load("prefs"); if(p && CATS[p.cat]){ cat=p.cat; mode=p.mode==="endless"?"endless":"daily"; }
+  start();
+}
+window.claude?.hot?.snapshot(() => ({mem}));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>

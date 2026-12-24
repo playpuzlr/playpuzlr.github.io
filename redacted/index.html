@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Redacted</title>
+<meta name="claude:search" content="Redacted is a daily word puzzle in the style of Redactle and Wordle. You guess words to uncover a censored story about history, nature, films and TV, games, inventions, crime, science or Minecraft, chosen by genre, then work out its secret title. It looks like a typed case file, with light and dark modes, stats and a share button.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Franklin:wght@400;500;700&family=Old+Standard+TT:wght@700&display=swap">
+<style>
+/* Plan: newspaper masthead, typed case file, guess log in the margin (drawer on phones) */
+:root{color-scheme:light;--paper:#f4f0e6;--sheet:#fbf9f3;--ink:#1c1b18;--muted:#77726a;--rule:#cfc8b8;--bar:#171613;--barText:#f4f0e6;--stamp:#a8261b;--mark:#ffe270;--markInk:#1c1b18;
+--mono:'Courier Prime','Courier New',monospace;--ui:'Libre Franklin','Franklin Gothic Medium',Arial,sans-serif;--head:'Old Standard TT','Times New Roman',serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#141311;--sheet:#1d1c19;--ink:#ebe6da;--muted:#918b80;--rule:#3b3832;--bar:#6b665c;--barText:#fff;--stamp:#ef6a5c;--mark:#f2cf45;--markInk:#17150f}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#141311;--sheet:#1d1c19;--ink:#ebe6da;--muted:#918b80;--rule:#3b3832;--bar:#6b665c;--barText:#fff;--stamp:#ef6a5c;--mark:#f2cf45;--markInk:#17150f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--ui);-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--rule);border-radius:2px;padding:7px 12px;font-weight:500}
+button:hover{border-color:var(--ink)}
+button.solid{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px}
+header{padding-top:18px}
+.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:4px double var(--ink)}
+h1{margin:0;font:700 clamp(36px,7vw,56px)/.95 var(--head);letter-spacing:-.01em}
+h1 i{font-style:normal;display:inline-block;background:var(--bar);color:transparent;margin-left:.04em;transition:color .25s,background .25s;user-select:none}
+h1:hover i{background:transparent;color:var(--ink)}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.modes{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--rule)}
+.modes .btns{display:flex;gap:6px;flex-wrap:wrap}
+.modes button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+#edition{color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:520px){.tools{width:100%;gap:4px}.tools button{flex:auto;padding:6px 4px;font-size:13px}}
+#genres{padding:9px 0 2px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pills button{border-radius:99px;padding:4px 12px;font-size:13px;white-space:nowrap}
+.pills button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+#subs{margin-top:6px;padding:8px 10px;border:1px dashed var(--muted);font-size:13px;color:var(--muted)}
+#subs button{border-radius:2px;color:var(--ink)}
+#subs button[aria-pressed="true"]{background:var(--mark);border-color:var(--ink);color:var(--markInk)}
+#subs button[aria-pressed="true"]::before{content:'✓ '}
+@media (max-width:600px){#genres{flex-wrap:nowrap;overflow-x:auto;padding:9px 2px 5px}}
+</style>
+<header class="wrap">
+  <div class="mast">
+    <h1 aria-label="Redacted">Reda<i aria-hidden="true">cted</i></h1>
+    <div class="tools">
+      <button id="logBtn">Guess log (<span id="logCount">0</span>)</button>
+      <button id="statsBtn">Stats</button>
+      <button id="helpBtn">How to play</button>
+      <button id="themeBtn">Dark</button>
+    </div>
+  </div>
+  <div class="modes">
+    <div class="btns">
+      <button id="dailyBtn" aria-pressed="true">Daily puzzle</button>
+      <button id="randomBtn" aria-pressed="false">Endless random</button>
+    </div>
+    <span id="edition"></span>
+  </div>
+  <nav id="genres" class="pills" aria-label="Genre for endless random"></nav>
+  <div id="subs" class="pills" role="group" aria-label="Kinds of Movies and TV" hidden><span>Include:</span></div>
+</header>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:28px;align-items:start;padding-bottom:60px}
+.entry{position:sticky;top:0;z-index:5;background:var(--paper);padding:12px 0 8px}
+.entry form{display:flex;gap:8px}
+#guess{flex:1;min-width:0;background:var(--sheet);border:2px solid var(--ink);border-radius:2px;padding:10px 12px;font:17px var(--mono)}
+#guess:disabled{border-color:var(--rule)}
+#feedback{margin:6px 0 0;min-height:1.45em;color:var(--muted)}
+#feedback b{color:var(--ink)}
+.sheet{position:relative;background:var(--sheet);border:1px solid var(--rule);padding:clamp(18px,4vw,40px);box-shadow:4px 4px 0 var(--rule)}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px;border-bottom:1px solid var(--rule);padding-bottom:10px;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;border:2px solid var(--ink);color:var(--ink);font-weight:700;padding:2px 9px;margin-right:4px;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+.word.hinted{text-decoration:underline dashed var(--stamp);text-underline-offset:5px}
+.label{margin:22px 0 6px;font-weight:700;font-size:13px}
+.label span{font-weight:400;color:var(--muted)}
+#title{margin:0;font:700 clamp(22px,4.4vw,30px)/1.7 var(--mono)}
+#body{margin:22px 0 0;padding-top:20px;border-top:1px solid var(--rule);font:clamp(16px,2.6vw,19px)/2.15 var(--mono);max-width:62ch}
+.w{display:inline-block;white-space:nowrap}
+.bar{display:inline-block;position:relative;width:calc(var(--n)*1ch);height:1.15em;vertical-align:-.2em;background:var(--bar);cursor:help}
+.bar.show::after{content:attr(data-n);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--barText);font:700 12px var(--ui)}
+.word.fresh{animation:fresh 2.4s ease-out}
+.word.focus{background:var(--mark);color:var(--markInk)}
+.word.given{color:var(--stamp)}
+@keyframes fresh{0%,55%{background:var(--mark);color:var(--markInk)}}
+@media (prefers-reduced-motion:reduce){.word.fresh{background:var(--mark);color:var(--markInk)}}
+.stamp{position:absolute;right:14px;top:58px;border:4px solid var(--stamp);outline:1px solid var(--stamp);outline-offset:3px;color:var(--stamp);font:700 clamp(18px,4vw,30px) var(--ui);letter-spacing:.08em;padding:4px 12px;transform:rotate(-9deg);opacity:.85;pointer-events:none;animation:slam .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes slam{from{transform:rotate(-9deg) scale(2.6);opacity:0}}
+.result{margin-top:28px;border-top:4px double var(--ink);padding-top:16px}
+.result h2{margin:0 0 4px;font:700 24px var(--head)}
+.result p{margin:0 0 12px;color:var(--muted)}
+.result .btns{display:flex;gap:8px;flex-wrap:wrap}
+#shareBox{width:100%;margin-top:10px;background:var(--paper);border:1px solid var(--rule);padding:8px;font:14px/1.4 var(--mono)}
+aside{position:sticky;top:12px;margin-top:12px;display:flex;flex-direction:column;max-height:calc(100vh - 24px);border-top:4px solid var(--ink)}
+.asideHead{display:flex;justify-content:space-between;align-items:center;padding:8px 0;gap:8px}
+.asideHead h2{margin:0;font:700 20px var(--head)}
+#closeLog{display:none}
+#log{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:80px}
+#log button{display:grid;grid-template-columns:2.4em 1fr auto;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px dotted var(--rule);border-radius:0;padding:6px 2px;font:15px var(--mono);font-variant-numeric:tabular-nums}
+#log .n{color:var(--muted);font-size:12px;align-self:center}
+#log .t{overflow-wrap:anywhere}
+#log .miss{color:var(--muted)}
+#log button[aria-pressed="true"]{background:var(--mark);color:var(--markInk)}
+#log button[aria-pressed="true"] .n{color:var(--markInk)}
+.empty{color:var(--muted);padding:6px 0}
+.help{display:flex;gap:6px;margin-top:12px}
+.help button{flex:1;font-size:13px;line-height:1.3;padding:8px 6px}
+#hintBtn:disabled{opacity:.4;cursor:default}
+#giveUp{color:var(--stamp);border-color:var(--stamp)}
+#giveUp.armed{background:var(--stamp);color:var(--sheet)}
+#giveUp:disabled{opacity:.4;cursor:default}
+#scrim{display:none}
+@media (max-width:860px){
+  .board{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;z-index:20;top:0;right:0;bottom:0;width:min(320px,88vw);max-height:none;margin:0;background:var(--sheet);border:0;border-left:1px solid var(--ink);padding:14px 16px calc(16px + env(safe-area-inset-bottom));transform:translateX(105%);visibility:hidden;transition:transform .22s,visibility .22s}
+  aside.open{transform:none;visibility:visible}
+  #closeLog{display:block}
+  #scrim.open{display:block;position:fixed;inset:0;z-index:15;background:#0008}
+}
+@media (min-width:861px){#logBtn{display:none}}
+</style>
+<main class="wrap board">
+  <div>
+    <div class="entry">
+      <form id="form" autocomplete="off">
+        <input id="guess" aria-label="Guess a word or the title" placeholder="Type a word or title" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="80">
+        <button class="solid" id="go">Guess</button>
+      </form>
+      <p id="feedback" role="status" aria-live="polite"></p>
+    </div>
+    <article class="sheet">
+      <div class="meta"><span><span id="badge" class="badge"></span> <span id="badgeNote"></span></span><span id="progress"></span></div>
+      <p class="label">Title <span id="titleInfo"></span></p>
+      <h2 id="title"></h2>
+      <p id="body"></p>
+      <div class="stamp" id="stamp" hidden></div>
+      <section class="result" id="result" hidden>
+        <h2 id="resultHead"></h2>
+        <p id="resultText"></p>
+        <div class="btns">
+          <button class="solid" id="shareBtn">Share result</button>
+          <button id="nextBtn">Play a random file</button>
+        </div>
+        <textarea id="shareBox" rows="7" readonly hidden aria-label="Result text to copy"></textarea>
+      </section>
+    </article>
+  </div>
+  <aside id="drawer" aria-label="Guessed words">
+    <div class="asideHead"><h2>Guess log</h2><button id="closeLog">Close</button></div>
+    <ol id="log"></ol>
+    <div class="help"><button id="hintBtn">Reveal 1 word hint</button><button id="giveUp">Give up and reveal</button></div>
+  </aside>
+</main>
+<div id="scrim"></div>
+
+<style>
+dialog{width:min(430px,calc(100vw - 32px));background:var(--sheet);color:var(--ink);border:1px solid var(--ink);padding:22px}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 14px;font:700 24px var(--head)}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;margin:0 0 14px}
+.figs div{border-top:2px solid var(--ink);padding-top:4px}
+.figs b{display:block;font:700 28px var(--head);font-variant-numeric:tabular-nums}
+.figs span,dialog .note{font-size:13px;color:var(--muted)}
+</style>
+<dialog id="statsDlg">
+  <h2>Your record</h2>
+  <div class="figs" id="figs"></div>
+  <p class="note">The streak counts daily puzzles solved on consecutive days. Stats are saved in this browser only.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<dialog id="helpDlg">
+  <h2>How to play</h2>
+  <p>A short story has been censored. Guess words to uncover them everywhere they appear. Plurals and verb endings count, so <b>ship</b> also finds <b>ships</b>.</p>
+  <p>You win when every hidden word in the title is uncovered. You can type the whole title at once.</p>
+  <p>Stuck? A hint uncovers one word in the story, never a title word.</p>
+  <p>In endless random, pick a genre to choose your topic. The daily puzzle picks its own.</p>
+  <p>Tap a black bar to see how many letters it hides. Tap a word in the guess log to find it in the story.</p>
+  <form method="dialog"><button class="solid">Start guessing</button></form>
+</dialog>
+
+<script>
+/* ---------- Library: [id, genre(.subtype), title, story] ---------- */
+const GENRES = [['all','All genres'],['history','Weird History'],['screen','Movies & TV'],['scifi','Sci-Fi & Gaming'],['nature','Strange Nature'],['invent','Bizarre Inventions'],['crime','True Crime & Mysteries'],['science','Science'],['minecraft','Minecraft']];
+const SUBS = [['movie','Movies'],['sitcom','Sitcoms'],['cartoon','Cartoons'],['drama','TV drama']];
+const LIBRARY = [
+["emu","history","The Great Emu War","In 1932, the Australian government sent soldiers armed with machine guns to fight thousands of emus that were trampling wheat farms. The birds scattered into small groups and proved surprisingly hard to hit. After weeks of wasted ammunition, the military withdrew, and the emus were widely declared the winners."],
+["dance","history","The Dancing Plague","In the summer of 1518, a woman in Strasbourg stepped into the street and began to dance without music. Within weeks, dozens and perhaps hundreds of people had joined her, unable to stop even as their feet bled. City officials made things worse by hiring musicians and building a stage, hoping the dancers would tire themselves out."],
+["molasses","history","The Boston Molasses Flood","In January 1919, a giant storage tank burst in a crowded neighbourhood by the harbour. A wave of sticky syrup taller than a house rushed through the streets of Boston at great speed, crushing buildings and trapping horses. Twenty-one people died, and residents claimed the area still smelled of molasses on hot days for decades."],
+["norton","history","Emperor Norton","In 1859, a bankrupt businessman in San Francisco declared himself ruler of the United States. Instead of laughing Norton out of town, locals bowed to their new emperor, restaurants accepted his homemade money, and newspapers printed his decrees. He even ordered a bridge across the bay, which was built long after his death. Thousands of people lined the streets for his funeral."],
+["synod","history","The Cadaver Synod","In the year 897, Pope Stephen VI had the body of a former pope dug up and put on trial. The corpse of Formosus was dressed in papal robes and propped on a throne while a deacon answered questions on its behalf. Unsurprisingly, the dead man was found guilty and later thrown into the Tiber river."],
+["stink","history","The Great Stink","In the hot summer of 1858, the River Thames smelled so foul that members of Parliament could barely work. Curtains were soaked in chloride of lime to mask the fumes rising from raw sewage. Politicians quickly approved a vast network of sewers designed by the engineer Joseph Bazalgette."],
+["pig","history","The Pig War","In 1859, an American farmer on San Juan Island shot a pig that was eating his potatoes. The animal belonged to an employee of a British company, and the quarrel soon drew soldiers and warships from both nations. The tense standoff lasted for years, yet the only casualty of the war was the unfortunate pig."],
+["moon","history","The Great Moon Hoax","In 1835, a New York newspaper reported that a famous astronomer had discovered life on the Moon. Readers devoured descriptions of bison, blue goats and furry people with wings like bats. The stories were pure invention, but they helped sales of the paper soar."],
+["jaws","screen.movie","Jaws","A young director struggled to shoot his thriller because the mechanical shark kept breaking down in salty water. Forced to hide the monster for long stretches, Spielberg let the camera and an ominous two-note theme suggest the danger. The result terrified swimmers and helped create the modern summer blockbuster."],
+["toy","screen.movie","Toy Story 2","In 1998, someone at an animation studio accidentally ran a command that began deleting the files for an unfinished sequel. The backups had failed, and months of work on the story seemed lost. A technical director who had been working from home saved the film because she had a copy of the toys on her own computer."],
+["oz","screen.movie","The Wizard of Oz","This 1939 musical famously shifts from sepia to dazzling colour when a Kansas girl steps into a magical land. The first actor cast as the Tin Man was badly poisoned by aluminium dust in his makeup and had to be replaced. Her silver shoes from the novel were changed to ruby so that they would sparkle on screen."],
+["blair","screen.movie","The Blair Witch Project","In 1999, three unknown actors appeared in a tiny horror movie presented as recovered footage. The filmmakers gave them cameras, sent them into the woods and frightened them at night. A clever website convinced many viewers that the students had really vanished while hunting a witch, and the film earned a fortune on a very small budget."],
+["future","screen.movie","Back to the Future","A teenager travels thirty years into the past in a sports car turned time machine by an eccentric scientist. An early version of the script used a refrigerator instead of the DeLorean. The lead role was first filmed with Eric Stoltz, who was replaced weeks into production by Michael J. Fox."],
+["matrix","screen.movie","The Matrix","In this 1999 science fiction film, a computer hacker learns that everyday life is a simulation called the Matrix. Its famous falling green code was created by a designer who says he scanned characters from Japanese cookbooks. The slow motion scene of the hero dodging bullets was copied and parodied for years afterwards."],
+["alone","screen.movie","Home Alone","A young boy is accidentally left behind when his family flies to Paris for Christmas. He defends his home against two clumsy burglars with paint cans, toy cars and a hot iron. The old gangster film he watches does not really exist, as it was shot just for this movie."],
+["friends","screen.sitcom","Friends","This sitcom about six young people in New York was almost called Insomnia Cafe. One of the characters kept a pet monkey named Marcel, and another strummed songs about a smelly cat. By the final season, each of the six friends was earning a million dollars per episode."],
+["seinfeld","screen.sitcom","Seinfeld","Often described as a show about nothing, this sitcom starring a comedian called Jerry turned tiny annoyances into comedy. The writer Larry David based the wild neighbour Kramer on a real man who had lived across the hall from him. The first episode drew such weak reactions from test audiences that the series almost never happened."],
+["office","screen.sitcom","The Office","The American version of this mock documentary follows the bored staff of a paper company in Scranton. The actor John Krasinski filmed some of the footage for the opening credits himself during a research trip. Steve Carell played a boss who believed he was the funniest man in the office."],
+["lucy","screen.sitcom","I Love Lucy","This 1950s comedy helped pioneer filming with three cameras in front of a live audience. When Lucille Ball, who played Lucy, was expecting a child, the birth was written into the story. The episode aired on the very day she had her real baby, and it drew more viewers than a presidential inauguration."],
+["nine","screen.sitcom","Brooklyn Nine-Nine","This police comedy follows a talented but childish detective and his very serious captain. Fans were devastated when Fox cancelled the series in 2018. The outcry was so loud that a rival network rescued the Brooklyn squad barely a day later."],
+["simpsons","screen.cartoon","The Simpsons","While waiting in a lobby for a meeting, the cartoonist Matt Groening quickly sketched a yellow family called Simpson. He named the characters after his own parents and sisters, swapping his own name for Bart. The show has since become the longest running animated sitcom on American television."],
+["sponge","screen.cartoon","SpongeBob SquarePants","The creator of this cartoon, Stephen Hillenburg, had once taught marine biology. His cheerful hero lives in a pineapple under the sea and flips burgers with great enthusiasm. He was going to be called SpongeBoy, but the name was already taken."],
+["scooby","screen.cartoon","Scooby-Doo","This mystery cartoon follows four teenagers and their cowardly Great Dane in a colourful van. A television executive found the name of the dog in the nonsense singing at the end of a Frank Sinatra song. Almost every episode ends with a monster being unmasked as a grumpy adult in a costume."],
+["tom","screen.cartoon","Tom and Jerry","This cat and mouse have been chasing each other since 1940. In their first short film, the cat was called Jasper and the mouse was not named on screen. The pair went on to win seven Academy Awards, mostly without speaking a word."],
+["stranger","screen.drama","Stranger Things","This hit series follows a group of children who search for a missing boy in a small American town. It was originally going to be set on Long Island and carry the title Montauk. Its creators, the Duffer brothers, filled the story with weird monsters and loving nods to the 1980s."],
+["thrones","screen.drama","Game of Thrones","This fantasy drama follows noble families as they fight bitterly to rule the Seven Kingdoms. Its dragons, ice zombies and shocking deaths drew huge audiences around the world. In the final season, sharp viewers spotted a modern coffee cup sitting on the table at a medieval feast."],
+["downton","screen.drama","Downton Abbey","This British period drama follows the noble family of Downton and the servants who work below stairs. The grand house seen on screen is really Highclere Castle in Hampshire. Fans were delighted when a publicity photo accidentally showed a plastic water bottle resting on a mantelpiece."],
+["squid","screen.drama","Squid Game","This Korean thriller lures hundreds of people in debt into deadly versions of childhood games. Its creator spent about ten years being turned down and once had to sell his laptop to get by. When the show finally arrived in 2021, it became one of the most watched series ever on Netflix."],
+["tetris","scifi","Tetris","In 1984, a software engineer in Moscow wrote a simple puzzle program in his spare time. Falling shapes made of four squares had to be rotated and packed into neat rows. Alexey Pajitnov named his creation after the Greek word for four and his favourite sport, tennis. It later became a worldwide sensation on the Game Boy."],
+["pacman","scifi","Pac-Man","The designer Toru Iwatani wanted to make an arcade game that would appeal to more than just young men. He has said that the shape of his hungry yellow hero was inspired by a pizza with a slice missing. The little character gobbles dots in a maze while being chased by four colourful ghosts."],
+["atari","scifi","The Atari Video Game Burial","In 1983, the struggling company Atari dumped truckloads of unsold cartridges into a landfill in New Mexico. For decades, many people dismissed the story of the buried video games as an urban legend. In 2014, diggers uncovered them, including copies of a notorious title about a stranded alien."],
+["worlds","scifi","The War of the Worlds Broadcast","On the night before Halloween in 1938, a young Orson Welles performed a radio drama about a war with invaders from Mars. The broadcast used fake news bulletins, and some listeners believed that their world was really under attack. Newspapers then reported a nationwide panic, which historians now think was greatly exaggerated."],
+["mario","scifi","Super Mario","The most famous plumber in gaming first appeared in 1981 as a carpenter called Jumpman. He was given a moustache and a cap because a mouth and hair were hard to draw with so few pixels. Staff at Nintendo of America later renamed the hero after Mario Segale, the landlord of their warehouse."],
+["who","scifi","Doctor Who","This British series began in 1963 and follows a mysterious alien who travels through time and space. His ship is bigger on the inside and is stuck in the shape of a blue police box. When the first actor became too ill to continue, writers invented regeneration so that the Doctor could change faces."],
+["frank","scifi","Frankenstein","In the gloomy summer of 1816, a group of friends stayed indoors near Lake Geneva and challenged each other to write ghost stories. Mary Shelley, then just eighteen, dreamed up a scientist who builds a living creature from dead parts. Her novel is often called the first work of science fiction."],
+["water","nature","The Water Bear","This plump little animal has eight stubby legs and is usually less than a millimetre long. When its watery home dries out, the bear curls into a tiny barrel and nearly switches off its metabolism. In this state, some have survived freezing, intense radiation and even the vacuum of space. Scientists also call it a tardigrade."],
+["jelly","nature","The Immortal Jellyfish","A creature smaller than a fingernail has a remarkable way of cheating death. When injured or starving, the adult jellyfish can sink to the seabed and turn back into a young polyp. It then grows up all over again, a cycle that could in theory make it immortal."],
+["mantis","nature","The Mantis Shrimp","This colourful sea creature punches so fast that the water around its clubs boils into tiny bubbles. A single strike from the shrimp can crack snail shells and has been known to break aquarium glass. Its eyes carry up to sixteen types of light receptor, while humans rely on just three for colour."],
+["wombat","nature","Cube-Shaped Wombat Poop","The wombat is a sturdy Australian marsupial with a very unusual claim to fame. Its poop comes out shaped like small cubes, thanks to stretchy and stiff bands in the walls of its intestines. The animal leaves these blocks on rocks and logs to mark territory, where the flat sides help each cube stay put."],
+["axolotl","nature","The Mexican Axolotl","This smiling salamander keeps its feathery gills and spends its whole life in water, never really growing up. An axolotl can regrow lost legs, parts of its heart and even portions of its brain. Wild ones survive in canals near Mexico City, although far more live in laboratories and home tanks."],
+["lyre","nature","The Superb Lyrebird","In the forests of Australia lives a bird that is one of the greatest mimics in nature. Males fan out their spectacular tail feathers and sing borrowed songs to impress females. Some lyrebirds have been recorded copying camera shutters, car alarms and even the roar of chainsaws."],
+["zombie","nature","Zombie Ant Fungus","A sinister fungus in tropical forests can take control of a carpenter ant. The infected insect leaves its nest, climbs a plant and clamps its jaws onto a leaf before dying. Days later, a stalk sprouts from the head of the zombie and showers spores onto the ants below."],
+["platypus","nature","The Duck-Billed Platypus","When European scientists first saw a skin of this animal, some suspected it was a hoax stitched together from spare parts. The platypus lays eggs like a duck, yet it feeds its young on milk. Its rubbery bill can sense the faint electricity given off by prey, and males carry venomous spurs on their hind legs."],
+["turk","invent","The Mechanical Turk","In 1770, an inventor unveiled a chess-playing machine dressed in robes and a turban. It toured Europe and America for decades, defeating opponents who reportedly included Napoleon and Benjamin Franklin. The secret of the mechanical marvel was a skilled human player hidden inside the cabinet."],
+["cage","invent","The Baby Cage","In the 1930s, some London parents living in high flats hung wire cages outside their windows. A baby could sit or sleep inside, dangling high above the street, while enjoying fresh air and sunshine. The contraption had been patented in the United States, and to modern eyes it looks utterly terrifying."],
+["pigeon","invent","Project Pigeon","During the Second World War, the psychologist Skinner proposed steering bombs with birds. A trained pigeon would sit inside the nose of the missile and peck at an image of the target, nudging the weapon back on course. The birds performed well in tests, but officials could not take the project seriously and cancelled it."],
+["bat","invent","The Bat Bomb","A dentist from Pennsylvania suggested strapping tiny firebombs to bats and dropping them over Japan. The animals would roost under wooden roofs before the devices ignited. During testing, some escaped creatures set fire to an American airfield, proving that the bomb worked a little too well."],
+["rock","invent","The Pet Rock","In 1975, an advertising man named Gary Dahl began selling ordinary stones as loyal companions. Each rock came nestled on straw in a cardboard box with air holes and a humorous pet training manual. The joke sold more than a million copies and made him rich within months."],
+["isolator","invent","The Isolator Helmet","In 1925, the magazine publisher Hugo Gernsback showed off a strange cure for distraction. His invention was a heavy wooden helmet that covered the entire head and blocked out almost all noise. Two tiny slits let the wearer see a single line of text, and a tube supplied fresh oxygen."],
+["smell","invent","Smell-O-Vision","In 1960, a film called Scent of Mystery tried to give audiences a brand new experience. Pipes ran to the theatre seats and released odours such as tobacco and perfume at key moments in the plot. The smells often arrived late or with a loud hiss, and the idea was soon abandoned."],
+["celeste","crime","The Mary Celeste","In 1872, a merchant ship was found drifting in the Atlantic with nobody on board. Her cargo of alcohol was largely intact, plenty of food remained, and the only lifeboat was missing. The captain, his family and the crew of the Celeste were never seen again."],
+["voynich","crime","The Voynich Manuscript","This handwritten book from the early fifteenth century is filled with a script that nobody can read. Its pages show unknown plants, star charts and tiny bathing figures. Expert codebreakers have puzzled over it for generations, and it now rests in a library at Yale University."],
+["cooper","crime","The Cooper Hijacking","In 1971, a quiet man in a business suit boarded a short flight under the name Dan Cooper. He told the crew that he had a bomb and demanded 200,000 dollars along with four parachutes. After collecting the ransom, he leapt from the rear stairs of the plane into a stormy night. His true identity has never been discovered."],
+["monalisa","crime","The Mona Lisa Theft","In 1911, a handyman who had once worked at the Louvre walked out of the museum with a famous painting. Police even questioned the artist Picasso while newspapers around the world printed pictures of the missing smile. The thief hid his prize for more than two years before being caught trying to sell it in Italy."],
+["alcatraz","crime","The Alcatraz Escape","In 1962, three men at an island prison left fake heads made of soap, paper and real hair in their beds to fool the guards. They squeezed through holes that they had dug with sharpened spoons and climbed to the roof. Then they paddled into San Francisco Bay on a raft stitched from raincoats, and their fate remains unknown."],
+["eiffel","crime","The Man Who Sold the Eiffel Tower","In 1925, a smooth swindler named Victor Lustig posed as a government official in Paris. He told scrap metal dealers that the famous iron tower was too costly to maintain and had to be sold. One man paid him a large bribe and was too embarrassed to report the trick."],
+["maple","crime","The Great Maple Syrup Heist","Producers in Quebec keep an emergency reserve of a sweet golden product in giant warehouses. Around 2011 and 2012, thieves quietly drained thousands of barrels and refilled many of them with water. The stolen syrup was worth about 18 million dollars, and the crime was noticed when an inspector climbed a wobbly stack."],
+["gardner","crime","The Gardner Museum Heist","Early one March morning in 1990, two men dressed as police officers talked their way into a Boston museum. They tied up the guards and spent 81 minutes removing thirteen works of art, including paintings by Rembrandt and Vermeer. The empty frames still hang on the walls, and a reward of millions remains unclaimed."],
+["antik","science","The Antikythera Mechanism","Divers exploring an ancient shipwreck off a Greek island in 1901 recovered a lump of corroded bronze. Inside were dozens of interlocking gears built more than two thousand years ago. Researchers now believe the device tracked the Sun, Moon and eclipses, making it a kind of hand-cranked computer."],
+["tunguska","science","The Tunguska Event","On a June morning in 1908, a blinding fireball exploded over a remote forest in Siberia. The blast flattened around eighty million trees across an area bigger than London. No crater was ever found, and scientists think an asteroid or comet fragment burst in mid-air."],
+["duck","science","The Rubber Duck Spill","In 1992, a container fell from a cargo ship in the Pacific and released nearly 29,000 bath toys. Yellow ducks, green frogs, blue turtles and red beavers began a journey that lasted for years. Scientists tracked where the floating rubber animals washed ashore to learn how ocean currents move around the globe."],
+["penicillin","science","The Discovery of Penicillin","In 1928, the Scottish scientist Alexander Fleming returned from holiday to a messy laboratory. He noticed that mould growing on one of his dishes had killed the bacteria around it. That lucky accident led to a medicine that has since saved many millions of lives."],
+["cmb","science","Cosmic Microwave Background","In 1964, two researchers were annoyed by a constant hiss coming from their giant horn antenna. Suspecting that nesting pigeons were to blame, they scrubbed away the droppings, but the signal remained. They had stumbled on a faint background of microwave radiation left over from the birth of the cosmos."],
+["pitch","science","The Pitch Drop Experiment","In 1927, a physics professor in Australia poured sticky black pitch into a glass funnel to show that it was really a liquid. The material flows so slowly that each drop takes about a decade to fall. Only nine drops have landed since the experiment began, making it one of the longest in history."],
+["record","science","The Voyager Golden Record","In 1977, two spacecraft left Earth carrying a message for any aliens who might find them. Each Voyager probe holds a golden disc filled with music, greetings in dozens of languages and the songs of whales. The first of these records has now travelled beyond the bubble of the Sun."],
+["orbiter","science","Mars Climate Orbiter","In 1999, a NASA probe built to study the climate of Mars vanished as it arrived at the red planet. Investigators found that one team had supplied figures in imperial units while another expected metric ones. As a result, the orbiter flew far too close and was destroyed."],
+["cave","minecraft","Minecraft","In 2009, a Swedish programmer called Markus Persson began work on a building project with the working title Cave Game. Players could break and place blocks in a world made entirely of cubes. Five years later, Microsoft bought the company behind it for billions of dollars."],
+["creeper","minecraft","The Creeper","This green monster was born from a mistake when the maker of Minecraft tried to design a pig. He mixed up the height and length of the model, producing a tall and eerie shape on four stubby feet. Today it sneaks up behind players, hisses and then explodes."],
+["enderman","minecraft","The Enderman","This tall black figure with glowing purple eyes can pick up blocks and carry them around. It stays peaceful until a player looks directly at its face, and then it attacks. Water and rain cause it damage, so wearing a carved pumpkin or standing in a river can save your life."],
+["herobrine","minecraft","The Legend of Herobrine","Around 2010, players began sharing spooky stories about a figure called Herobrine with blank white eyes. He looked like the default character Steve and was said to build strange tunnels and pyramids in lonely worlds. The ghost never actually existed, yet later update notes jokingly claim that he has been removed."],
+["farlands","minecraft","The Far Lands","In early versions of Minecraft, explorers who walked millions of blocks from the centre of the world found something bizarre. The gentle hills suddenly turned into towering walls full of holes. This broken land was caused by the maths behind the terrain generator failing at huge distances, far from where players began."],
+["ghast","minecraft","The Ghast","This enormous white creature floats through the Nether and spits fireballs at unsuspecting players. Its eerie cries were made by the composer C418 using recordings of his pet cat. A skilled player can knock a fireball straight back and defeat the ghast with its own weapon."],
+["warden","minecraft","The Warden","Deep underground in the darkest caves lurks a giant that cannot see anything at all. Instead it senses vibrations, so players must sneak past or throw snowballs to distract it. The warden hits so hard that it was designed to make people flee rather than fight."]
+].map(([id,g,title,text]) => { const [genre,sub] = g.split('.'); return {id,genre,sub,title,text}; });
+
+/* ---------- Word matching ---------- */
+const FILLER = new Set('the a an is was of in to and it that for with on as'.split(' '));
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f,]/g,'');
+const IRREGULAR = {};
+('man men|woman women|mouse mice|goose geese|foot feet|tooth teeth|child children|person people|die dies died dying|lie lies lied lying|go goes went gone going|be are were been being|have has had having|do does did done doing|'+
+'fly flies flew flown|swim swam swum|sink sank sunk|find found|build built|sell sold|buy bought|catch caught|fight fought|think thought|bring brought|leave left|make made|take took taken|give gave given|see saw seen|eat ate eaten|fall fell fallen|'+
+'grow grew grown|know knew known|rise rose risen|run ran|begin began begun|become became|send sent|keep kept|sleep slept|lose lost|pay paid|say said|tell told|hold held|stand stood|write wrote written|drive drove driven|steal stole stolen|'+
+'break broke broken|choose chose chosen|speak spoke spoken|wear wore worn|shoot shot|feed fed|lead led|meet met|dig dug|hang hung|freeze froze frozen|hide hid hidden|draw drew drawn|throw threw thrown|win won|sing sang sung|'+
+'color colour|colors colours|colorful colourful|neighborhood neighbourhood|millimeter millimetre|aluminum aluminium|harbor harbour|humorous humourous')
+  .split('|').forEach((group,i) => group.split(' ').forEach(w => IRREGULAR[w] = '~'+i));
+
+function inflect(b){
+  const out = new Set();
+  if (b.length < 3 && !/^\d+$/.test(b)) return out;
+  out.add(b+'s');
+  if (/(s|x|z|ch|sh|o)$/.test(b)) out.add(b+'es');
+  if (/[^aeiou]y$/.test(b)) { const s=b.slice(0,-1); out.add(s+'ies').add(s+'ied').add(b+'ing'); }
+  else if (b.endsWith('e')) {
+    out.add(b+'d');
+    out.add(b.endsWith('ee') ? b+'ing' : b.endsWith('ie') ? b.slice(0,-2)+'ying' : b.slice(0,-1)+'ing');
+  } else {
+    const cvc = /[^aeiou][aeiou][^aeiouwxy]$/.test(b);
+    if (cvc) { const d=b+b.slice(-1); out.add(d+'ed').add(d+'ing'); }
+    if (!cvc || b.match(/[aeiouy]+/g).length > 1) out.add(b+'ed').add(b+'ing');
+  }
+  if (b.endsWith('f')) out.add(b.slice(0,-1)+'ves');
+  if (b.endsWith('fe')) out.add(b.slice(0,-2)+'ves');
+  return out;
+}
+const familyCache = new Map();
+function family(w){
+  if (familyCache.has(w)) return familyCache.get(w);
+  const cut = n => w.slice(0,-n);
+  const stems = [cut(1),cut(2),cut(3),cut(4),cut(3)+'e',cut(3)+'f',cut(3)+'fe',cut(3)+'y',cut(4)+'ie'];
+  const set = new Set([w, ...stems.filter(s => inflect(s).has(w))]);
+  [...set].forEach(x => { if (Object.hasOwn(IRREGULAR,x)) set.add(IRREGULAR[x]); });
+  familyCache.set(w,set);
+  return set;
+}
+const matches = (a,b) => { const fb = family(b); for (const x of family(a)) if (fb.has(x)) return true; return false; };
+
+/* ---------- Text into tokens ---------- */
+function tokenize(text){
+  return text.split(' ').map(chunk =>
+    (chunk.match(/['’]s(?![\p{L}])|\d+(?:,\d{3})+|[\p{L}\d]+|[^\p{L}\d'’]+|['’]/gu) || []).map(raw => {
+      const word = /^[\p{L}\d]/u.test(raw);
+      return {raw, key: word ? norm(raw) : '', hide: word && !FILLER.has(norm(raw))};
+    }));
+}
+
+/* ---------- Saved data ---------- */
+const STORE = 'redacted.v1';
+let save = {mode:'daily', daily:null, random:null, seen:[], theme:null, genre:'all', subs:SUBS.map(x => x[0]),
+  stats:{played:0, won:0, guesses:0, streak:0, best:0, lastWin:null}};
+try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.stats) save = {...save, ...s}; } catch {}
+const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(save)); } catch {} };
+
+/* ---------- Daily and random selection ---------- */
+const pad = n => String(n).padStart(2,'0');
+const dateKey = (d=new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dayNumber = key => Math.round(Date.parse(key+'T00:00:00Z')/864e5);
+const FIRST_DAY = dayNumber('2026-12-23');
+function seeded(seed){ return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t ^= t + Math.imul(t ^ t>>>7, 61|t); return ((t ^ t>>>14)>>>0)/4294967296; }; }
+function shuffled(list, seed){
+  const r = seeded(seed), out = [...list];
+  for (let i=out.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [out[i],out[j]] = [out[j],out[i]]; }
+  return out;
+}
+const byId = id => LIBRARY.find(p => p.id === id);
+const genreName = id => GENRES.find(g => g[0] === id)[1];
+/* A different genre each day; each genre works through its own shuffled list */
+const DAILY_GENRES = shuffled(GENRES.slice(1).map(g => g[0]), 1932);
+function dailyId(key){
+  const d = dayNumber(key)-FIRST_DAY, n = DAILY_GENRES.length, mod = (a,b) => (a%b+b)%b;
+  const list = shuffled(LIBRARY.filter(p => p.genre === DAILY_GENRES[mod(d,n)]), 2026);
+  return list[mod(Math.floor(d/n), list.length)].id;
+}
+const todaysId = () => save.daily?.date === dateKey() ? save.daily.id : dailyId(dateKey());
+const inFilter = p => save.genre === 'all' || (p.genre === save.genre && (!p.sub || save.subs.includes(p.sub)));
+const inProgress = g => g && !g.done && g.guesses.length > 0;
+const newGame = (id, extra={}) => ({id, guesses:[], done:false, gaveUp:false, ...extra});
+function loadDaily(){
+  const key = dateKey();
+  if (!save.daily || save.daily.date !== key || !byId(save.daily.id)) save.daily = newGame(dailyId(key), {date:key});
+}
+function newRandom(){
+  const all = LIBRARY.filter(inFilter), today = todaysId(), current = save.random?.id;
+  const others = all.filter(p => p.id !== today && p.id !== current);
+  let pool = others.filter(p => !save.seen.includes(p.id));
+  if (!pool.length) { save.seen = save.seen.filter(id => !all.some(p => p.id === id)); pool = others.length ? others : all; }
+  const pick = pool[Math.floor(Math.random()*pool.length)];
+  save.seen.push(pick.id);
+  save.random = newGame(pick.id);
+}
+
+/* ---------- Game state ---------- */
+const $ = id => document.getElementById(id);
+let game, puzzle, titleTokens, bodyTokens, focusGuess = null;
+const allTokens = () => [...titleTokens.flat(), ...bodyTokens.flat()];
+const isOpen = t => !t.hide || game.done || game.guesses.some(g => matches(g.w, t.key));
+
+function open(mode){
+  save.mode = mode;
+  if (mode === 'daily') loadDaily();
+  else if (!save.random || !byId(save.random.id)) newRandom();
+  game = save[mode];
+  puzzle = byId(game.id);
+  titleTokens = tokenize(puzzle.title);
+  bodyTokens = tokenize(puzzle.text);
+  focusGuess = null;
+  disarm();
+  $('feedback').textContent = '';
+  $('shareBox').hidden = true;
+  $('shareBtn').textContent = 'Share result';
+  $('guess').value = '';
+  persist();
+  render();
+}
+
+function tokenHTML(t, fresh){
+  if (!t.key) return t.raw;
+  if (!isOpen(t)) {
+    const n = [...t.raw].length;
+    return `<span class="bar" role="img" aria-label="hidden word, ${n} characters" title="${n} characters" data-n="${n}" style="--n:${n}"></span>`;
+  }
+  let cls = 'word';
+  if (fresh && t.hide && matches(fresh, t.key)) cls += ' fresh';
+  if (focusGuess && matches(focusGuess, t.key)) cls += ' focus';
+  if (game.gaveUp && t.hide && !game.guesses.some(g => matches(g.w, t.key))) cls += ' given';
+  if (t.hide && game.guesses.some(g => g.hint && matches(g.w, t.key))) cls += ' hinted';
+  return `<span class="${cls}">${t.raw}</span>`;
+}
+
+function render(fresh){
+  const freshList = [].concat(fresh || []);
+  const html = tokens => tokens.map(chunk => `<span class="w">${chunk.map(t => tokenHTML(t, freshList.find(f => t.key && matches(f,t.key)))).join('')}</span>`).join(' ');
+  $('title').innerHTML = html(titleTokens);
+  $('body').innerHTML = html(bodyTokens);
+
+  const words = titleTokens.flat().filter(t => t.key);
+  const hidden = words.filter(t => t.hide).length;
+  $('titleInfo').textContent = `(${words.length} ${words.length===1?'word':'words'}${hidden<words.length ? `, ${hidden} hidden` : ''})`;
+  const censored = allTokens().filter(t => t.hide);
+  $('progress').textContent = `${censored.filter(isOpen).length} of ${censored.length} words uncovered`;
+  const sub = puzzle.sub ? ` · ${SUBS.find(x => x[0] === puzzle.sub)[1]}` : '';
+  $('badge').textContent = genreName(puzzle.genre) + sub;
+  $('badgeNote').textContent = save.mode === 'daily' ? "Today's surprise genre" : '';
+
+  const daily = save.mode === 'daily';
+  $('dailyBtn').setAttribute('aria-pressed', daily);
+  $('randomBtn').setAttribute('aria-pressed', !daily);
+  $('randomBtn').textContent = daily ? 'Endless random' : 'Next random file';
+  document.querySelectorAll('#genres button').forEach(b => b.setAttribute('aria-pressed', !daily && b.dataset.g === save.genre));
+  $('subs').hidden = daily || save.genre !== 'screen';
+  document.querySelectorAll('#subs button').forEach(b => b.setAttribute('aria-pressed', save.subs.includes(b.dataset.s)));
+  $('edition').textContent = daily
+    ? `File No. ${dayNumber(game.date)-FIRST_DAY+1}, ${new Date(game.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}`
+    : `Random file, ${LIBRARY.filter(inFilter).length} in this selection`;
+
+  $('guess').disabled = $('go').disabled = $('giveUp').disabled = game.done;
+  $('hintBtn').disabled = game.done || !hintChoices().length;
+  $('guess').placeholder = game.done ? 'This file is closed' : 'Type a word or title';
+  $('stamp').hidden = !game.done;
+  $('stamp').textContent = game.gaveUp ? 'REVEALED' : 'DECLASSIFIED';
+  $('result').hidden = !game.done;
+  if (game.done) {
+    const {guesses:n, hints, found} = tally();
+    $('resultHead').textContent = game.gaveUp ? 'File opened' : `Solved in ${plural(n,'guess','guesses')}`;
+    const used = hints ? `${plural(hints,'hint','hints')} used.` : 'No hints used.';
+    $('resultText').textContent = game.gaveUp ? `${used} Words in red are the ones you had not uncovered.`
+      : `${used} ${found} of your guesses found something.` + (daily ? ' A new daily file arrives at midnight.' : '');
+  }
+  renderLog();
+}
+
+const plural = (n,one,many) => `${n} ${n===1?one:many}`;
+function tally(){
+  const real = game.guesses.filter(g => !g.hint);
+  return {guesses:real.length, hints:game.guesses.length-real.length, found:real.filter(g => g.hits).length};
+}
+
+function renderLog(){
+  $('logCount').textContent = tally().guesses;
+  let n = 0;
+  $('log').innerHTML = game.guesses.length ? game.guesses.map((g,i) =>
+    `<li><button data-i="${i}" class="${g.hits?'':'miss'}" aria-pressed="${focusGuess===g.w}"><span class="n">${g.hint ? 'hint' : ++n}</span><span class="t">${g.w}</span><span aria-label="${g.hits} hits">${g.hits}</span></button></li>`
+  ).reverse().join('') : '<li class="empty">No guesses yet. Try a word like <b>year</b> or <b>people</b>.</li>';
+}
+
+/* Story words a hint may uncover: still hidden, and never one that gives away a title word */
+function hintChoices(){
+  const title = titleTokens.flat().filter(t => t.hide);
+  return bodyTokens.flat().filter(t => !isOpen(t) && !title.some(x => matches(t.key, x.key)));
+}
+function hint(){
+  const choices = [...new Set(hintChoices().map(t => t.key))];
+  if (game.done || !choices.length) return;
+  const w = choices[Math.floor(Math.random()*choices.length)];
+  const hits = allTokens().filter(t => t.hide && matches(w, t.key)).length;
+  game.guesses.push({w, hits, hint:true});
+  focusGuess = null;
+  say(`Hint: <b>${w}</b> uncovered`);
+  persist();
+  render(w);
+  if (!hintChoices().length) say(`Hint: <b>${w}</b> uncovered. No more hints for this file.`);
+  drawer(false);
+  $('body').querySelector('.fresh')?.scrollIntoView({block:'center'});
+}
+
+function say(html){ $('feedback').innerHTML = html; }
+
+function submit(value){
+  if (game.done) return;
+  const words = norm(value).replace(/['’]s\b/g,'').replace(/['’]/g,'').match(/[\p{L}\d]+/gu);
+  if (!words) return;
+  const fresh = [], notes = [];
+  focusGuess = null;
+  for (const w of words) {
+    if (FILLER.has(w)) { notes.push(`<b>${w}</b> is always visible`); continue; }
+    const old = game.guesses.find(g => matches(g.w, w));
+    if (old) { notes.push(`<b>${w}</b> was already ${old.hint ? 'uncovered by a hint' : 'guessed'}`); if (words.length===1 && old.hits) fresh.push(old.w); continue; }
+    const hits = allTokens().filter(t => t.hide && matches(w, t.key)).length;
+    game.guesses.push({w, hits});
+    fresh.push(w);
+    notes.push(`<b>${w}</b>: ${hits ? `${hits} ${hits===1?'match':'matches'}` : 'no matches'}`);
+  }
+  say(notes.join('; '));
+  const solved = titleTokens.flat().every(t => isOpen(t));
+  if (solved) finish(false);
+  render(fresh);
+  persist();
+  if (solved) { say('<b>You solved it.</b>'); $('result').scrollIntoView({block:'nearest', behavior:'smooth'}); }
+  else if (fresh.length) {
+    const el = $('body').querySelector('.fresh');
+    if (el) { const r = el.getBoundingClientRect(); if (r.top < 130 || r.bottom > innerHeight) el.scrollIntoView({block:'center'}); }
+  }
+}
+
+function finish(gaveUp){
+  game.done = true; game.gaveUp = gaveUp;
+  const s = save.stats;
+  s.played++;
+  if (!gaveUp) { s.won++; s.guesses += tally().guesses; }
+  if (game.date) {
+    if (gaveUp) { s.streak = 0; s.lastWin = null; }
+    else {
+      s.streak = s.lastWin && dayNumber(game.date)-dayNumber(s.lastWin) === 1 ? s.streak+1 : 1;
+      s.lastWin = game.date;
+      s.best = Math.max(s.best, s.streak);
+    }
+  }
+}
+
+function shareText(){
+  const {guesses:n, hints, found} = tally();
+  const name = game.date ? `Daily No. ${dayNumber(game.date)-FIRST_DAY+1}` : 'Random file';
+  const squares = game.guesses.slice(0,50).map(g => g.hint ? '💡' : g.hits ? '🟩' : '⬛');
+  const rows = []; for (let i=0;i<squares.length;i+=10) rows.push(squares.slice(i,i+10).join(''));
+  if (game.guesses.length > 50) rows.push(`+${game.guesses.length-50} more`);
+  return [`REDACTED · ${name} · ${genreName(puzzle.genre)}`,
+    game.gaveUp ? `🏳️ Gave up after ${plural(n,'guess','guesses')}` : `🔓 Solved in ${plural(n,'guess','guesses')}`,
+    hints ? `💡 ${plural(hints,'hint','hints')} used` : 'No hints used',
+    n ? `Hit rate ${Math.round(found/n*100)}%` : '', ...rows].filter(Boolean).join('\n');
+}
+
+/* ---------- Controls ---------- */
+let armTimer;
+function disarm(){ clearTimeout(armTimer); $('giveUp').classList.remove('armed'); $('giveUp').textContent = 'Give up and reveal'; }
+const drawer = on => { $('drawer').classList.toggle('open', on); $('scrim').classList.toggle('open', on); };
+
+$('form').addEventListener('submit', e => { e.preventDefault(); const v = $('guess').value; $('guess').value = ''; submit(v); if (!game.done) $('guess').focus({preventScroll:true}); });
+$('dailyBtn').onclick = () => open('daily');
+const goRandom = () => {
+  const resume = save.mode === 'daily' && inProgress(save.random) && inFilter(byId(save.random.id));
+  if (!resume) newRandom();
+  open('random');
+  scrollTo(0,0);
+};
+$('randomBtn').onclick = $('nextBtn').onclick = goRandom;
+/* Changing the selection keeps a file you have started if it still fits */
+function applyFilter(){
+  if (!(inProgress(save.random) && inFilter(byId(save.random.id)))) newRandom();
+  open('random');
+}
+$('genres').innerHTML = GENRES.map(([id,name]) => `<button data-g="${id}" aria-pressed="false">${name}</button>`).join('');
+$('subs').insertAdjacentHTML('beforeend', SUBS.map(([id,name]) => `<button data-s="${id}" aria-pressed="true">${name}</button>`).join(''));
+$('genres').onclick = e => { const b = e.target.closest('button'); if (b) { save.genre = b.dataset.g; applyFilter(); } };
+$('subs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const id = b.dataset.s, on = save.subs.includes(id);
+  if (on && save.subs.length === 1) return say('Keep at least one kind of Movies &amp; TV switched on.');
+  save.subs = on ? save.subs.filter(x => x !== id) : [...save.subs, id];
+  applyFilter();
+};
+$('hintBtn').onclick = hint;
+$('giveUp').onclick = () => {
+  if (!$('giveUp').classList.contains('armed')) {
+    $('giveUp').classList.add('armed'); $('giveUp').textContent = 'Press again to reveal';
+    armTimer = setTimeout(disarm, 4000); return;
+  }
+  disarm(); finish(true); persist(); focusGuess = null; say(''); render(); drawer(false);
+};
+$('log').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const g = game.guesses[b.dataset.i];
+  focusGuess = focusGuess === g.w || !g.hits ? null : g.w;
+  render();
+  if (focusGuess) { drawer(false); $('body').querySelector('.focus')?.scrollIntoView({block:'center'}); }
+};
+document.querySelector('.sheet').addEventListener('click', e => {
+  const bar = e.target.closest('.bar'); if (!bar) return;
+  bar.classList.add('show'); setTimeout(() => bar.classList.remove('show'), 1800);
+});
+$('shareBtn').onclick = async () => {
+  const text = shareText();
+  try { await navigator.clipboard.writeText(text); $('shareBtn').textContent = 'Copied'; }
+  catch { const box = $('shareBox'); box.value = text; box.hidden = false; box.select(); $('shareBtn').textContent = 'Select the text below to copy'; }
+};
+$('logBtn').onclick = () => drawer(true);
+$('closeLog').onclick = $('scrim').onclick = () => drawer(false);
+addEventListener('keydown', e => { if (e.key === 'Escape') drawer(false); });
+$('helpBtn').onclick = () => $('helpDlg').showModal();
+$('statsBtn').onclick = () => {
+  const s = save.stats;
+  const live = s.lastWin && dayNumber(dateKey())-dayNumber(s.lastWin) <= 1 ? s.streak : 0;
+  $('figs').innerHTML = [[s.played,'Games played'],[s.won,'Games won'],[s.played?Math.round(s.won/s.played*100)+'%':'–','Win rate'],
+    [s.won?(s.guesses/s.won).toFixed(1):'–','Average guesses'],[live,'Daily streak'],[s.best,'Best streak']]
+    .map(([v,l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+  $('statsDlg').showModal();
+};
+
+const root = document.documentElement;
+const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const themeLabel = () => $('themeBtn').textContent = isDark() ? 'Light' : 'Dark';
+if (save.theme) root.dataset.theme = save.theme;
+$('themeBtn').onclick = () => { save.theme = root.dataset.theme = isDark() ? 'light' : 'dark'; persist(); themeLabel(); };
+new MutationObserver(themeLabel).observe(root, {attributes:true, attributeFilter:['data-theme']});
+themeLabel();
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden && save.mode === 'daily' && game.date !== dateKey()) open('daily'); });
+
+function start(kept){
+  open(save.mode === 'random' ? 'random' : 'daily');
+  if (kept && kept.typed) $('guess').value = kept.typed;
+}
+window.claude?.hot?.snapshot(() => ({typed: $('guess').value}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
