@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="puzlr.js?v=7"></script>
+<script src="puzlr.js?v=8"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="PUZLR">
@@ -99,6 +99,30 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 .today.full .tip{color:#4a4128}.today.full .btn{background:#fff;color:#14232b;border-color:#14232b}.today.full .btn:hover{background:#14232b;color:#fff}.today.full .flame svg{stroke:#14232b}
 .bit{position:fixed;z-index:9;pointer-events:none;width:10px;height:14px;left:50%;top:30%;border-radius:2px}
 
+.part{display:flex;justify-content:space-between;align-items:center;min-height:32px}
+.part button{font-size:13px;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:7px 0 7px 12px}.part button:hover{color:var(--ink)}
+.part button:disabled{opacity:.55;text-decoration:none;pointer-events:none}
+.set small{display:block;font-size:13px;color:var(--muted)}
+
+/* update banner: sits in the empty space beside the games, so it needs a wide window */
+main{position:relative}
+.fresh{display:none}
+@media (min-width:1180px){.fresh{display:block;position:absolute;left:calc(100% + 28px);width:min(320px,50vw - 372px);transition:transform .12s}}
+:root[data-size="large"] .fresh{width:min(320px,50vw/1.15 - 376px)}@media (max-width:1379px){:root[data-size="large"] .fresh{display:none}}
+:root[data-banner="off"] .fresh{display:none}
+.fresh:hover{transform:translate(-2px,-2px)}.fresh:active{transform:translate(3px,4px)}
+.fresh .open{display:block;width:100%;text-align:left;background:#c9b6ff;color:#14232b;border:2.5px solid #14232b;border-radius:16px;box-shadow:5px 6px 0 var(--shadow);padding:14px;transition:box-shadow .12s}
+.fresh:hover .open{box-shadow:7px 8px 0 var(--shadow)}.fresh:active .open{box-shadow:2px 2px 0 var(--shadow)}
+.fresh .open:focus-visible{outline-offset:4px}
+.fresh em{display:inline-block;background:#d3231c;color:#fff;font-style:normal;font-size:13px;line-height:1;font-weight:800;padding:5px 9px;border-radius:99px}
+.fresh b{display:block;font-size:23px;line-height:1.15;font-weight:900;letter-spacing:-.02em;margin:9px 0 12px}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pics span{display:block;font-size:14px;font-weight:600;line-height:1.25}.pics span:first-child{grid-column:1/-1}
+.pics img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:2px solid #14232b;border-radius:10px;margin-bottom:5px}.pics span:first-child img{aspect-ratio:12/7}
+.fresh .more{display:block;margin-top:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.fresh .shut{position:absolute;top:-14px;right:-14px;width:36px;height:36px;border-radius:50%;background:#fff;color:#14232b;border:2.5px solid #14232b;display:grid;place-items:center}
+.fresh .shut:hover{background:#14232b;color:#fff}.fresh .shut svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+
 /* archive calendar */
 #arch{width:min(460px,calc(100% - 28px))}
 .month{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px;margin:12px 0 6px}
@@ -137,6 +161,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
     <p>Small games to play every day.</p>
     <div class="date"><span id="date"></span><span id="next"></span></div>
   </header>
+  <aside class="fresh" id="fresh" aria-label="Latest update" hidden></aside>
   <section class="today" id="today" aria-label="Today’s set">
     <ul class="tiles" id="tiles"></ul>
     <div class="tally"><p id="tally"></p><p class="flame" id="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2.5-5 .2 1.5 1 2.500 2 3C10 8 10 5 12 2Z"/></svg><span></span></p></div>
@@ -192,17 +217,18 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
 </dialog>
 <dialog id="app" aria-label="Add to Home Screen"><div class="head"><h2>Add to Home Screen</h2><button class="link" data-close>Close</button></div><div id="appHow"></div></dialog>
 <dialog id="set" aria-label="Settings"><div class="head"><h2>Settings</h2><button class="link" data-close>Close</button></div>
-  <h3 class="part">Sound</h3>
+  <h3 class="part">Sound<button data-reset="sound" aria-label="Reset sound settings to default">Reset to default</button></h3>
   <div id="soundSet"></div>
-  <h3 class="part">Look</h3>
+  <h3 class="part">Look<button data-reset="look" aria-label="Reset look settings to default">Reset to default</button></h3>
   <label class="set">Theme<select data-set="theme"><option value="auto">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
   <label class="set">Text size<select data-set="size"><option value="normal">Normal</option><option value="large">Large</option></select></label>
   <label class="set">Animations<input type="checkbox" data-set="motion"></label>
   <label class="set">Letterlock<select data-look="letterlock"></select></label>
   <label class="set">Beacon<select data-look="beacon"></select></label>
-  <h3 class="part">Homepage</h3>
+  <h3 class="part">Homepage<button data-reset="home" aria-label="Reset homepage settings to default">Reset to default</button></h3>
   <label class="set">Countdown to next puzzle<input type="checkbox" data-set="countdown"></label>
   <label class="set">Show Play / Played status<input type="checkbox" data-set="status"></label>
+  <label class="set"><span>Update banner<small>Shows on wide screens after a big update</small></span><input type="checkbox" data-set="banner"></label>
   <p style="font-size:13px;color:var(--muted)">Sound settings apply to every game. Everything is saved on this device.</p>
 </dialog>
 <script>
@@ -258,26 +284,55 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) upda
 
 /* settings */
 const PREFS = 'puzlr:settings';
-const prefs = {theme:'auto', size:'normal', countdown:true, status:true, motion:true, ...read(PREFS)};
+const BASE = {theme:'auto', size:'normal', countdown:true, status:true, motion:true, banner:true}, prefs = {...BASE, ...read(PREFS)};
 const store = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 function applyPrefs(){
   const d = document.documentElement.dataset;
   d.theme = prefs.theme; d.size = prefs.size;
-  for (const k of ['countdown','status','motion']) d[k] = prefs[k] ? 'on' : 'off';
+  for (const k of ['countdown','status','motion','banner']) d[k] = prefs[k] ? 'on' : 'off';
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor;
 }
 document.querySelectorAll('[data-set]').forEach(el => {
   const k = el.dataset.set, box = el.type === 'checkbox';
-  if (box) el.checked = prefs[k]; else el.value = prefs[k];
-  el.onchange = () => { prefs[k] = box ? el.checked : el.value; store(PREFS, prefs); applyPrefs(); };
+  el.onchange = () => { prefs[k] = box ? el.checked : el.value; store(PREFS, prefs); if (k === 'banner' && prefs[k]) reopen(); applyPrefs(); resets(); };
 });
-applyPrefs();
+function showPrefs(){ document.querySelectorAll('[data-set]').forEach(el => { const v = prefs[el.dataset.set]; if (el.type === 'checkbox') el.checked = v; else el.value = v; }); }
+showPrefs(); applyPrefs();
 PUZLR.sound.controls($('soundSet'));
 document.querySelectorAll('[data-look]').forEach(el => {
   const g = el.dataset.look, show = () => el.value = PUZLR.look.get(g);
   el.innerHTML = PUZLR.look.all[g].map(([id,name]) => `<option value="${id}">${name} look</option>`).join('');
-  show(); addEventListener('pageshow', show); el.onchange = () => PUZLR.look.set(g, el.value);
+  show(); addEventListener('pageshow', () => { show(); resets(); }); el.onchange = () => { PUZLR.look.set(g, el.value); resets(); };
 });
+/* reset to default, one button for each group; it greys out when there is nothing to change */
+const GROUPS = {look:['theme','size','motion'], home:['countdown','status','banner']}, GAMELOOKS = Object.entries(PUZLR.look.all);
+function resets(){
+  for (const [name,keys] of Object.entries(GROUPS)) document.querySelector(`[data-reset="${name}"]`).disabled = keys.every(k => prefs[k] === BASE[k])
+    && (name === 'look' ? GAMELOOKS.every(([g,list]) => PUZLR.look.get(g) === list[0][0]) : !read(SHUT));
+}
+for (const [name,keys] of Object.entries(GROUPS)) document.querySelector(`[data-reset="${name}"]`).onclick = () => {
+  keys.forEach(k => prefs[k] = BASE[k]); store(PREFS, prefs);
+  if (name === 'look') GAMELOOKS.forEach(([g,list]) => { PUZLR.look.set(g, list[0][0]); document.querySelector(`[data-look="${g}"]`).value = list[0][0]; }); else reopen();
+  showPrefs(); applyPrefs(); resets();
+};
+PUZLR.sound.reset(document.querySelector('[data-reset="sound"]'));
+
+/* update banner. It shows the newest changelog entry that has a "banner" (a title and up to three pictures, the first one large).
+   Closing it hides that update for good on this device; the next entry with a banner shows again. */
+const SHUT = 'puzlr:banner';
+let banner = null;
+const reopen = () => { store(SHUT, null); if (banner) $('fresh').hidden = false; };
+function paintBanner(list){
+  const entry = list.find(n => n.banner); if (!entry) return;
+  banner = entry; const b = entry.banner, id = `${entry.date}|${entry.title}`, open = el('button'), shut = el('button'), pics = el('span');
+  open.className = 'open'; shut.className = 'shut'; pics.className = 'pics';
+  pics.append(...(b.pictures || []).slice(0,3).map(p => { const s = el('span'), i = el('img'); i.loading = 'lazy'; i.alt = ''; i.src = p.src; s.append(i, p.text); return s; }));
+  const more = el('span', 'See everything new'); more.className = 'more';
+  open.append(el('em', 'New update'), el('b', b.title), pics, more); open.onclick = () => $('logBtn').click();
+  shut.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>'; shut.title = 'Close'; shut.setAttribute('aria-label', 'Close the update banner');
+  shut.onclick = () => { store(SHUT, id); $('fresh').hidden = true; resets(); $('logBtn').focus({preventScroll:true}); };
+  $('fresh').replaceChildren(open, shut); $('fresh').hidden = read(SHUT) === id;
+}
 
 /* announcements and changelog, read from the .json files next to this page */
 const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
@@ -304,12 +359,14 @@ function feed(file, listId, empty, dotId, btnId, dialogId, seenKey){
   const refresh = () => load(file, $(listId), empty).then(list => {
     latest = list.map(n => n.date + '|' + n.title).join(';');
     $(dotId).hidden = !list.length || read(seenKey) === latest;
+    return list;
   });
   $(btnId).onclick = () => { $(dialogId).showModal(); if (latest) { store(seenKey, latest); $(dotId).hidden = true; } };
-  refresh();
+  return refresh();
 }
 feed('announcements.json', 'newsList', 'No announcements yet.', 'dot', 'newsBtn', 'news', 'puzlr:seen');
-feed('changelog.json', 'logList', 'Nothing here yet.', 'logDot', 'logBtn', 'log', 'puzlr:seen-log');
+feed('changelog.json', 'logList', 'Nothing here yet.', 'logDot', 'logBtn', 'log', 'puzlr:seen-log').then(paintBanner);
+resets();
 /* one share result for the whole day */
 $('shareDay').onclick = async () => {
   const key = PUZLR.today(), games = PUZLR.gamesOn(key), done = games.filter(g => PUZLR.state(g.id,key) === 'done'), run = PUZLR.streak();

@@ -1,6 +1,32 @@
 [
   {
     "date": "2026-12-25",
+    "title": "v1.8 Resets and an update banner",
+    "changes": [
+      "Every group in Settings has a Reset to default button",
+      "The sound settings inside each game have one too",
+      "On computers, a banner beside the games shows what’s new. Close it with the ×, or turn it off in Settings"
+    ],
+    "banner": {
+      "title": "Sound and scenery",
+      "pictures": [
+        {
+          "src": "updates/beacon.webp",
+          "text": "Beacon is now a night sea"
+        },
+        {
+          "src": "updates/letterlock.webp",
+          "text": "Two looks for Letterlock"
+        },
+        {
+          "src": "updates/shrillion.webp",
+          "text": "Music in Shrillion"
+        }
+      ]
+    }
+  },
+  {
+    "date": "2026-12-25",
     "title": "v1.7.1 Pick your look",
     "changes": [
       "Letterlock is back to its classic look, now with sound effects and your results at the end",
