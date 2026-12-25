@@ -127,6 +127,17 @@
     return {level,watch,set,reset,button,controls,panel,get now(){ return v; }};
   })();
 
+  /* ---------- light or dark: one choice for the whole site, made in Settings or with the button inside a game ----------
+     "auto" follows the device, and leaves data-theme off the page */
+  const theme = (() => {
+    const root = document.documentElement, get = () => { const t = read('puzlr:settings')?.theme; return t === 'light' || t === 'dark' ? t : 'auto'; };
+    const apply = () => { const t = get(); if (t === 'auto') delete root.dataset.theme; else if (root.dataset.theme !== t) root.dataset.theme = t; };
+    const dark = () => get() === 'auto' ? matchMedia('(prefers-color-scheme:dark)').matches : get() === 'dark';
+    const set = t => { store('puzlr:settings',{...read('puzlr:settings'),theme:t}); apply(); };
+    apply(); addEventListener('pageshow',apply); addEventListener('storage',e => { if (e.key === 'puzlr:settings' || e.key === null) apply(); });
+    return {get,set,apply,dark,flip:() => set(dark() ? 'light' : 'dark')};
+  })();
+
   /* ---------- looks: some games can be drawn in more than one style, and the first one listed is the default ----------
      each style sheet in the page is marked data-look, and only the chosen one is switched on */
   const LOOKS = {letterlock:[['classic','Classic'],['padlock','Padlock']], beacon:[['sea','Night sea'],['classic','Classic']]};
@@ -134,14 +145,14 @@
     all: LOOKS,
     get: g => { const v = read('puzlr:looks')?.[g]; return LOOKS[g].some(([id]) => id === v) ? v : LOOKS[g][0][0]; },
     set: (g,v) => store('puzlr:looks',{...read('puzlr:looks'),[g]:v}),
-    apply(g){ const v = look.get(g), d = document.documentElement; d.dataset.look = v; d.dataset.theme = read('puzlr:settings')?.theme || 'auto'; document.querySelectorAll('style[data-look]').forEach(s => s.media = s.dataset.look === v ? 'all' : 'not all'); return v; },
+    apply(g){ const v = look.get(g), d = document.documentElement; d.dataset.look = v; document.querySelectorAll('style[data-look]').forEach(s => s.media = s.dataset.look === v ? 'all' : 'not all'); return v; },
     /* a button that swaps between a game's two looks */
     button(b,g,change){ const name = () => { const next = LOOKS[g].find(([id]) => id !== look.get(g)); b.title = `${next[1]} look`; b.setAttribute('aria-label',`Switch to the ${next[1].toLowerCase()} look`); return next[0]; }; name();
       const again = () => { if (document.documentElement.dataset.look !== look.get(g)){ look.apply(g); name(); change(); } };
       b.onclick = () => { look.set(g,name()); again(); }; addEventListener('storage',e => { if (e.key === 'puzlr:looks') again(); }); addEventListener('pageshow',again); },
   };
 
-  window.PUZLR = {look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
+  window.PUZLR = {theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
 
   /* ---------- inside a game ---------- */
   const game = GAMES.find(g => location.pathname.includes(`/${g.id}/`)); if (!game) return;

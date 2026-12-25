@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-25",
+    "title": "v1.5.3 Light and dark everywhere",
+    "changes": [
+      "The Theme setting now applies to every game that has light and dark looks, not just the homepage",
+      "The light and dark buttons in Atlas Daily, Chronoline and Redacted now change the whole site"
+    ]
+  },
+  {
+    "date": "2026-12-25",
     "title": "v1.5.2 Resets and an update banner",
     "changes": [
       "Every group in Settings has a Reset to default button",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="puzlr.js?v=8"></script>
+<script src="puzlr.js?v=9"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="PUZLR">
@@ -298,6 +298,8 @@ document.querySelectorAll('[data-set]').forEach(el => {
 });
 function showPrefs(){ document.querySelectorAll('[data-set]').forEach(el => { const v = prefs[el.dataset.set]; if (el.type === 'checkbox') el.checked = v; else el.value = v; }); }
 showPrefs(); applyPrefs();
+const fresher = () => { Object.assign(prefs, read(PREFS)); showPrefs(); applyPrefs(); resets(); };
+addEventListener('pageshow', fresher); addEventListener('storage', e => { if (e.key === PREFS) fresher(); });
 PUZLR.sound.controls($('soundSet'));
 document.querySelectorAll('[data-look]').forEach(el => {
   const g = el.dataset.look, show = () => el.value = PUZLR.look.get(g);
