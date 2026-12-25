@@ -4,6 +4,7 @@ const pad = n => String(n).padStart(2,'0');
 const today = () => { if (PUZLR.day) return PUZLR.day; const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
 const dayNo = key => Math.round((Date.parse(key) - Date.parse('2026-12-24'))/864e5) + 1;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || read('puzlr:settings')?.motion === false; root.classList.toggle('calm',calm);
+const flat = () => root.dataset.look === 'classic';   /* the plain board, or the night sea */
 function rng(str){ let h = 2166136261; for (const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h,16777619); }
   return () => { h = h+0x6D2B79F5|0; let t = Math.imul(h^h>>>15,1|h); t ^= t+Math.imul(t^t>>>7,61|t); return ((t^t>>>14)>>>0)/4294967296; }; }
 function shuffle(a,r){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
@@ -80,6 +81,7 @@ const sfx = {
 const DIM = ['#80631d','#8b3d34','#554892','#226b4a','#1f6a96','#8d3f73','#6b5f57','#5f7022'], GLOW = ['#ffd75e','#ff9f8a','#cbb9ff','#8fdfa8','#86d5f2','#f9b2da','#ecdcc0','#cbe06a'];
 const HOUSE = '<svg class="house" viewBox="0 0 48 48" aria-hidden="true"><circle class="halo" cx="24" cy="13" r="12" fill="#fff6c2" fill-opacity=".75"/><path class="rays" d="M20 13 2 7v12zM28 13 46 7v12z" fill="#fff6c2" fill-opacity=".85"/><path d="M8 45q2-7 9-7h14q7 0 9 7z" fill="#3b4663"/><path d="M19.500 18h9L32 41H16z" fill="#fff"/><path d="M18.800 23h10.400l.9 6H17.900zM17 35h14l.9 6H16z" fill="#e0483a"/><path d="M24 18h4.500L32 41h-7z" fill="#10204a" fill-opacity=".18"/><path d="M16.500 16h15v2.600h-15z" fill="#1d2743"/><path class="lamp" d="M20 9.500h8V16h-8z" fill="#ffc928" stroke="#1d2743" stroke-width="1.400"/><path d="M18.500 10Q19.500 4.500 24 3.500 28.500 4.500 29.500 10z" fill="#e0483a"/></svg>';
 const CROSS = '<svg class="no" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 16 16M20 4 4 20"/></svg>';
+const PLAIN = '<svg class="plain" viewBox="0 0 48 48" aria-hidden="true"><path d="M19 20h10l4 23H15zM18 12h12v8H18zM15 43h18M5 9l6 3M43 9l-6 3M24 5v2"/></svg>';
 const SAILS = ['#fff','#ffd75e','#ff9f8a','#8fdfa8','#f9b2da','#86d5f2','#fff','#ffd75e'];
 $('boats').innerHTML = [3,0,5,2,6,1,4,7].map((p,i) => `<div class="boat" style="--x:${p/7}"><svg viewBox="0 0 26 24"><path fill="${SAILS[i]}" d="M12 1v15H3zM14 4l8 12h-8z"/><path fill="#a5442f" d="M2 18h22l-4 6H6z"/></svg></div>`).join('');
 { const eg = (cells,marks) => cells.map((k,i) => `<rect x="${i%3*32}" y="${(i/3|0)*32}" width="32.500" height="32.500" fill="${k}"/>`).join('')+marks.map(([x,y]) => `<g transform="translate(${x*32} ${y*32}) scale(.667)">${HOUSE.replace('<svg ','<svg width="48" height="48" ')}</g>`).join(''), [a,b,c] = [GLOW[4],GLOW[0],GLOW[3]], z = '#35506f';
@@ -123,7 +125,7 @@ function render(){
     const v = g.marks[c], from = lamp[puzzle.reg[c]], lit = from !== undefined;
     if (lit) el.style.setProperty('--far', Math.hypot((c/n|0)-(from/n|0), c%n-from%n).toFixed(1));
     el.classList.toggle('lit', lit); el.classList.toggle('bad', bad.has(c)); el.classList.toggle('hint', c === hinted);
-    if (el.dataset.v !== String(v)) { el.dataset.v = v; el.innerHTML = ['',CROSS,HOUSE][v]; }
+    const art = v+root.dataset.look; if (el.dataset.v !== art) { el.dataset.v = art; el.innerHTML = ['',CROSS,flat() ? PLAIN : HOUSE][v]; }
     el.setAttribute('aria-label', `Row ${(c/n|0)+1}, column ${c%n+1}, region ${puzzle.reg[c]+1}: ${['empty','crossed out','lighthouse'][v]}${bad.has(c)?', breaks a rule':''}`);
   });
   const count = Object.keys(lamp).length;
@@ -141,7 +143,7 @@ function ending(now){
   const daily = prefs.mode === 'daily', times = [];
   $('endTitle').textContent = `All lit in ${clock(g.secs)}!`;
   if (daily) try { for (let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if (k.startsWith('beacon:daily:')){ const d = read(k); if (d?.done) times.push(d.secs); } } } catch {}
-  $('endText').textContent = `${g.hints ? `${g.hints} hint${g.hints > 1 ? 's' : ''} used.` : 'No hints used.'} ${daily ? times.length > 1 ? `${times.length} dailies solved, best time ${clock(Math.min(...times))}.` : 'There’s a new sea to light tomorrow.' : 'The boats are home safe.'}`;
+  $('endText').textContent = `${g.hints ? `${g.hints} hint${g.hints > 1 ? 's' : ''} used.` : 'No hints used.'} ${daily ? times.length > 1 ? `${times.length} dailies solved, best time ${clock(Math.min(...times))}.` : 'There’s a new sea to light tomorrow.' : flat() ? 'Ready for another?' : 'The boats are home safe.'}`;
   $('nextBtn').hidden = daily; $('moreBtn').hidden = !daily; $('shareBtn').className = daily ? 'btn main' : 'btn';
   $('end').classList.remove('in'); if (!now){ void $('end').offsetWidth; $('end').classList.add('in'); }
 }
@@ -203,6 +205,8 @@ setInterval(() => {
   g.secs++; save(); $('time').textContent = clock(g.secs);
 }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && prefs.mode === 'daily' && g.date !== today()) show(); });
+const edgeColour = () => document.querySelector('meta[name=theme-color]').content = flat() ? getComputedStyle(root).backgroundColor : '#0c1b3f';
+PUZLR.look.button($('lookBtn'),'beacon',() => { wake(); sfx.tap(); render(); if (g.done) ending(true); edgeColour(); }); edgeColour();
 sound.button(document.querySelector('.mute')); document.querySelector('.mute').addEventListener('click', () => { wake(); sfx.tap(); });
 $('helpBtn').onclick = () => $('help').showModal(); $('help').onclick = e => { if (e.target === $('help')) $('help').close(); };
 show();

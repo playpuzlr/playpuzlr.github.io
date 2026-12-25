@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="puzlr.js?v=6"></script>
+<script src="puzlr.js?v=7"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="PUZLR">
@@ -171,7 +171,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   </a>
   <a class="card" href="letterlock/" style="background:#9fdcae">
     <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="21" width="28" height="22" rx="4"/><path d="M16 21v-7a8 8 0 0 1 16 0v7M24 29v6"/></svg>
-    <span><b>Letterlock</b><small>Crack the hidden word.</small><small class="num" data-since="2026-12-24"></small></span>
+    <span><b>Letterlock</b><small>Guess the hidden word in six tries.</small><small class="num" data-since="2026-12-24"></small></span>
     <span class="go status" id="s-letterlock">Play</span>
   </a>
   <a class="card" href="beacon/" style="background:#8fd3e8">
@@ -198,6 +198,8 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   <label class="set">Theme<select data-set="theme"><option value="auto">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
   <label class="set">Text size<select data-set="size"><option value="normal">Normal</option><option value="large">Large</option></select></label>
   <label class="set">Animations<input type="checkbox" data-set="motion"></label>
+  <label class="set">Letterlock<select data-look="letterlock"></select></label>
+  <label class="set">Beacon<select data-look="beacon"></select></label>
   <h3 class="part">Homepage</h3>
   <label class="set">Countdown to next puzzle<input type="checkbox" data-set="countdown"></label>
   <label class="set">Show Play / Played status<input type="checkbox" data-set="status"></label>
@@ -271,6 +273,11 @@ document.querySelectorAll('[data-set]').forEach(el => {
 });
 applyPrefs();
 PUZLR.sound.controls($('soundSet'));
+document.querySelectorAll('[data-look]').forEach(el => {
+  const g = el.dataset.look, show = () => el.value = PUZLR.look.get(g);
+  el.innerHTML = PUZLR.look.all[g].map(([id,name]) => `<option value="${id}">${name} look</option>`).join('');
+  show(); addEventListener('pageshow', show); el.onchange = () => PUZLR.look.set(g, el.value);
+});
 
 /* announcements and changelog, read from the .json files next to this page */
 const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };

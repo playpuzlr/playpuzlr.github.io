@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-25",
+    "title": "v1.7.1 Pick your look",
+    "changes": [
+      "Letterlock is back to its classic look, now with sound effects and your results at the end",
+      "The padlock is still there: tap the palette button at the top to switch",
+      "Beacon has a classic look too, though it starts on the night sea",
+      "You can also choose both looks in Settings"
+    ]
+  },
+  {
+    "date": "2026-12-25",
     "title": "v1.7 Sound and scenery",
     "changes": [
       "Shrillion has music: an original tune for the lobby and every world, which speeds up as time runs out",
