@@ -104,17 +104,17 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 .part button:disabled{opacity:.55;text-decoration:none;pointer-events:none}
 .set small{display:block;font-size:13px;color:var(--muted)}
 
-/* update banner: sits in the empty space beside the games, so it needs a wide window */
-main{position:relative}
+/* update banner: sits in the empty top left corner, so it needs a wide window */
 .fresh{display:none}
-@media (min-width:1180px){.fresh{display:block;position:absolute;left:calc(100% + 28px);width:min(320px,50vw - 372px);transition:transform .12s}}
-:root[data-size="large"] .fresh{width:min(320px,50vw/1.15 - 376px)}@media (max-width:1379px){:root[data-size="large"] .fresh{display:none}}
+@media (min-width:1180px){.fresh{display:block;position:absolute;left:28px;top:28px;width:min(320px,50vw - 380px);transition:transform .12s}}
+:root[data-size="large"] .fresh{width:min(320px,50vw/1.15 - 384px)}@media (max-width:1379px){:root[data-size="large"] .fresh{display:none}}
 :root[data-banner="off"] .fresh{display:none}
 .fresh:hover{transform:translate(-2px,-2px)}.fresh:active{transform:translate(3px,4px)}
 .fresh .open{display:block;width:100%;text-align:left;background:#c9b6ff;color:#14232b;border:2.5px solid #14232b;border-radius:16px;box-shadow:5px 6px 0 var(--shadow);padding:14px;transition:box-shadow .12s}
 .fresh:hover .open{box-shadow:7px 8px 0 var(--shadow)}.fresh:active .open{box-shadow:2px 2px 0 var(--shadow)}
 .fresh .open:focus-visible{outline-offset:4px}
 .fresh em{display:inline-block;background:#d3231c;color:#fff;font-style:normal;font-size:13px;line-height:1;font-weight:800;padding:5px 9px;border-radius:99px}
+.fresh b i{display:inline-block;font-style:normal;font-size:14px;font-weight:700;letter-spacing:0;line-height:1;border:2px solid #14232b;border-radius:99px;padding:3px 8px;margin-left:8px;vertical-align:4px}
 .fresh b{display:block;font-size:23px;line-height:1.15;font-weight:900;letter-spacing:-.02em;margin:9px 0 12px}
 .pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pics span{display:block;font-size:14px;font-weight:600;line-height:1.25}.pics span:first-child{grid-column:1/-1}
@@ -156,12 +156,12 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
     <button class="icon" id="logBtn" aria-label="What’s new" title="What’s new"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2zM19 17v4M17 19h4"/></svg><span class="dot" id="logDot" hidden></span></button>
     <button class="icon" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
   </div>
+  <aside class="fresh" id="fresh" aria-label="Latest update" hidden></aside>
   <header>
     <h1>PUZLR</h1>
     <p>Small games to play every day.</p>
     <div class="date"><span id="date"></span><span id="next"></span></div>
   </header>
-  <aside class="fresh" id="fresh" aria-label="Latest update" hidden></aside>
   <section class="today" id="today" aria-label="Today’s set">
     <ul class="tiles" id="tiles"></ul>
     <div class="tally"><p id="tally"></p><p class="flame" id="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2.5-5 .2 1.5 1 2.500 2 3C10 8 10 5 12 2Z"/></svg><span></span></p></div>
@@ -324,11 +324,12 @@ let banner = null;
 const reopen = () => { store(SHUT, null); if (banner) $('fresh').hidden = false; };
 function paintBanner(list){
   const entry = list.find(n => n.banner); if (!entry) return;
-  banner = entry; const b = entry.banner, id = `${entry.date}|${entry.title}`, open = el('button'), shut = el('button'), pics = el('span');
+  banner = entry; const b = entry.banner, id = b.title, version = entry.title.match(/^v[\d.]+/)?.[0], name = el('b', b.title), open = el('button'), shut = el('button'), pics = el('span');
   open.className = 'open'; shut.className = 'shut'; pics.className = 'pics';
   pics.append(...(b.pictures || []).slice(0,3).map(p => { const s = el('span'), i = el('img'); i.loading = 'lazy'; i.alt = ''; i.src = p.src; s.append(i, p.text); return s; }));
   const more = el('span', 'See everything new'); more.className = 'more';
-  open.append(el('em', 'New update'), el('b', b.title), pics, more); open.onclick = () => $('logBtn').click();
+  if (version) name.append(' ', el('i', version));
+  open.append(el('em', 'New update'), name, pics, more); open.onclick = () => $('logBtn').click();
   shut.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>'; shut.title = 'Close'; shut.setAttribute('aria-label', 'Close the update banner');
   shut.onclick = () => { store(SHUT, id); $('fresh').hidden = true; resets(); $('logBtn').focus({preventScroll:true}); };
   $('fresh').replaceChildren(open, shut); $('fresh').hidden = read(SHUT) === id;

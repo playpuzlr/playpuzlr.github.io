@@ -1,11 +1,26 @@
 [
   {
     "date": "2026-12-25",
-    "title": "v1.8 Resets and an update banner",
+    "title": "v1.5.2 Resets and an update banner",
     "changes": [
       "Every group in Settings has a Reset to default button",
       "The sound settings inside each game have one too",
-      "On computers, a banner beside the games shows what’s new. Close it with the ×, or turn it off in Settings"
+      "On computers, a banner in the top left shows the latest big update. Close it with the ×, or turn it off in Settings"
+    ]
+  },
+  {
+    "date": "2026-12-25",
+    "title": "v1.5.1 Sound and scenery",
+    "changes": [
+      "Shrillion has music: an original tune for the lobby and every world, which speeds up as time runs out",
+      "One mute button for the whole site. Mute one game and they all go quiet",
+      "Sound settings with sliders for overall volume, sound effects and music, plus a switch for typing sounds",
+      "Beacon is now a night sea. Every lighthouse lights up its patch of water, and solving it brings the dawn",
+      "Letterlock has a second look: a brass padlock on a door that swings open when you crack the word",
+      "Tap the palette button in Letterlock or Beacon to switch between the classic look and the new one, or choose in Settings",
+      "Letterlock and Beacon have sound effects and a new results card",
+      "Beacon tells you which rule is broken, and you can move around the board with the arrow keys",
+      "Quality of life and polish"
     ],
     "banner": {
       "title": "Sound and scenery",
@@ -27,93 +42,35 @@
   },
   {
     "date": "2026-12-25",
-    "title": "v1.7.1 Pick your look",
+    "title": "v1.5 Shrillion",
     "changes": [
-      "Letterlock is back to its classic look, now with sound effects and your results at the end",
-      "The padlock is still there: tap the palette button at the top to switch",
-      "Beacon has a classic look too, though it starts on the night sea",
-      "You can also choose both looks in Settings"
-    ]
-  },
-  {
-    "date": "2026-12-25",
-    "title": "v1.7 Sound and scenery",
-    "changes": [
-      "Shrillion has music: an original tune for the lobby and every world, which speeds up as time runs out",
-      "One mute button for the whole site. Mute one game and they all go quiet",
-      "New sound settings with sliders for overall volume, sound effects and music, plus a switch for typing sounds",
-      "Letterlock is now a brass padlock on a door. Crack the word and the door swings open",
-      "Beacon is now a night sea. Every lighthouse lights up its patch of water, and solving it brings the dawn",
-      "Letterlock and Beacon have sound effects",
-      "Beacon tells you which rule is broken, and you can move around the board with the arrow keys",
-      "Quality of life and polish"
-    ]
-  },
-  {
-    "date": "2026-12-25",
-    "title": "v1.6 A month of Shrillion",
-    "changes": [
-      "1,861 new Shrillion questions, taking the total from 270 to 2,131",
-      "Every world now has 30 days of daily questions before anything repeats, up from three in most worlds",
-      "30 extra rounds in every world, instead of three in most",
-      "Each day now mixes different kinds of question",
-      "Nearly 200,000 answers count, from Pokémon and footballers to scientists and films"
+      "Krilliant is now called Shrillion, and the krill is now a shrimp. Your progress, streak and old links all still work",
+      "Five tiers of answer: Common, Uncommon, Rare, Legendary and One in a Shrillion, worth 10, 30, 60, 85 or 100 points",
+      "The Minecraft world is now a dig: mine down to bedrock, then break through to the Nether",
+      "Minecraft answers are worth 5 to 30 blocks, with a Mythic tier, a 20-second clock, a Y level counter and a hotbar of what you’ve mined",
+      "Minecraft answers are up to date with Deep Freeze, including poplar and the zombie nautilus",
+      "2,131 questions, up from 270, with different kinds mixed into each day",
+      "30 days of daily questions and 30 extra rounds in every world before anything repeats",
+      "Nearly 200,000 answers count, from Pokémon and footballers to scientists and films",
+      "The results screen shows your score as a percentage, how good it was, and every One in a Shrillion answer you could have given",
+      "“Did you mean?” now catches sound-alike spellings too, like Candy for Kandy"
     ]
   },
   {
     "date": "2026-12-24",
-    "title": "v1.5.1 Hello, Shrillion",
+    "title": "v1.4 Streaks and archive",
     "changes": [
-      "Krilliant is now called Shrillion, and the krill is now a shrimp",
-      "The top tier is now One in a Shrillion",
-      "Your progress, streak and archive days are all still here, and old links still work"
-    ]
-  },
-  {
-    "date": "2026-12-24",
-    "title": "v1.5 The Minecraft dig",
-    "changes": [
-      "Krilliant’s Minecraft world is now a dig: mine down to bedrock, then break through to the Nether",
-      "Every answer is worth 5 to 30 blocks, with a new Mythic tier",
-      "A 20-second clock, a Y level counter, layers to reach and a hotbar of what you’ve mined",
-      "56 Minecraft prompts instead of 21",
-      "Minecraft answers are up to date with Deep Freeze, including poplar and the zombie nautilus"
-    ]
-  },
-  {
-    "date": "2026-12-24",
-    "title": "v1.4.3 Krilliant improvements",
-    "changes": [
-      "New Uncommon tier. Answers now score 10, 30, 60, 85 or 100 points",
-      "The results screen shows your score as a percentage, and how good it was",
-      "Finish a round to see all of its One in a Million answers, on archive days too",
-      "Sound-alike spellings now get a “Did you mean?”, like Candy for Kandy",
-      "A button back to PUZLR when you finish"
-    ]
-  },
-  {
-    "date": "2026-12-24",
-    "title": "v1.4.2 Rarer answers",
-    "changes": [
-      "Krilliant answers are now Common, Rare, Legendary or One in a Million",
-      "One in a Million answers are the hardest to think of, and score the full 100 points",
-      "Today is now day 1 for every game, and the archive starts today too",
+      "Daily set: see how many of today’s games you’ve finished, and share them all as one result",
+      "Streaks: finish any puzzle each day to keep your streak going",
+      "Archive: every day you play earns an archive day, which opens all the puzzles from a day you missed",
+      "Add PUZLR to your Home Screen, with its own icon",
+      "24 December is day 1 for every game, and the archive starts there",
       "Links to PUZLR and its games now show a picture when you share them"
     ]
   },
   {
     "date": "2026-12-24",
-    "title": "v1.4.1 Streaks and archive",
-    "changes": [
-      "Daily set: see how many of today’s games you’ve finished, and share them all as one result",
-      "Streaks: finish any puzzle each day to keep your streak going",
-      "Archive: every day you play earns an archive day, which opens all the puzzles from a day you missed",
-      "Add PUZLR to your Home Screen, with its own icon"
-    ]
-  },
-  {
-    "date": "2026-12-24",
-    "title": "v1.4 Wordbridge",
+    "title": "v1.3 Wordbridge",
     "changes": [
       "Wordbridge: get a goat across the gorge by building a bridge of words",
       "Classic mode changes one letter at a time, and Creative mode links one idea to the next",
@@ -123,26 +80,26 @@
   },
   {
     "date": "2026-12-24",
-    "title": "v1.3.1 Did you mean?",
+    "title": "v1.2.1 Did you mean?",
     "changes": [
       "Krilliant now asks what you meant when you misspell an answer"
     ]
   },
   {
     "date": "2026-12-24",
-    "title": "v1.3 Krilliant",
+    "title": "v1.2 Krilliant",
     "changes": [
-      "Krilliant: seven timed questions on a topic you choose, where rarer answers score more",
+      "Krilliant (now Shrillion): seven timed questions on a topic you choose, where rarer answers score more",
       "Eleven animated 3D worlds to travel through, from a coral reef to the edge of the galaxy",
       "New topics: Sports, Music and Words",
-      "More than 200 questions, with a daily and extra rounds in every world",
-      "Sound effects and music, with a mute button",
+      "A daily and extra rounds in every world",
+      "Sound effects, with a mute button",
       "Letterlock tiles now flip, pop and bounce"
     ]
   },
   {
     "date": "2026-12-24",
-    "title": "v1.2 Two new games",
+    "title": "v1.1 Two new games",
     "changes": [
       "Letterlock: a daily and unlimited word game with 4, 5 and 6 letters, hard mode and themed word packs",
       "Beacon: a daily and unlimited logic puzzle with three sizes, hints and undo"
@@ -150,7 +107,7 @@
   },
   {
     "date": "2026-12-24",
-    "title": "v1.1",
+    "title": "v1.0.1 A new homepage",
     "changes": [
       "New homepage design with today's date and a countdown",
       "Puzzle numbers and your progress for today",
