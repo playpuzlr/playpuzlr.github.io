@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-25",
+    "title": "v1.5.5 A logo for PUZLR",
+    "changes": [
+      "PUZLR has its own logo: a P that’s also a puzzle piece",
+      "It’s in the browser tab, on the Home Screen and in the picture you see when you share a link to PUZLR"
+    ]
+  },
+  {
+    "date": "2026-12-25",
     "title": "v1.5.4 Save your progress",
     "changes": [
       "Make a copy of your progress as a link or a file, with no account needed",
