@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="puzlr.js?v=9"></script>
+<script src="puzlr.js?v=10"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="PUZLR">
@@ -123,6 +123,12 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 .fresh .shut{position:absolute;top:-14px;right:-14px;width:36px;height:36px;border-radius:50%;background:#fff;color:#14232b;border:2.5px solid #14232b;display:grid;place-items:center}
 .fresh .shut:hover{background:#14232b;color:#fff}.fresh .shut svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 
+/* save your progress */
+#keep h3{font-size:17px;margin:18px 0 8px}#keep .acts{margin-top:0}#keepAsk p{margin-bottom:12px}#keepAsk h3{margin-top:4px!important}
+#keep .now{font-weight:700;margin-top:10px}#keepMsg{margin-top:10px}#keepMsg:empty{display:none}
+#keepForm{display:flex;gap:8px}#keepIn{flex:1;min-width:0;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:99px;padding:8px 16px;min-height:44px}
+#keepPick{padding-left:0}footer .link{margin-bottom:8px}
+
 /* archive calendar */
 #arch{width:min(460px,calc(100% - 28px))}
 .month{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px;margin:12px 0 6px}
@@ -204,7 +210,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
     <span><b>Beacon</b><small>Place the lighthouses with pure logic.</small><small class="num" data-since="2026-12-24"></small></span>
     <span class="go status" id="s-beacon">Play</span>
   </a>
-  <footer><button class="link" id="appBtn" style="margin-bottom:8px">Add PUZLR to your Home Screen</button><br>New puzzles at midnight, your time.<br>Created by Aiz</footer>
+  <footer><button class="link" id="keepBtn">Save your progress</button><button class="link" id="appBtn">Add PUZLR to your Home Screen</button><br>New puzzles at midnight, your time.<br>Created by Aiz</footer>
 </main>
 
 <dialog id="news" aria-label="Announcements"><div class="head"><h2>Announcements</h2><button class="link" data-close>Close</button></div><div id="newsList"></div></dialog>
@@ -216,6 +222,24 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   <div class="pick" id="pick" aria-live="polite"></div>
 </dialog>
 <dialog id="app" aria-label="Add to Home Screen"><div class="head"><h2>Add to Home Screen</h2><button class="link" data-close>Close</button></div><div id="appHow"></div></dialog>
+<dialog id="keep" aria-label="Save your progress"><div class="head"><h2>Save your progress</h2><button class="link" data-close>Close</button></div>
+  <div id="keepMain">
+    <p>PUZLR saves as you play, but only in this browser on this device. Make a copy to keep it safe or carry on somewhere else.</p>
+    <p class="now" id="keepNow"></p>
+    <h3>Save a copy</h3>
+    <div class="acts"><button class="btn main" id="keepLink">Copy link</button><button class="btn" id="keepFile">Save file</button></div>
+    <h3>Load a copy</h3>
+    <form id="keepForm"><input id="keepIn" aria-label="Paste your link" placeholder="Paste your link" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">Load</button></form>
+    <button class="link" id="keepPick">Choose a saved file</button><input type="file" id="keepRead" accept=".txt,.json,text/plain" hidden>
+  </div>
+  <div id="keepAsk" hidden>
+    <h3>Add this progress?</h3>
+    <p class="now" id="keepWhat"></p>
+    <p>It will be added to what’s already on this device. Nothing here gets erased.</p>
+    <div class="acts"><button class="btn main" id="keepAdd">Add to this device</button><button class="btn" id="keepNo">Cancel</button></div>
+  </div>
+  <p class="how" id="keepMsg" role="status" aria-live="polite"></p>
+</dialog>
 <dialog id="set" aria-label="Settings"><div class="head"><h2>Settings</h2><button class="link" data-close>Close</button></div>
   <h3 class="part">Sound<button data-reset="sound" aria-label="Reset sound settings to default">Reset to default</button></h3>
   <div id="soundSet"></div>
@@ -229,7 +253,9 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   <label class="set">Countdown to next puzzle<input type="checkbox" data-set="countdown"></label>
   <label class="set">Show Play / Played status<input type="checkbox" data-set="status"></label>
   <label class="set"><span>Update banner<small>Shows on wide screens after a big update</small></span><input type="checkbox" data-set="banner"></label>
-  <p style="font-size:13px;color:var(--muted)">Sound and theme apply to the games too. Everything is saved on this device.</p>
+  <h3 class="part">Progress</h3>
+  <div class="set"><span>Save or move your progress<small>It’s kept in this browser on this device</small></span><button class="btn" id="keepSet">Open</button></div>
+  <p style="font-size:13px;color:var(--muted)">Sound and theme apply to the games too.</p>
 </dialog>
 <script>
 const $ = id => document.getElementById(id);
@@ -419,7 +445,7 @@ $('appBtn').hidden = matchMedia('(display-mode:standalone)').matches || navigato
 $('appBtn').onclick = async () => {
   if (install) { const e = install; install = null; e.prompt(); return; }
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), droid = /Android/.test(navigator.userAgent);
-  $('appHow').innerHTML = apple ? '<ol class="how"><li>Tap your browser’s <b>Share</b> button.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p class="how">On iPhone and iPad, the PUZLR icon may start with fresh progress, because Apple keeps it separate from your browser. Pick one and stick with it to protect your streak.</p>'
+  $('appHow').innerHTML = apple ? '<ol class="how"><li>Tap your browser’s <b>Share</b> button.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p class="how">On iPhone and iPad, the PUZLR icon starts with fresh progress, because Apple keeps it separate from your browser. To bring yours along, tap <b>Save your progress</b> here and copy the link, then paste it in the same place inside the app.</p>'
     : droid ? '<ol class="how"><li>Open your browser’s menu.</li><li>Choose <b>Add to Home screen</b> or <b>Install app</b>.</li></ol>' : '<p>On your phone, open this site and tap this same button. On a computer, look for an install icon in the address bar in Chrome or Edge.</p>';
   $('app').showModal();
 };
@@ -427,5 +453,6 @@ $('appBtn').onclick = async () => {
 $('setBtn').onclick = () => $('set').showModal();
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
 </script>
+<script src="save.js?v=1"></script>
 </body>
 </html>

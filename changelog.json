@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-25",
+    "title": "v1.5.4 Save your progress",
+    "changes": [
+      "Make a copy of your progress as a link or a file, with no account needed",
+      "Open the link on another device to carry on there. It adds to what’s already on the device and never erases anything",
+      "Your streak, archive, stamps, stats, settings and games in progress all come along",
+      "Find it at the bottom of the homepage or in Settings"
+    ]
+  },
+  {
+    "date": "2026-12-25",
     "title": "v1.5.3 Light and dark everywhere",
     "changes": [
       "The Theme setting now applies to every game that has light and dark looks, not just the homepage",

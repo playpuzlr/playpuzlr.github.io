@@ -67,6 +67,7 @@
       if (d > now || p.opened.includes(d) || !collect(d)) continue;
       changed = true; if (credit(d)) out.streak = true; if (d === now && p.done[d].length === gamesOn(d).length) out.full = true;
     }
+    if (out.streak && !/firefox/i.test(navigator.userAgent)) try { navigator.storage?.persist?.().catch(() => {}); } catch {}   /* ask the browser not to clear saved progress; Firefox would show a pop-up */
     if (changed) store(STORE,p); return out;
   }
   const streak = () => { load(); return p.last && gap(p.last,today()) <= 1 ? p.streak : 0; };
