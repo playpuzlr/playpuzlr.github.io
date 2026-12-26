@@ -2,6 +2,16 @@
    Finishing any daily puzzle on its own day adds one to the streak and earns one archive day.
    An archive day opens every puzzle from one past date. Archive games never change the streak. */
 (() => {
+  /* PUZLR lives at two addresses. The large files are always fetched from the old one, which has far more room for traffic.
+     When MOVED is true, the old address sends everyone, with their progress, to the same page at the new one (see save.js). */
+  const OLD = 'playpuzlr.github.io', NEW = 'playpuzlr.web.app', MOVED = false, HOST = location.hostname, ROOT = !!document.querySelector('meta[name="puzlr-home"]');
+  if (HOST === NEW.replace('web.app','firebaseapp.com')){ location.replace(location.href.replace(HOST,NEW)); return; }
+  if (HOST === OLD && MOVED && !ROOT) location.replace('/?to='+encodeURIComponent(location.pathname+location.search+location.hash));
+  const big = async file => {
+    if (HOST === NEW) try { const u = new URL(file,location.href), r = await fetch(`https://${OLD}${u.pathname}${u.search}`); if (r.ok) return r; } catch {}
+    return fetch(file);
+  };
+
   const FIRST = '2026-12-24', STORE = 'puzlr:progress';
   const GAMES = [
     {id:'shrillion',  name:'Shrillion',   emoji:'🦐', from:'2026-12-24'},
@@ -231,7 +241,7 @@
     return open;
   })();
 
-  window.PUZLR = {report,winter,dress,bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
+  window.PUZLR = {OLD,NEW,MOVED,HOST,big,report,winter,dress,bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
 
   /* ---------- inside a game ---------- */
   const game = GAMES.find(g => location.pathname.includes(`/${g.id}/`)); if (!game) return;

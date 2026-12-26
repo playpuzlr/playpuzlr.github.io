@@ -124,7 +124,28 @@
   };
   /* opened from a link: ask first, and take the long code out of the address bar */
   function arrive(){ const h = location.hash; if (!h.startsWith('#load=')) return; history.replaceState(null,'',location.pathname+location.search); document.querySelectorAll('dialog[open]').forEach(d => d.close()); open(); check(h); }
-  addEventListener('hashchange',arrive); arrive();
-  try { if (sessionStorage.getItem('puzlr:added')){ sessionStorage.removeItem('puzlr:added'); PUZLR.toast('Your progress has been added'); } } catch {}
+  /* moving between the two addresses. The old one packs up everything and opens the new one, which adds it and carries on to the right page.
+     The new one only accepts it unasked when it really came from the old address; anyone else's link has to be confirmed like any other copy. */
+  const {OLD,NEW,MOVED,HOST} = PUZLR;
+  async function leave(){
+    const q = new URLSearchParams(location.search), bring = q.has('bring'); if (HOST !== OLD || !MOVED && !bring) return false;
+    const to = q.get('to') || (bring ? '/' : location.pathname+location.search+location.hash); document.documentElement.style.visibility = 'hidden';
+    let code = ''; try { code = await pack(gather()); if (code.length > 1e6) code = await pack(gather(next(today(),-30))); } catch {}
+    location.replace(`https://${NEW}/#carry=${code}&to=${encodeURIComponent(to)}${bring ? '&bring=1' : ''}`); return true;
+  }
+  async function land(){
+    if (HOST !== NEW || !location.hash.startsWith('#carry=')) return;
+    const q = new URLSearchParams(location.hash.slice(1)), code = q.get('carry'), bring = q.has('bring'); let ref = ''; try { ref = new URL(document.referrer).hostname; } catch {}
+    history.replaceState(null,'',location.pathname);
+    if (ref !== OLD){ if (code) { open(); check('load='+code); } return; }
+    document.documentElement.style.visibility = 'hidden'; let ok = false, some = false;
+    try { const c = await unpack(code); some = Object.keys(c.data).some(k => k !== 'puzlr:progress') || !!sum(c.data); ok = add(c); } catch {}
+    if (bring) try { sessionStorage.setItem('puzlr:added',!ok ? 'no' : some ? '1' : 'none'); } catch {}
+    let to = new URL('/',location.href); try { const u = new URL(q.get('to')||'/',location.href); if (u.origin === location.origin) to = u; } catch {}
+    history.replaceState(null,'',to); location.reload();
+  }
+  addEventListener('hashchange',() => { arrive(); land(); }); leave().then(gone => { if (!gone){ arrive(); land(); } });
+  if (HOST === NEW){ const none = !sum(gather().data); document.querySelectorAll('[data-bring]').forEach(e => { if (none || e.closest('dialog')) e.hidden = false; e.querySelector('a').href = `https://${OLD}/?bring`; }); }
+  try { const w = sessionStorage.getItem('puzlr:added'); if (w){ sessionStorage.removeItem('puzlr:added'); PUZLR.toast(w === '1' ? 'Your progress has been added' : w === 'none' ? 'There was no saved progress to bring over' : 'Your progress couldn’t be added. Try Save your progress on the old address',true); } } catch {}
   window.PUZLR.save = {gather,pack,unpack,join,add};
 })();

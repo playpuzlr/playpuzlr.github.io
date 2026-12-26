@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="puzlr-home" content="1">
-<script src="puzlr.js?v=16"></script>
+<script src="puzlr.js?v=17"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="PUZLR">
@@ -205,6 +205,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
     <ul class="tiles" id="tiles"></ul>
     <div class="tally"><p id="tally"></p><p class="flame" id="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2.5-5 .2 1.5 1 2.500 2 3C10 8 10 5 12 2Z"/></svg><span></span></p></div>
     <p class="tip" id="tip"></p>
+    <p class="tip" data-bring hidden>Played at playpuzlr.github.io before? <a class="link">Bring your progress</a></p>
     <div class="acts"><button class="btn main" id="shareDay">Share today</button><button class="btn" id="archBtn">Archive</button></div>
   </section>
   <!-- To add a puzzle: copy one card, then change the link, colour, icon and text. -->
@@ -264,6 +265,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
     <h3>Load a copy</h3>
     <form id="keepForm"><input id="keepIn" aria-label="Paste your link" placeholder="Paste your link" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">Load</button></form>
     <button class="link" id="keepPick">Choose a saved file</button><input type="file" id="keepRead" accept=".txt,.json,text/plain" hidden>
+    <p class="how" data-bring hidden>Played at playpuzlr.github.io? <a class="link">Bring that progress here</a></p>
   </div>
   <div id="keepAsk" hidden>
     <h3>Add this progress?</h3>
@@ -511,6 +513,6 @@ $('appBtn').onclick = async () => {
 $('setBtn').onclick = () => $('set').showModal();
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
 </script>
-<script src="save.js?v=2"></script>
+<script src="save.js?v=3"></script>
 </body>
 </html>
