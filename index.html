@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="puzlr.js?v=12"></script>
+<script src="puzlr.js?v=13"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="PUZLR">
@@ -26,6 +26,10 @@
 :root{color-scheme:light;--bg:#f7f4ec;--ink:#14232b;--muted:#5d6b72;--shadow:#14232b;--sheet:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#11191e;--ink:#f0ede4;--muted:#9fadb4;--shadow:#000;--sheet:#1b262d}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#11191e;--ink:#f0ede4;--muted:#9fadb4;--shadow:#000;--sheet:#1b262d}
+/* winter theme: an icy page by day, a deep blue one by night. The lights, snow and hills are in winter.js */
+:root[data-winter=on]{--bg:#dfeaf3;--muted:#4d5f6b;--shadow:#14232b}
+@media (prefers-color-scheme:dark){:root[data-winter=on]:not([data-theme="light"]){--bg:#0f1b2e;--muted:#a3b4c8;--sheet:#1a2a43;--shadow:#050b15}}
+:root[data-winter=on][data-theme="dark"]{--bg:#0f1b2e;--muted:#a3b4c8;--sheet:#1a2a43;--shadow:#050b15}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:32px 18px}
 main{max-width:640px;margin:0 auto}
@@ -44,7 +48,7 @@ header p{color:var(--muted)}
 .num{font-weight:700;margin-top:4px}
 .go{border:2px solid #14232b;border-radius:99px;padding:5px 14px;font-weight:700;font-size:14px;background:#fff;white-space:nowrap}
 .go.done{background:#14232b;color:#fff}
-footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}.by{display:inline-block;margin-top:5px;font-size:15px;font-weight:800;color:var(--ink)}
 @media (max-width:420px){.card{grid-template-columns:40px minmax(0,1fr);gap:6px 12px;padding:14px}.card svg{width:40px;height:40px}.go{grid-column:2;justify-self:start}}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
 .bar{display:flex;justify-content:flex-end;gap:6px;margin-bottom:4px}
@@ -215,7 +219,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
     <span><b>Beacon</b><small>Place the lighthouses with pure logic.</small><small class="num" data-since="2026-12-24"></small></span>
     <span class="go status" id="s-beacon">Play</span>
   </a>
-  <footer><button class="link" id="keepBtn">Save your progress</button><button class="link" id="appBtn">Add PUZLR to your Home Screen</button><br>New puzzles at midnight, your time.<br>Created by Aiz</footer>
+  <footer><button class="link" id="keepBtn">Save your progress</button><button class="link" id="appBtn">Add PUZLR to your Home Screen</button><br>New puzzles at midnight, your time.<br><b class="by">Created by Aiz</b></footer>
 </main>
 
 <dialog id="news" aria-label="Announcements"><div class="head"><h2>Announcements</h2><button class="link" data-close>Close</button></div><div id="newsList"></div></dialog>
@@ -251,6 +255,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   <h3 class="part">Look<button data-reset="look" aria-label="Reset look settings to default">Reset to default</button></h3>
   <label class="set">Theme<select data-set="theme"><option value="auto">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
   <label class="set">Text size<select data-set="size"><option value="normal">Normal</option><option value="large">Large</option></select></label>
+  <label class="set" id="winterRow"><span>Winter theme<small>Snow and fairy lights, until the end of January</small></span><input type="checkbox" data-set="winter"></label>
   <label class="set">Animations<input type="checkbox" data-set="motion"></label>
   <label class="set">Letterlock<select data-look="letterlock"></select></label>
   <label class="set">Beacon<select data-look="beacon"></select></label>
@@ -318,12 +323,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) upda
 
 /* settings */
 const PREFS = 'puzlr:settings';
-const BASE = {theme:'auto', size:'normal', countdown:true, status:true, motion:true, banner:true, buttons:'match', bar:false}, prefs = {...BASE, ...read(PREFS)};
+const BASE = {theme:'auto', size:'normal', countdown:true, status:true, motion:true, banner:true, buttons:'match', bar:false, winter:true}, prefs = {...BASE, ...read(PREFS)};
 const store = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 function applyPrefs(){
   const d = document.documentElement.dataset;
   d.theme = prefs.theme; d.size = prefs.size;
   for (const k of ['countdown','status','motion','banner']) d[k] = prefs[k] ? 'on' : 'off';
+  PUZLR.dress(); $('winterRow').hidden = !PUZLR.winter;
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor;
 }
 document.querySelectorAll('[data-set]').forEach(el => {
@@ -342,7 +348,7 @@ document.querySelectorAll('[data-look]').forEach(el => {
   show(); addEventListener('pageshow', () => { show(); resets(); }); el.onchange = () => { PUZLR.look.set(g, el.value); resets(); };
 });
 /* reset to default, one button for each group; it greys out when there is nothing to change */
-const GROUPS = {look:['theme','size','motion'], home:['countdown','status','banner'], bar:['buttons','bar']}, GAMELOOKS = Object.entries(PUZLR.look.all);
+const GROUPS = {look:['theme','size','winter','motion'], home:['countdown','status','banner'], bar:['buttons','bar']}, GAMELOOKS = Object.entries(PUZLR.look.all);
 function resets(){
   for (const [name,keys] of Object.entries(GROUPS)) document.querySelector(`[data-reset="${name}"]`).disabled = keys.every(k => prefs[k] === BASE[k])
     && (name === 'look' ? GAMELOOKS.every(([g,list]) => PUZLR.look.get(g) === list[0][0]) : name !== 'home' || !read(SHUT));
@@ -359,6 +365,7 @@ PUZLR.sound.reset(document.querySelector('[data-reset="sound"]'));
    Closing it hides that update for good on this device; the next entry with a banner shows again. */
 const SHUT = 'puzlr:banner';
 const NEWSICONS = {
+  snow:['#a8dcf5','<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500M4 11l3.400-.9L6.500 6.700M20 13l-3.400.9.9 3.400M20 11l-3.400-.9.9-3.400M4 13l3.400.9-.9 3.400"/>'],
   save:['#8fe0b0','<path d="M12 3.500v11M7.500 10.500 12 15l4.500-4.500M4.500 16v2.500a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V16"/>'],
   style:['#ffd35c','<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>'],
   fix:['#ff9f8a','<path d="M8.500 9.500a3.500 3.500 0 0 1 7 0M7.500 12.500a4.500 4.500 0 0 1 9 0V15a4.500 4.500 0 0 1-9 0ZM12 12v7M7.500 14H4M20 14h-3.500M8.200 17.500 5.500 20M15.800 17.500l2.700 2.500M7.800 11 5.500 9M16.200 11l2.300-2M9.800 6.500 8.500 4M14.200 6.500 15.500 4"/>'],

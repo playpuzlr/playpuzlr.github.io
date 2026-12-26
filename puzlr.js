@@ -188,10 +188,13 @@
 .pz-theme .sun,.pz-theme.is-dark .moon,.pz-b .off,.pz-b[aria-pressed=false] .on{display:none}.pz-theme.is-dark .sun,.pz-b[aria-pressed=false] .off{display:inline}
 @media (max-width:374px){.pz-bar.pz-bar{gap:4px;padding-inline:10px}.pz-b.pz-b.pz-b{width:40px;height:40px;font-size:14px}.pz-b.pz-b.pz-back{width:auto;padding:0 11px}}`; document.head.append(c); }
 
-  { const dress = () => { const s = read('puzlr:settings'), d = document.documentElement.dataset; d.bar = s?.bar === true ? 'on' : 'off'; d.buttons = s?.buttons === 'same' ? 'same' : 'match'; };
+  /* the winter theme (winter.js) comes round every December and January, unless it is switched off in Settings */
+  const winter = [11,0].includes(new Date().getMonth()), WINTER = new URL('winter.js?v=1',document.currentScript.src).href; let dress;
+  { let asked = false; dress = () => { const s = read('puzlr:settings'), d = document.documentElement.dataset; d.bar = s?.bar === true ? 'on' : 'off'; d.buttons = s?.buttons === 'same' ? 'same' : 'match'; d.still = s?.motion === false ? 'on' : 'off'; d.winter = winter && s?.winter !== false ? 'on' : 'off';
+      if (d.winter === 'on' && !asked){ asked = true; const js = document.createElement('script'); js.src = WINTER; document.head.append(js); } };
     dress(); addEventListener('pageshow',dress); addEventListener('storage',e => { if (e.key === 'puzlr:settings' || e.key === null) dress(); }); }
 
-  window.PUZLR = {bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
+  window.PUZLR = {winter,dress,bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
 
   /* ---------- inside a game ---------- */
   const game = GAMES.find(g => location.pathname.includes(`/${g.id}/`)); if (!game) return;

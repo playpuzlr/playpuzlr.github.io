@@ -5,7 +5,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%238fd3e8%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M19%2020h10l4%2023H15zM18%2012h12v8H18zM15%2043h18M5%209l6%203M43%209l-6%203M24%205v2%27/%3E%3C/g%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c1b3f">
-<script src="../puzlr.js?v=12"></script>
+<script src="../puzlr.js?v=13"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Beacon">
@@ -50,6 +50,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offse
 #tower{position:absolute;left:calc(50% + min(24vw,130px) + 40px);top:calc(var(--hz) - 124px);width:46px;height:92px}
 #beam{position:absolute;left:calc(50% + min(24vw,130px) + 63px);top:calc(var(--hz) - 150px);width:min(70vw,620px);height:86px;transform-origin:0 50%;background:linear-gradient(90deg,#fff3b8d9,#fff3b800);clip-path:polygon(0 46%,100% 0,100% 100%,0 54%);animation:sweep 5s ease-in-out infinite alternate;transition:opacity 2s;opacity:.75}
 @keyframes sweep{from{transform:scaleX(-1)}to{transform:scaleX(1)}}.dawn #beam{opacity:0}
+/* winter: snow on the headland and the lighthouse */
+.frost{opacity:0}[data-winter=on] .frost{opacity:1}[data-winter=on] #cape::after{border-top:6px solid #e9f3ff}[data-winter=on] #cape::after{top:14px}
 /* a boat turns up for every lighthouse you light */
 .boat{position:absolute;top:calc(var(--hz) - 17px);left:calc(50% - min(45vw,250px) + var(--x)*min(66vw,370px));width:26px;height:24px;translate:-46vw 0;opacity:0;transition:translate 1.8s cubic-bezier(.2,.7,.3,1),opacity .6s}
 .boat.on{translate:0 0;opacity:1}.boat svg{display:block;width:100%;height:100%;animation:bob 2.6s ease-in-out infinite alternate;animation-delay:calc(var(--x)*-3s)}@keyframes bob{from{transform:rotate(-5deg)}to{transform:translateY(2px) rotate(5deg)}}
@@ -156,8 +158,8 @@ header{text-align:center;height:auto;margin-top:7px}#label{color:var(--muted);fo
   <div class="sea n"></div><div class="sea d"></div><div id="wave"></div>
   <div id="boats"></div>
   <div id="beam"></div>
-  <svg id="tower" viewBox="0 0 46 92"><path fill="#f7f1e4" d="M15 28h16l6 64H9z"/><path fill="#d8463a" d="M14 39h18l1.200 13H12.800zM11.600 65h22.800l1.200 13H10.400z"/><path fill="#00103040" d="M24 28h7l6 64H25z"/><rect x="10" y="24" width="26" height="5" rx="1.500" fill="#1d2743"/><rect x="15" y="11" width="16" height="13" fill="#ffe27a"/><path d="M15 11v13M23 11v13M31 11v13" stroke="#1d2743" stroke-width="2"/><path fill="#d8463a" d="M12 12Q14 3 23 1q9 2 11 11z"/></svg>
-  <div id="cape"><svg viewBox="0 0 150 60" preserveAspectRatio="none"><path fill="currentColor" d="M0 56Q12 50 18 40T44 22Q62 10 84 16T150 15V56Z"/></svg></div>
+  <svg id="tower" viewBox="0 0 46 92"><path fill="#f7f1e4" d="M15 28h16l6 64H9z"/><path fill="#d8463a" d="M14 39h18l1.200 13H12.800zM11.600 65h22.800l1.200 13H10.400z"/><path fill="#00103040" d="M24 28h7l6 64H25z"/><rect x="10" y="24" width="26" height="5" rx="1.500" fill="#1d2743"/><rect x="15" y="11" width="16" height="13" fill="#ffe27a"/><path d="M15 11v13M23 11v13M31 11v13" stroke="#1d2743" stroke-width="2"/><path fill="#d8463a" d="M12 12Q14 3 23 1q9 2 11 11z"/><path class="frost" fill="#f4faff" d="M12.500 10Q15 3 23 1q8 2 10.500 9-3 1.500-5-.8-2.500 3-5.500.4-3 2.500-5.300-.2-2.500 2.300-5.200.6z"/></svg>
+  <div id="cape"><svg viewBox="0 0 150 60" preserveAspectRatio="none"><path fill="currentColor" d="M0 56Q12 50 18 40T44 22Q62 10 84 16T150 15V56Z"/><path class="frost" fill="#e9f3ff" d="M15 45Q18 40 18 40T44 22Q62 10 84 16T150 14V20Q136 19 126 22 118 25 110 21 100 18 92 23 84 27 76 21 68 17 60 23 52 31 45 29 36 28 31 36 24 41 15 45Z"/></svg></div>
 </div>
 <script>PUZLR.bar({theme:true,look:'lookBtn',sound:true,help:'helpBtn'})</script>
 <main>
