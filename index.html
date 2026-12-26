@@ -115,11 +115,14 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 .fresh:hover .open{box-shadow:7px 8px 0 var(--shadow)}.fresh:active .open{box-shadow:2px 2px 0 var(--shadow)}
 .fresh .open:focus-visible{outline-offset:4px}
 .fresh em{display:inline-block;background:#d3231c;color:#fff;font-style:normal;font-size:13px;line-height:1;font-weight:800;padding:5px 9px;border-radius:99px}
-.fresh b i{display:inline-block;font-style:normal;font-size:14px;font-weight:700;letter-spacing:0;line-height:1;border:2px solid #14232b;border-radius:99px;padding:3px 8px;margin-left:8px;vertical-align:4px}
-.fresh b{display:block;font-size:23px;line-height:1.15;font-weight:900;letter-spacing:-.02em;margin:9px 0 12px}
+.fresh b i{display:inline-block;font-style:normal;font-size:14px;font-weight:700;letter-spacing:0;line-height:1;border:2px solid #14232b;border-radius:99px;padding:3px 8px}
+.fresh b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;font-size:23px;line-height:1.15;font-weight:900;letter-spacing:-.02em;margin:9px 0 12px}
 .pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pics span{display:block;font-size:14px;font-weight:600;line-height:1.25}.pics span:first-child{grid-column:1/-1}
 .pics img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:2px solid #14232b;border-radius:10px;margin-bottom:5px}.pics span:first-child img{aspect-ratio:12/7}
+.fresh .news{display:block}.fresh .pics+.news{margin-top:4px}.fresh .news>span{display:grid;grid-template-columns:38px minmax(0,1fr);gap:0 11px;align-items:center;margin-top:11px;font-size:13.5px;line-height:1.3}
+.fresh .news u{grid-row:span 2;display:grid;place-items:center;width:38px;height:38px;border:2px solid #14232b;border-radius:11px;background:var(--c);text-decoration:none;align-self:start}.fresh .news svg{width:22px;height:22px;fill:none;stroke:#14232b;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.fresh .news strong{font-size:15px;font-weight:800;line-height:1.2}
 .fresh .more{display:block;margin-top:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .fresh .shut{position:absolute;top:-14px;right:-14px;width:36px;height:36px;border-radius:50%;background:#fff;color:#14232b;border:2.5px solid #14232b;display:grid;place-items:center}
 .fresh .shut:hover{background:#14232b;color:#fff}.fresh .shut svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
@@ -257,7 +260,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   <h3 class="part">Homepage<button data-reset="home" aria-label="Reset homepage settings to default">Reset to default</button></h3>
   <label class="set">Countdown to next puzzle<input type="checkbox" data-set="countdown"></label>
   <label class="set">Show Play / Played status<input type="checkbox" data-set="status"></label>
-  <label class="set"><span>Update banner<small>Shows on wide screens after a big update</small></span><input type="checkbox" data-set="banner"></label>
+  <label class="set"><span>Update banner<small>Shows on wide screens when there’s news</small></span><input type="checkbox" data-set="banner"></label>
   <h3 class="part">Progress</h3>
   <div class="set"><span>Save or move your progress<small>It’s kept in this browser on this device</small></span><button class="btn" id="keepSet">Open</button></div>
   <p style="font-size:13px;color:var(--muted)">Sound and theme apply to the games too.</p>
@@ -351,19 +354,27 @@ for (const [name,keys] of Object.entries(GROUPS)) document.querySelector(`[data-
 };
 PUZLR.sound.reset(document.querySelector('[data-reset="sound"]'));
 
-/* update banner. It shows the newest changelog entry that has a "banner" (a title and up to three pictures, the first one large).
+/* update banner. It shows the newest changelog entry that has a "banner": a title, up to three pictures (the first one large), and
+   for a round-up of several updates, a label and "news" (each with an icon from NEWSICONS, a title and a line of text). A big update on its own needs only the pictures.
    Closing it hides that update for good on this device; the next entry with a banner shows again. */
 const SHUT = 'puzlr:banner';
+const NEWSICONS = {
+  save:['#8fe0b0','<path d="M12 3.500v11M7.500 10.500 12 15l4.500-4.500M4.500 16v2.500a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V16"/>'],
+  style:['#ffd35c','<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>'],
+  fix:['#ff9f8a','<path d="M8.500 9.500a3.500 3.500 0 0 1 7 0M7.500 12.500a4.500 4.500 0 0 1 9 0V15a4.500 4.500 0 0 1-9 0ZM12 12v7M7.500 14H4M20 14h-3.500M8.200 17.500 5.500 20M15.800 17.500l2.700 2.500M7.800 11 5.500 9M16.200 11l2.300-2M9.800 6.500 8.500 4M14.200 6.500 15.500 4"/>'],
+};
 let banner = null;
 const reopen = () => { store(SHUT, null); if (banner) $('fresh').hidden = false; };
 function paintBanner(list){
   const entry = list.find(n => n.banner); if (!entry) return;
-  banner = entry; const b = entry.banner, id = b.title, version = entry.title.match(/^v[\d.]+/)?.[0], name = el('b', b.title), open = el('button'), shut = el('button'), pics = el('span');
+  banner = entry; const b = entry.banner, version = entry.title.match(/^v[\d.]+/)?.[0], id = b.news ? `${version} ${b.title}` : b.title, name = el('b', b.title), open = el('button'), shut = el('button'), pics = el('span');
   open.className = 'open'; shut.className = 'shut'; pics.className = 'pics';
   pics.append(...(b.pictures || []).slice(0,3).map(p => { const s = el('span'), i = el('img'); i.loading = 'lazy'; i.alt = ''; i.src = p.src; s.append(i, p.text); return s; }));
+  const news = el('span'); news.className = 'news';
+  news.append(...(b.news || []).map(n => { const s = el('span'), i = el('u'), [colour,art] = NEWSICONS[n.icon] || NEWSICONS.style; i.style.setProperty('--c', colour); i.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${art}</svg>`; s.append(i, el('strong', n.title), el('span', n.text)); return s; }));
   const more = el('span', 'See everything new'); more.className = 'more';
   if (version) name.append(' ', el('i', version));
-  open.append(el('em', 'New update'), name, pics, more); open.onclick = () => $('logBtn').click();
+  open.append(el('em', b.label || 'New update'), name, pics, news, more); open.onclick = () => $('logBtn').click();
   shut.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>'; shut.title = 'Close'; shut.setAttribute('aria-label', 'Close the update banner');
   shut.onclick = () => { store(SHUT, id); $('fresh').hidden = true; resets(); $('logBtn').focus({preventScroll:true}); };
   $('fresh').replaceChildren(open, shut); $('fresh').hidden = read(SHUT) === id;
