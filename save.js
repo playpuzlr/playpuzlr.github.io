@@ -5,7 +5,7 @@
   const {FIRST,today,nice,read} = PUZLR, $ = id => document.getElementById(id);
   const DATE = /\d{4}-\d\d-\d\d/, LINK = 8000, ROOM = 8e6;
   /* only these are copied. Atlas Daily's private data key (atlas-key) is left out on purpose */
-  const MINE = [/^puzlr:(progress|settings|looks|sound)$/, /^atlas-(passport|days)$/, /^redacted\.v1$/, /^redacted:day:\d{4}-\d\d-\d\d$/, /^chronoline:(records|prefs|run:[\w:-]+)$/, /^(letterlock|beacon|wordbridge|krilliant2):[\w:-]+$/];
+  const MINE = [/^puzlr:(progress|settings|looks|sound)$/, /^atlas-(passport|days)$/, /^atlas-game:\d{4}-\d\d-\d\d$/, /^redacted\.v1$/, /^redacted:day:\d{4}-\d\d-\d\d$/, /^chronoline:(records|prefs|run:[\w:-]+)$/, /^(letterlock|beacon|wordbridge|krilliant2):[\w:-]+$/];
   const ours = k => MINE.some(r => r.test(k));
   const plain = o => o && typeof o === 'object' && !Array.isArray(o);
 
@@ -69,7 +69,7 @@
     if (k === 'puzlr:progress') return fits(k,a) ? progress(a,b) : b;
     if (k === 'redacted.v1') return fits(k,a) ? redacted(a,b) : b;
     if (k === 'chronoline:records') return biggest(a,b);
-    if (k.startsWith('atlas-')) return {...b,...a};
+    if (/^atlas-(passport|days)$/.test(k)) return {...b,...a};
     if (Array.isArray(a) && Array.isArray(b)) return both(a,b);
     if (typeof a === 'number' && typeof b === 'number') return Math.max(a,b);
     if (/:prefs$|^puzlr:/.test(k) || !plain(a)) return a;                          /* choices made on this device stay */

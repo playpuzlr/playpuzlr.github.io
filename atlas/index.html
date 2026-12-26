@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%23ff9f8a%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2719%27/%3E%3Cpath%20d%3D%27M5%2024h38M24%205c-13%2011-13%2027%200%2038M24%205c13%2011%2013%2027%200%2038%27/%3E%3C/g%3E%3C/svg%3E">
-<script src="../puzlr.js?v=13"></script>
+<script src="../puzlr.js?v=14"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Atlas Daily">
-<meta property="og:description" content="Discover a new country every day, with its flag, map, history and culture.">
+<meta property="og:description" content="Guess the country of the day from its outline, then explore its flag, map, history and culture.">
 <meta property="og:url" content="https://playpuzlr.github.io/atlas/">
 <meta property="og:image" content="https://playpuzlr.github.io/previews/atlas.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Atlas Daily on PUZLR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Discover a new country every day, with its flag, map, history and culture.">
+<meta name="description" content="Guess the country of the day from its outline, then explore its flag, map, history and culture.">
 <title>Atlas Daily</title>
 <meta name="claude:search" content="A world discovery page that features one country every day, with a random button and a search across 250 countries and territories. It flies an interactive map or globe to the country, shows its flag and what it means, and sets out quick stats, past names, religions, languages, culture and fun facts in a magazine layout. People stamp a passport to track the countries they have explored. Similar to an interactive atlas or country-of-the-day almanac.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -55,13 +55,15 @@ button:hover{border-color:var(--ink)}:focus-visible{outline:3px solid var(--red)
 <header class="mast wrap">
   <b>Atlas Daily</b>
   <div class="find"><input id="q" type="search" autocomplete="off" placeholder="Search a country, capital or old name" aria-label="Jump to a country" role="combobox" aria-expanded="false" aria-controls="hits"><ul id="hits" role="listbox" hidden></ul></div>
+  <button id="exploreBtn">Explore the atlas</button>
   <button id="passBtn">Passport <strong id="passN">0</strong></button>
 </header>
 <dialog id="how" aria-labelledby="howT"><h2 id="howT">How it works</h2>
-<p>Meet a new country every day. Read about it, then press <b>Stamp passport</b> to finish today’s visit.</p>
-<p>Drag the map to look around, and use + and – to zoom. Click any country to open it, or search for one by name, capital or old name.</p>
-<p>Every stamp turns that country gold on the map and counts towards your passport.</p>
-<form method="dialog"><button class="go">Start exploring</button></form></dialog>
+<p>Name the country from its outline. You have <b>six guesses</b>.</p>
+<p>Each guess shows how far away you are, measured from the middle of one country to the middle of the other, and an arrow pointing the shortest way round the globe to the answer. Every wrong guess also opens a clue.</p>
+<p>Finish the puzzle to stamp your passport and open the country’s page, with its flag, map, history, food and more.</p>
+<p>In between, explore any country you like. North is always at the top.</p>
+<form method="dialog"><button class="go">Got it</button></form></dialog>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(340px,5fr) 8fr;grid-template-rows:auto 1fr;border-bottom:1px solid var(--line)}
@@ -83,7 +85,42 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;curso
 @media(max-width:880px){.hero{display:block}.map{min-height:0;height:min(62vh,440px)}.head,.below{padding-inline:max(16px,2.6vw)}.below{padding-top:18px}.flag img{max-height:200px}}
 .week{display:flex;gap:8px;overflow-x:auto;padding-block:14px;align-items:center;border-bottom:1px solid var(--line)}.week>*{flex:none}.week button{display:flex;gap:10px;align-items:center;line-height:1.2;text-align:left;padding:5px 12px;font-size:14px}.week button[aria-current=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}.week img{width:34px;height:23px;object-fit:contain}.week small{display:block;font-size:13px;color:var(--soft)}
 </style>
+<style>
+/* the puzzle: only this shows until the day's country is found. data-view is play or page */
+body[data-view=play] :is(.hero,.week,.bento,.find,footer),body[data-view=page] :is(#play,#exploreBtn){display:none!important}
+#play{display:grid;grid-template-columns:minmax(360px,5fr) 7fr;min-height:calc(100dvh - 130px)}
+.ask{padding:clamp(20px,3vw,40px) 32px 32px max(16px,calc((100vw - 1320px)/2),2.6vw);display:flex;flex-direction:column;gap:16px}
+.ask .no{font-weight:600;color:var(--red)}.ask h1{font-size:clamp(36px,4.2vw,58px);margin:4px 0 0;line-height:1}
+#sil{position:relative;background:var(--sea);display:grid;place-items:center;min-height:420px;overflow:hidden}#sil svg{position:absolute;inset:0;width:100%;height:100%}
+#sil .grat{fill:none;stroke:var(--grat);stroke-width:1}#sil .shape{fill:var(--red);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;paint-order:stroke}#sil p{position:relative;background:var(--card);padding:12px 16px;border-radius:3px;max-width:30ch}
+.try{display:flex;gap:8px;position:relative}.try input{flex:1;height:50px;padding:0 14px;border:1.5px solid var(--ink);border-radius:3px;background:var(--card);font-size:17px}.try button{min-height:50px;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600;padding:0 22px}.try button:hover{background:var(--deep);color:var(--ondeep)}
+.try ul{position:absolute;inset:calc(100% + 4px) 0 auto;background:var(--card);border:1px solid var(--ink);border-radius:3px;max-height:266px;overflow:auto;z-index:9;box-shadow:0 10px 24px rgb(0 0 0/.18)}.try li{min-height:44px;padding:9px 14px;cursor:pointer}.try li[aria-selected=true]{background:var(--deep);color:var(--ondeep)}.try li small{opacity:.75;margin-left:8px}.try li.none{cursor:default;color:var(--soft)}
+#say{min-height:0;font-weight:600;color:var(--red)}#say:empty{display:none}
+#tries li{display:grid;grid-template-columns:minmax(0,1fr) auto 30px 74px;gap:10px;align-items:center;min-height:40px;border-bottom:1px solid var(--line)}#tries li.left{border-bottom-style:dashed}#tries b{font:500 20px/1.15 var(--disp);overflow-wrap:break-word}#tries b small{display:block;font:600 13px/1.2 var(--body);color:var(--red)}#tries .km{font-variant-numeric:tabular-nums;white-space:nowrap}
+#tries svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transform:rotate(var(--a))}#tries .near{height:14px;background:var(--line);display:block;position:relative}#tries .near::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--seen)}
+@media (prefers-reduced-motion:no-preference){#tries li.fresh{animation:tryin .35s cubic-bezier(.2,.8,.3,1)}#tries li.fresh .near::before{animation:grow .7s .1s cubic-bezier(.2,.8,.3,1) backwards}#clues li.fresh{animation:tryin .5s .15s cubic-bezier(.2,.8,.3,1) backwards}}@keyframes tryin{from{opacity:0;transform:translateY(8px)}}@keyframes grow{from{width:0}}:root[data-still=on] :is(#tries,#clues) *{animation:none!important}
+#clues{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,150px),1fr));gap:8px}#clues li{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:9px 12px;line-height:1.25;min-height:62px}#clues li:last-child{grid-column:1/-1}#clues li span{display:block;font-size:13px;color:var(--soft)}#clues li b{font:500 19px/1.15 var(--disp);overflow-wrap:break-word}#clues li.shut{background:none;border-style:dashed;color:var(--soft)}#clues li.shut b{font:400 15px/1.3 var(--body)}#clues img{height:34px;width:auto;max-width:100%;margin-top:3px;box-shadow:0 0 0 1px rgb(0 0 0/.25)}
+.ask .out{align-self:flex-start;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}.ask .out:hover{color:var(--ink)}
+@media(max-width:880px){#play{display:flex;flex-direction:column;min-height:0}#sil{order:-1;min-height:0;height:min(34dvh,300px)}.ask{padding-inline:max(16px,2.6vw);padding-top:16px;gap:13px}.ask h1{font-size:33px}}
+@media(max-width:640px){body[data-view=play] .mast{flex-wrap:nowrap}body[data-view=play] .mast b{font-size:25px}body[data-view=play] .mast button{padding:0 11px;font-size:15px}}
+/* the result, above the country's page */
+#found{background:var(--deep);color:var(--ondeep);padding-block:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}#found h2{font-size:29px}#found p{opacity:.9}#found .say{flex:1 1 260px}#found .dots{display:flex;gap:5px}#found .dots i{width:20px;height:20px;border-radius:3px;background:rgb(244 238 223/.2);position:relative;overflow:hidden}#found .dots i::before{content:"";position:absolute;inset:auto 0 0;height:var(--h);background:#e3b341}#found .dots i.hit::before{background:#5fc98d}
+#found .acts button,#found .acts a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:3px;border:1px solid rgb(244 238 223/.5);background:none;color:inherit;text-decoration:none;font-weight:600}#found .acts button{background:#f4eedf;color:#123b42;border-color:#f4eedf}#found .acts :is(a,button):hover{border-color:#e3b341}#found :focus-visible{outline-color:#e3b341}
+.week button.secret img{display:none}.week .q{width:34px;height:23px;display:grid;place-items:center;background:var(--deep);color:var(--ondeep);font:600 17px/1 var(--disp)}
+</style>
 <main>
+<section id="play" aria-label="Guess the country">
+  <div class="ask">
+    <div><p class="no" id="playNo"></p><h1>Which country is this?</h1></div>
+    <form class="try" id="try"><input id="guess" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Type a country" aria-label="Your guess" role="combobox" aria-expanded="false" aria-controls="gList" aria-autocomplete="list"><button>Guess</button><ul id="gList" role="listbox" hidden></ul></form>
+    <p id="say" role="status" aria-live="polite"></p>
+    <ol id="tries" aria-label="Your guesses"></ol>
+    <ol id="clues" aria-label="Clues"></ol>
+    <button class="out" id="giveUp">Show me the country</button>
+  </div>
+  <div id="sil"></div>
+</section>
+<section id="found" class="wrap" aria-label="Today’s result" hidden><div class="say"><h2 id="foundT"></h2><p id="foundP"></p></div><div class="dots" id="dots" aria-hidden="true"></div><div class="acts"><button id="shareRes">Share result</button><a href="../">← Back to PUZLR</a></div></section>
 <section class="hero" aria-label="Featured country">
   <div class="head"><p id="kick">Country of the day</p><h1 id="name">Atlas Daily</h1><p id="off" class="soft">One country every day, and the whole world in between.</p></div>
   <div class="map" id="map"><canvas id="cv" tabindex="0" aria-label="World map. Drag to move, use plus and minus to zoom, click a country to open it."></canvas>
@@ -402,8 +439,18 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');
 // ---------- Country of the day: a seeded shuffle, so nothing repeats until every country has had a turn
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const dayNo=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
-function daily(n){const N=pool.length,r=rng(Math.floor(n/N)*7919+17),o=pool.map((_,i)=>i);for(let i=N-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return pool[o[n%N]]}
+/* From 27 December 2026 the days are dealt differently. Winter days (December to February) go to snowy and northern places, the
+   snowiest first, and every pick is one that has waited longest. Earlier days keep their countries. */
+const NEW_DEAL=Math.round(Date.UTC(2026,11,27)/864e5),COLD='ISL NOR SWE FIN GRL CAN RUS EST LVA LTU CHE AUT JPN MNG KAZ KGZ NPL BTN GEO ARM POL SVK CZE SVN UKR BLR USA KOR PRK LIE AND BGR ROU DNK FRO TJK'.split(' '),COOL='DEU BIH MNE SRB UNK MKD HUN MDA HRV ITA FRA TUR CHN AFG GBR LUX NZL CHL ARG LSO LBN PAK IRN ALB IND MAR AZE ESP'.split(' ');
+const dealt=[];function daily(n){if(n<NEW_DEAL)return firstDeal(n);
+  if(!dealt.length){dealt.last={};for(let d=Math.round(Date.UTC(2026,11,24)/864e5);d<NEW_DEAL;d++)dealt.last[firstDeal(d).a]=d}
+  for(let d=NEW_DEAL+dealt.length;d<=n;d++){const m=new Date(d*864e5).getUTCMonth(),L=dealt.last,since=a=>L[a]??-1e9,fresh=l=>l.filter(a=>d-since(a)>200),winter=m==11||m<2;
+    let from=winter?(fresh(COLD).length?fresh(COLD):fresh(COOL).length?fresh(COOL):[...COLD,...COOL]):pool.map(c=>c.a);from=[...from].sort((x,y)=>since(x)-since(y)||(x<y?-1:1));
+    const oldest=since(from[0]),ties=from.filter(a=>since(a)==oldest).length,k=Math.max(ties,winter?1:Math.ceil(from.length*.3)),a=from[Math.floor(rng(d*7919+42)()*k)];L[a]=d;dealt.push(a)}
+  return by[dealt[n-NEW_DEAL]]}
+function firstDeal(n){const N=pool.length,r=rng(Math.floor(n/N)*7919+17),o=pool.map((_,i)=>i);for(let i=N-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return pool[o[n%N]]}
 const AR=window.PUZLR?.day||null;let now=AR?new Date(AR+'T12:00'):new Date(),today=daily(dayNo(now)),cur=null;
+const isoDay=()=>`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`,puzzleNo=()=>dayNo(now)-Math.round(Date.UTC(2026,11,24)/864e5)+1;
 const longDate=d=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 
 // ---------- Derived facts
@@ -434,9 +481,9 @@ function stats(c){const t=tzText(c),r=(k)=>rank[k][c.a]?`${ord(rank[k][c.a])} of
   const caps={ZAF:['Pretoria','with Cape Town and Bloemfontein'],LKA:['Sri Jayawardenepura Kotte','Colombo is the commercial capital'],BOL:['Sucre','Government sits in La Paz'],NLD:['Amsterdam','Government sits in The Hague'],SWZ:['Mbabane','Lobamba is the royal and legislative seat'],CIV:['Yamoussoukro','Abidjan is the largest city'],BEN:['Porto-Novo','Government sits in Cotonou'],PSE:['Ramallah','Administrative; East Jerusalem is claimed'],ISR:['Jerusalem','Not widely recognised internationally']}[c.a]||[c.cap?.join(', ')||'None',c.cap?c.s||c.r:''];
   const rows=[['Capital',...caps],['Population',c.p?big(c.p):'None permanent',c.p?`${r('p')}${c.py?', '+c.py+' est.':''}`:''],['Area',nf(c.ar)+' km²',r('ar')+(c.lk?', landlocked':'')],['Currency',c.cu?.[0]?cap1(c.cu[0][1]):'None',c.cu?.map(x=>x[0]).join(', ')||''],['Drives on the',c.d||'No public roads',c.d?'side of the road':''],['Local time',...t]];
   $('stats').innerHTML=rows.map(([k,v,s],i)=>`<div><dt>${k}</dt><dd><b${i==5?' id="clock"':''}>${esc(v)}</b><small>${esc(s)}</small></dd></div>`).join('')}
-setInterval(()=>{if(cur&&$('clock'))$('clock').textContent=tzText(cur)[0];const d=new Date();if(!AR&&d.getDate()!=now.getDate()){const was=cur==today;now=d;today=daily(dayNo(d));week();if(was)show(today)}},15e3);
+setInterval(()=>{if(cur&&$('clock'))$('clock').textContent=tzText(cur)[0];const d=new Date();if(!AR&&d.getDate()!=now.getDate()&&!(game.guesses.length&&!solved())){const was=document.body.dataset.view=='play'||cur==today;now=d;today=daily(dayNo(d));loadGame();week();if(was)openDay()}},15e3);
 
-function show(c,{fly=true,push=true}={}){cur=c;const P=PROFILES[c.a],isT=c==today;
+function show(c,{fly=true,push=true}={}){cur=c;document.body.dataset.view='page';const P=PROFILES[c.a],isT=c==today&&solved();$('found').hidden=!isT||!game.done;
   $('kick').textContent=isT?'Country of the day, '+longDate(now):[c.s||c.r,c.ind?'':'territory'].filter(Boolean).join(', ');
   $('name').textContent=c.n;$('name').className=c.n.length>15?'long':'';
   $('off').textContent=[c.o!=c.n?c.o:'',...(c.v||[])].filter(Boolean).join(' · ')||c.r;
@@ -454,24 +501,22 @@ function show(c,{fly=true,push=true}={}){cur=c;const P=PROFILES[c.a],isT=c==toda
   $('facts').innerHTML=facts(c).map(t=>`<li>${esc(t)}</li>`).join('');
   $('near').innerHTML=(c.bo||[]).filter(a=>by[a]).map(a=>`<button data-go="${a}"><img src="${flag(a)}" alt="">${esc(by[a].n)}</button>`).join('')||`<p>${c.ind?'No land borders at all.':'No land borders.'}</p>`;
   $('histBox').hidden=!c.hi;$('hist').textContent=c.hi||'';
-  $('today').hidden=isT;$('share').textContent=isT&&!AR?'Share today’s country':'Share this country';
+  $('today').hidden=isT;$('today').textContent=solved()?(AR?'Back to that day':'Back to today'):AR?'Back to that day’s puzzle':'Back to today’s puzzle';$('share').textContent=isT&&!AR?'Share this country':'Share this country';
   document.title=isT?'Atlas Daily':c.n+' – Atlas Daily';
   if(push&&!isT||location.hash.length>1)try{const h=isT?'':'#'+c.a.toLowerCase();if(h!=location.hash)h?location.hash=h:history.replaceState(null,'',location.pathname+location.search)}catch{}
   marks();for(const b of $('week').children)if(b.dataset.go)b.setAttribute('aria-current',b.dataset.go==c.a);
   if(map)map.go(c,fly)}
-function week(){$('week').innerHTML=`<strong>${AR?'That week':'This week'}</strong>`+Array.from({length:7},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),c=daily(dayNo(d));return`<button data-go="${c.a}"><img src="${flag(c.a)}" alt=""><span>${esc(c.n)}<small>${i>1||AR?d.toLocaleDateString('en-GB',{weekday:'long'}):i?'Yesterday':'Today'}</small></span></button>`}).join('')}
+function week(){$('week').innerHTML=`<strong>${AR?'That week':'This week'}</strong>`+Array.from({length:7},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),c=daily(dayNo(d)),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,label=i>1||AR?d.toLocaleDateString('en-GB',{weekday:'long'}):i?'Yesterday':'Today';if(k>='2026-12-24'&&!store.get('days',{})[k])return`<button class="secret" data-day="${i}"><span class="q" aria-hidden="true">?</span><span>${i?'Not guessed':'Guess it'}<small>${label}</small></span></button>`;return`<button data-go="${c.a}"><img src="${flag(c.a)}" alt=""><span>${esc(c.n)}<small>${i>1||AR?d.toLocaleDateString('en-GB',{weekday:'long'}):i?'Yesterday':'Today'}</small></span></button>`}).join('')}
 const go=(a,o)=>{if(by[a])show(by[a],o)};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(b.dataset.go);if(!b.closest('#week'))scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})}});
-addEventListener('hashchange',()=>{const c=by[location.hash.slice(1).toUpperCase()]||(location.hash.length<2&&today);if(c&&c!=cur)show(c,{push:false})});
-let recent=[];$('rand').onclick=()=>{let c;do c=C[Math.floor(Math.random()*C.length)];while(c==cur||recent.includes(c.a)||(!c.p&&Math.random()<.8));recent=[c.a,...recent].slice(0,40);show(c)};
-$('today').onclick=()=>show(today);if(AR)$('today').textContent='Back to that day';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(b.dataset.go);if(!b.closest('#week'))scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})}const d=e.target.closest('[data-day]');if(d){if(d.dataset.day==0)openDay();else toast('You can still play that one from the Archive on the PUZLR homepage')}});
+addEventListener('hashchange',()=>{const c=by[location.hash.slice(1).toUpperCase()];if(c){if(c!=cur||document.body.dataset.view=='play')show(c,{push:false})}else if(location.hash.length<2&&document.body.dataset.view!='play'&&cur!=today)openDay()});
+let recent=[];$('rand').onclick=()=>{let c;do c=C[Math.floor(Math.random()*C.length)];while(c==cur||c==today&&!solved()||recent.includes(c.a)||(!c.p&&Math.random()<.8));recent=[c.a,...recent].slice(0,40);show(c)};
+$('today').onclick=()=>openDay();
 
 // ---------- Passport
 let seen=store.get('passport',{});if(!seen||typeof seen!='object'||Array.isArray(seen))seen={};for(const a in seen)if(!by[a])delete seen[a];
 const RG=['Africa','Americas','Asia','Europe','Oceania','Antarctic'];
-/* stamping the country of the day finishes Atlas in the PUZLR daily set */
-function stampDay(){if(cur!=today||!seen[cur.a])return;const k=new Date(now.getTime()-now.getTimezoneOffset()*6e4).toISOString().slice(0,10),l=store.get('days',{});if(!l[k]){l[k]=cur.a;store.set('days',l)}}
-function marks(){stampDay();const n=Object.keys(seen).length,on=!!seen[cur?.a];$('passN').textContent=$('cnt').textContent=n;$('cntT').textContent=`of ${C.length} countries and territories explored`;
+function marks(){const n=Object.keys(seen).length,on=!!seen[cur?.a];$('passN').textContent=$('cnt').textContent=n;$('cntT').textContent=`of ${C.length} countries and territories explored`;
   $('stamp').textContent=on?'Stamped, remove':'Stamp passport';$('stamp').setAttribute('aria-pressed',on);
   $('regs').innerHTML=RG.map(r=>{const t=C.filter(c=>c.r==r),k=t.filter(c=>seen[c.a]).length;return`<li><span>${r}</span><i style="--w:${k/t.length*100}%"></i><span>${k}/${t.length}</span></li>`}).join('');
   $('stamps').innerHTML=Object.entries(seen).sort((x,y)=>y[1]-x[1]).map(([a,t],i)=>{const c=by[a];return`<button class="r${RG.indexOf(c.r)}" data-go="${a}" style="--r:${(a.charCodeAt(0)*7+a.charCodeAt(2)*3)%9-4}deg"><b>${esc(c.n.length>18?c.a:c.n)}</b>${esc(new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}</button>`}).join('')||'<p class="soft">Your first page is blank. Stamp the country above to start it, and it will turn gold on the map.</p>'}
@@ -479,11 +524,12 @@ let undo=null,tt;function toast(t,u){$('toastT').textContent=t;undo=u;$('toastU'
 $('toastU').onclick=()=>{undo?.();$('toast').hidden=true};
 const setSeen=(a,t)=>{t?seen[a]=t:delete seen[a];store.set('passport',seen);marks();map?.draw()};
 $('stamp').onclick=()=>{const a=cur.a,t=seen[a];setSeen(a,t?0:Date.now());toast(t?`${cur.n} removed from your passport`:`${cur.n} stamped`,()=>setSeen(a,t))};
-$('passBtn').onclick=()=>$('passport').scrollIntoView({behavior:calm.matches?'auto':'smooth'});
+$('exploreBtn').onclick=()=>$('rand').click();
+$('passBtn').onclick=()=>{if(document.body.dataset.view=='play')$('rand').click();$('passport').scrollIntoView({behavior:calm.matches?'auto':'smooth'})};
 
 // ---------- Share
 $('share').onclick=async()=>{const c=cur,emoji=[...c.b].map(x=>String.fromCodePoint(127397+x.charCodeAt())).join(''),web=/^https?:$/.test(location.protocol)&&!/claude|localhost|127\./.test(location.hostname)?'\n'+location.href.split(/[?#]/)[0]+'#'+c.a.toLowerCase():'';
-  const t=`Atlas Daily${c==today?', '+longDate(now):''}\n${emoji} ${c.n}\nCapital: ${$('stats').querySelector('b').textContent}. Population: ${c.p?big(c.p):'none permanent'}.\nDid you know? ${facts(c)[0]||''}${web}`;
+  const t=`Atlas Daily${c==today&&solved()?', '+longDate(now):''}\n${emoji} ${c.n}\nCapital: ${$('stats').querySelector('b').textContent}. Population: ${c.p?big(c.p):'none permanent'}.\nDid you know? ${facts(c)[0]||''}${web}`;
   try{await navigator.clipboard.writeText(t);toast('Copied, ready to paste')}catch{$('copyT').value=t;$('copyBox').hidden=false;$('copyT').focus();$('copyT').select()}};
 $('copyX').onclick=()=>$('copyBox').hidden=true;
 
@@ -557,7 +603,9 @@ function makeMap(){
   cv.onkeydown=e=>{const m={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];if(m){e.preventDefault();pan(...m)}else if(e.key=='+'||e.key=='=')zoom(1.7);else if(e.key=='-')zoom(1/1.7);else if(e.key=='0')$('reset').click()};
   $('zin').onclick=()=>zoom(1.8);$('zout').onclick=()=>zoom(1/1.8);$('reset').onclick=()=>to(globe?lam:10,globe?15:12,base(),1100);
   $('shape').onclick=()=>{const b=s/base();globe=!globe;s=b<1.3?base():s;lim();$('shape').textContent=globe?'Show as flat map':'Show as globe';$('shape').setAttribute('aria-pressed',globe);draw()};
-  const api={draw:ask,colours(){const c=getComputedStyle(root),t=document.createElement('i');document.body.append(t);for(const k of['sea','land','edge','grat','seen','seaink','red','onred','ink']){t.style.color=`var(--${k})`;K[k]=getComputedStyle(t).color}t.remove();K.font='"Libre Caslon Condensed",Georgia,serif';ask()},
+  /* the main cluster of a country's land, without far-off islands and overseas parts */
+  const main=a=>{const f=shape[a],polys=f.geometry.type=='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates,lim=(f.fit||.002)*1.02+.0005;return{type:'MultiPolygon',coordinates:polys.filter(c=>c[0].every(p=>d3.geoDistance(p,f.c||f.m)<=lim))}};
+  const api={draw:ask,shape:a=>shape[a],main,colours(){const c=getComputedStyle(root),t=document.createElement('i');document.body.append(t);for(const k of['sea','land','edge','grat','seen','seaink','red','onred','ink']){t.style.color=`var(--${k})`;K[k]=getComputedStyle(t).color}t.remove();K.font='"Libre Caslon Condensed",Georgia,serif';ask()},
     go(c,f){sel=shape[c.a]||null;const t0=sel?sel.c||sel.m:[c.ll[1],c.ll[0]],k=capAt();let t=t0,r=Math.max(.085,sel?.fit||0);if(k&&r<.3&&d3.geoDistance(k,t0)>r+.03){t=d3.geoInterpolate(t0,k)(.5);r+=d3.geoDistance(k,t0)/2}const s1=Math.max(base(),Math.min(maxS(),Math.min(W,H)*.33/Math.min(r,1.1)));to(t[0],Math.max(-80,Math.min(80,t[1])),s1,f?1700:0)}};
   const ro=new ResizeObserver(()=>{const b=cv.parentNode.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),k=W?s/base():0;if(!b.width||b.width==W&&b.height==H)return;W=b.width;H=b.height;cv.width=W*d;cv.height=H*d;if(!k){s=base();if(cur)api.go(cur,true)}else s=k*base();ask()});ro.observe(cv.parentNode);
   document.fonts?.ready.then(ask);api.colours();return api}
@@ -576,8 +624,52 @@ const key=store.get('key','');$('apiOff').hidden=!key;
 $('apiGo').onclick=()=>{const k=$('apiKey').value.trim()||store.get('key','');if(!k)return $('apiKey').focus();store.set('key',k);$('apiKey').value='';$('apiOff').hidden=false;live(k,true)};
 $('apiOff').onclick=()=>{try{localStorage.removeItem('atlas-key');localStorage.removeItem('atlas-live')}catch{}$('apiOff').hidden=true;$('liveS').textContent='Key removed. The built-in dataset returns on the next reload.'};
 
-week();const start=by[location.hash.slice(1).toUpperCase()]||today;show(start,{push:false});
-if(window.d3&&window.topojson){map=makeMap()}else $('mapErr').hidden=false;
+// ---------- The puzzle. Saved as atlas-game:DATE {guesses:[codes], done, won, gave}. Finishing it, whichever way, marks the day in atlas-days
+let game;const gameKey=()=>'game:'+isoDay();
+function loadGame(){const g=store.get(gameKey(),null);game=g&&Array.isArray(g.guesses)?{...g,guesses:g.guesses.filter(a=>by[a]).slice(0,6)}:{guesses:[]}}
+const solved=()=>!!game.done||!!store.get('days',{})[isoDay()];
+const MAX=6,rad=Math.PI/180,mid=c=>c.ll;
+function apart(a,b){const[p,l]=mid(a).map(x=>x*rad),[q,m]=mid(b).map(x=>x*rad),h=Math.sin((q-p)/2)**2+Math.cos(p)*Math.cos(q)*Math.sin((m-l)/2)**2;return Math.round(12742*Math.asin(Math.sqrt(h)))}
+function bearing(a,b){const[p,l]=mid(a).map(x=>x*rad),[q,m]=mid(b).map(x=>x*rad);return(Math.atan2(Math.sin(m-l)*Math.cos(q),Math.cos(p)*Math.sin(q)-Math.sin(p)*Math.cos(q)*Math.cos(m-l))/rad+360)%360}
+const WAYS=['north','north-east','east','south-east','south','south-west','west','north-west'],way=d=>Math.round(d/45)%8,close=km=>Math.max(0,Math.min(99,Math.round(100*(1-km/20015))));
+function clueList(){const c=today,nb=(c.bo||[]).filter(a=>by[a]).sort(),r=rng(dayNo(now))(),cap=c.cap?.[0]?.split(' (')[0];return[
+  ['Where in the world',`${c.s||c.r}${c.ind?'':', a territory'}`],['Population',c.p?big(c.p):'Nobody lives here all year'],
+  [nb.length>1?'One of its neighbours':'Neighbours',nb.length?by[nb[Math.floor(r*nb.length)]].n:'No land borders at all'],
+  ['Its capital',cap?`Begins with ${cap[0]}`:'It has no capital'],['Its flag',null]]}
+function paintGame(fresh){const n=game.guesses.length;$('playNo').textContent=`${AR?longDate(now):'Daily'} No. ${puzzleNo()}`.replace(/(\d{4}) No/,'$1, No');
+  $('tries').innerHTML=game.guesses.map((a,i)=>{const c=by[a],km=apart(c,today),d=bearing(c,today),w=way(d);return`<li${fresh&&i==n-1?' class="fresh"':''}><b>${esc(c.n)}${c.bo?.includes(today.a)?'<small>Shares a border</small>':''}</b><span class="km">${nf(km)} km</span><svg viewBox="0 0 24 24" style="--a:${w*45}deg" role="img" aria-label="Go ${WAYS[w]}"><path d="M12 20V4M5.500 10.500 12 4l6.500 6.500"/></svg><span class="near" style="--w:${close(km)}%" role="img" aria-label="${close(km)}% close" title="${close(km)}% close"></span></li>`}).join('')+(solved()?'':`<li class="left"><span class="soft">${MAX-n==1?'Last guess':`${MAX-n} guesses left`}</span></li>`);
+  $('clues').innerHTML=clueList().map(([k,v],i)=>i<n?`<li${fresh&&i==n-1?' class="fresh"':''}><span>${k}</span>${v===null?`<img src="${flag(today.a)}" alt="The flag of the mystery country">`:`<b>${esc(v)}</b>`}</li>`:`<li class="shut"><span>Clue ${i+1}</span><b>After ${i?`guess ${i+1}`:'your first guess'}</b></li>`).join('')}
+function openDay(){if(solved()){show(today);return}cur=null;document.body.dataset.view='play';$('found').hidden=true;document.title='Atlas Daily';if(location.hash.length>1)try{history.replaceState(null,'',location.pathname+location.search)}catch{}$('guess').value='';$('say').textContent='';paintGame();outline();scrollTo({top:0})}
+function finish(how){Object.assign(game,{done:true,...how});store.set(gameKey(),game);const l=store.get('days',{});l[isoDay()]=today.a;store.set('days',l);if(!game.gave&&!seen[today.a]){seen[today.a]=Date.now();store.set('passport',seen)}shutG();$('guess').blur();result();week();show(today);scrollTo({top:0})}
+function result(){const n=game.guesses.length;$('foundT').textContent=game.won?(n==1?'First guess!':`Found in ${n} guesses`):game.gave?`It’s ${today.n}`:`Out of guesses. It was ${today.n}`;
+  $('foundP').textContent=(game.gave?'Have a look around, and stamp your passport if you like.':`${today.n} is stamped in your passport.`)+(AR?'':' A new country arrives at midnight.');
+  $('dots').innerHTML=game.gave?'':Array.from({length:MAX},(_,i)=>{const a=game.guesses[i];return a?`<i class="${a==today.a?'hit':''}" style="--h:${a==today.a?100:close(apart(by[a],today))}%"></i>`:'<i style="--h:0%"></i>'}).join('');$('shareRes').hidden=!!game.gave}
+$('shareRes').onclick=async()=>{const AW=['⬆️','↗️','➡️','↘️','⬇️','↙️','⬅️','↖️'],rows=game.guesses.map(a=>{if(a==today.a)return'🟩🟩🟩🟩🟩 📍';const p=close(apart(by[a],today)),k=Math.floor(p/20);return'🟨'.repeat(k)+'⬜'.repeat(5-k)+' '+AW[way(bearing(by[a],today))]});
+  const t=`Atlas Daily No. ${puzzleNo()} ${game.won?game.guesses.length:'X'}/${MAX}\n${rows.join('\n')}\nhttps://playpuzlr.github.io/atlas/`;try{await navigator.clipboard.writeText(t);toast('Copied, ready to paste')}catch{$('copyT').value=t;$('copyBox').hidden=false;$('copyT').focus();$('copyT').select()}};
+$('giveUp').onclick=()=>finish({won:false,gave:true});
+/* typing a guess: names only, no flags, because the flag is the last clue */
+const gBox=$('guess'),gUl=$('gList');let gHits=[],gSel=0;
+const gName=q=>C.filter(c=>{const x=idx.find(i=>i.c==c);return x.n==q||x.k.some(([k,t])=>k==q&&!/^(Capital|Once): /.test(t)&&k.length>3)});
+function gFind(){const q=plain(gBox.value.trim());if(!q)return shutG();gHits=idx.map(({c,n,k})=>{if(game.guesses.includes(c.a))return null;if(n.startsWith(q))return[c,'',0];if(n.split(/[ -]/).some(w=>w.startsWith(q)))return[c,'',1];const m=k.find(([x,t])=>!/^(Capital|Once): /.test(t)&&x.length>3&&x.split(/[ (-]/).some((_,i,a)=>a.slice(i).join(' ').startsWith(q)));return m?[c,m[1],2]:null}).filter(Boolean).sort((x,y)=>x[2]-y[2]||x[0].n.localeCompare(y[0].n)).slice(0,12);gSel=0;
+  gUl.hidden=false;gBox.setAttribute('aria-expanded',true);gUl.innerHTML=gHits.map(([c,w],i)=>`<li role="option" id="g${i}" aria-selected="${i==0}" data-i="${i}">${esc(c.n)}${w?`<small>${esc(w)}</small>`:''}</li>`).join('')||'<li class="none">No country by that name</li>';if(gHits.length)gBox.setAttribute('aria-activedescendant','g0')}
+function shutG(){gUl.hidden=true;gBox.setAttribute('aria-expanded',false);gBox.removeAttribute('aria-activedescendant')}
+const gPick=i=>{if(gHits[i]){gBox.value=gHits[i][0].n;shutG();gBox.focus()}};
+gBox.oninput=()=>{$('say').textContent='';gFind()};gBox.onblur=()=>setTimeout(shutG,150);gBox.onfocus=()=>{if(innerWidth<=880)setTimeout(()=>scrollTo({top:gBox.getBoundingClientRect().top+scrollY-14,behavior:calm.matches?'auto':'smooth'}),250)};
+gUl.onpointerdown=e=>e.preventDefault();gUl.onclick=e=>{const l=e.target.closest('[data-i]');if(l)gPick(+l.dataset.i)};
+gBox.onkeydown=e=>{if(e.key=='Escape')return shutG();const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d||gUl.hidden||!gHits.length)return;e.preventDefault();gUl.children[gSel].setAttribute('aria-selected',false);gSel=(gSel+d+gHits.length)%gHits.length;const li=gUl.children[gSel];li.setAttribute('aria-selected',true);li.scrollIntoView({block:'nearest'});gBox.setAttribute('aria-activedescendant','g'+gSel)};
+$('try').onsubmit=e=>{e.preventDefault();const q=plain(gBox.value.trim());if(!q)return gBox.focus();const c=gName(q)[0];
+  if(!c){if(!gUl.hidden&&gHits.length)return gPick(gSel);$('say').textContent='Pick a country from the list';return gFind()}
+  if(game.guesses.includes(c.a)){$('say').textContent=`You’ve already tried ${c.n}`;return}
+  game.guesses.push(c.a);store.set(gameKey(),game);gBox.value='';shutG();$('say').textContent='';if(c==today)return finish({won:true});if(game.guesses.length>=MAX)return finish({won:false});paintGame(true);gBox.focus()};
+/* the outline: main cluster of land only, seen from straight above, north at the top */
+let silFor='';function outline(){const box=$('sil'),W=box.clientWidth,H=box.clientHeight,f=map?.shape(today.a);if(!f){box.innerHTML=`<p>${map?'This one is too small to draw! The distances and clues will get you there.':'The outline could not load. You can still play with the distances and clues.'}</p>`;return}if(!W||silFor==today.a+W+H)return;silFor=today.a+W+H;
+  const c=f.c||f.m,far=Math.max(f.fit||.002,.0012),p=d3.geoAzimuthalEqualArea().rotate([-c[0],-c[1]]).translate([0,0]).scale(1000).clipAngle(Math.min(170,far/rad*1.6)).precision(.1),b=d3.geoPath(p).bounds(map.main(today.a)),k=Math.min(W*.76/(b[1][0]-b[0][0]),H*.78/(b[1][1]-b[0][1])),step=[.05,.1,.25,.5,1,2,5,10,20].find(x=>x*rad*1000*k>70)||30;
+  p.scale(1000*k).translate([W/2-k*(b[0][0]+b[1][0])/2,H/2-k*(b[0][1]+b[1][1])/2]).clipExtent([[-20,-20],[W+20,H+20]]).precision(.4);const path=d3.geoPath(p).digits(1);
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The outline of the mystery country"><path class="grat" d="${path(d3.geoGraticule().step([step,step]).extent([[c[0]-Math.min(179,step*14),Math.max(-89,c[1]-step*9)],[c[0]+Math.min(179,step*14),Math.min(89,c[1]+step*9)]])())||''}"/><path class="shape" d="${path(map.main(today.a))}"/></svg>`}
+new ResizeObserver(()=>{if(document.body.dataset.view=='play')outline()}).observe($('sil'));
+
+loadGame();if(game.done)result();week();marks();if(window.d3&&window.topojson){map=makeMap()}else $('mapErr').hidden=false;
+{const c=by[location.hash.slice(1).toUpperCase()];c?show(c,{push:false}):openDay()}
 themed();if(key)live(key);
 window.__atlas={C,by,facts,past,faiths,daily,dayNo,pool,show};
 }

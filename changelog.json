@@ -1,6 +1,44 @@
 [
   {
     "date": "2026-12-26",
+    "title": "v1.5.8 Atlas Daily is now a puzzle",
+    "changes": [
+      "Atlas Daily is now a puzzle: name the country from its outline in six guesses",
+      "Every guess shows how far away you are and which way to go, and opens a clue, from its part of the world to its flag",
+      "Finish to stamp your passport and open the country’s page. You can still explore every other country at any time",
+      "Until the end of February, the country of the day is a snowy or northern one",
+      "Share your Atlas result without giving the country away"
+    ],
+    "banner": {
+      "label": "New update",
+      "title": "Guess the country",
+      "pictures": [
+        {
+          "src": "updates/atlas.webp",
+          "text": "Atlas Daily is now a puzzle"
+        }
+      ],
+      "news": [
+        {
+          "icon": "snow",
+          "title": "Winter theme",
+          "text": "Snow, fairy lights and northern lights after dark"
+        },
+        {
+          "icon": "time",
+          "title": "A bigger Chronoline",
+          "text": "A new look and 610 events, up from 125"
+        },
+        {
+          "icon": "fix",
+          "title": "Bug fixes",
+          "text": "Games no longer ignore your theme, and Letterlock fits small phones"
+        }
+      ]
+    }
+  },
+  {
+    "date": "2026-12-26",
     "title": "v1.5.7.1 Tidier on phones",
     "changes": [
       "On phones, the homepage buttons now live in one menu, with their names next to them",

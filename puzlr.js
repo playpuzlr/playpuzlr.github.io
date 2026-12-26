@@ -32,7 +32,7 @@
       return {done:r.some(x => x[1].done), going:r.some(x => x[1].chain?.length > 1), note:r.filter(x => x[1].done).map(([m,s]) => `${m === 'classic' ? 'Classic' : 'Creative'} ${s.gave ? 'bridge out' : `${s.chain.length-1}/${s.par}`}`).join(', ')}; },
     redacted: d => { const live = read('redacted.v1')?.daily, g = read(`redacted:day:${d}`) || (live?.date === d ? live : null), n = g?.guesses?.filter(x => !x.hint).length;
       return {done:!!g?.done, going:!!g?.guesses?.length, note:g?.gaveUp ? 'gave up' : `${n} ${n === 1 ? 'guess' : 'guesses'}`}; },
-    atlas: d => ({done:!!read('atlas-days')?.[d], going:false, note:'stamped'}),
+    atlas: d => { const g = read(`atlas-game:${d}`); return {done:!!read('atlas-days')?.[d] || !!g?.done, going:!!g?.guesses?.length, note:!g?.done ? 'stamped' : g.gave ? 'gave up' : `${g.won ? g.guesses.length : 'X'}/6`}; },
     chronoline: d => { const r = all(['all','h','s','i','w'].map(c => `chronoline:run:daily:${d}:${c}`)), f = r.filter(s => s.lives <= 0 || s.i >= s.deck?.length), n = s => s.results.filter(Boolean).length;
       const top = f.sort((a,b) => n(b)-n(a))[0]; return {done:!!top, going:r.some(s => s.i > 0), note:top ? `${n(top)}/${top.deck.length}` : ''}; },
     letterlock: d => { const r = all([4,5,6].map(n => `letterlock:daily:${d}:${n}`));

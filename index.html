@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="puzlr.js?v=13"></script>
+<script src="puzlr.js?v=14"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="PUZLR">
@@ -224,8 +224,8 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   </a>
   <a class="card" href="atlas/" style="background:#ff9f8a">
     <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="M5 24h38M24 5c-13 11-13 27 0 38M24 5c13 11 13 27 0 38"/></svg>
-    <span><b>Atlas Daily</b><small>A new country every day. Stamp it to finish.</small></span>
-    <span class="go status" id="s-atlas">Explore</span>
+    <span><b>Atlas Daily</b><small>Guess the country, then explore it.</small><small class="num" data-since="2026-12-24"></small></span>
+    <span class="go status" id="s-atlas">Play</span>
   </a>
   <a class="card" href="chronoline/" style="background:#c9b6ff">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 5v38"/><circle cx="13" cy="12" r="4" fill="#14232b"/><circle cx="13" cy="24" r="4" fill="#14232b"/><circle cx="13" cy="36" r="4" fill="#14232b"/><path d="M23 12h18M23 24h12M23 36h18"/></svg>
@@ -300,7 +300,7 @@ const pad = n => String(n).padStart(2,'0');
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 function mark(id, state){
   const el = $('s-'+id);
-  el.textContent = state === 'done' ? (id === 'atlas' ? '✓ Stamped' : '✓ Played') : state === 'going' ? 'Continue' : id === 'atlas' ? 'Explore' : 'Play';
+  el.textContent = state === 'done' ? '✓ Played' : state === 'going' ? 'Continue' : 'Play';
   el.classList.toggle('done', state === 'done');
 }
 /* today's set: one tile per game, coloured in as each is finished */
@@ -508,6 +508,6 @@ $('appBtn').onclick = async () => {
 $('setBtn').onclick = () => $('set').showModal();
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
 </script>
-<script src="save.js?v=1"></script>
+<script src="save.js?v=2"></script>
 </body>
 </html>
