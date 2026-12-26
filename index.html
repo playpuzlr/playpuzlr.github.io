@@ -107,14 +107,14 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 .tiles .done{border:2.5px solid #14232b;background:var(--c);color:#14232b}
 .tiles .pop{animation:pop .5s calc(var(--i)*70ms) cubic-bezier(.2,1.7,.4,1) backwards}
 @keyframes pop{from{transform:scale(.3) rotate(-14deg);opacity:0}}
-.tally{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 16px;margin-top:14px}
-.tally p{font-size:20px;font-weight:800;line-height:1.2}
-.flame{display:flex;align-items:center;gap:6px}
-.flame svg{width:26px;height:26px;fill:#e8503a;stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round;transform-origin:50% 90%}
-.flame.out svg{fill:none;stroke:var(--muted)}
+.split{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 14px}.split h2{font-size:16px;font-weight:800}.tally{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.streak{margin:0 -18px 14px;padding:0 18px 13px;border-bottom:2.5px solid var(--ink)}
+.flame{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:800;line-height:1.2}
+.flame svg{width:34px;height:34px;margin-left:-4px;fill:#e8503a;stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round;transform-origin:50% 90%;transition:fill .3s}
+.flame.out svg{fill:color-mix(in srgb,var(--muted) 30%,transparent);stroke:var(--muted)}
 .flame.up svg{animation:flare .9s cubic-bezier(.3,1.6,.5,1)}
 @keyframes flare{30%{transform:scale(1.7) rotate(-9deg)}60%{transform:scale(.9) rotate(5deg)}}
-.tip{color:var(--muted);font-size:14px;margin-top:4px}
+.tip{color:var(--muted);font-size:14px;font-weight:600}.tip:empty{display:none}.tiles{margin-top:10px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .btn{border:2px solid var(--ink);border-radius:99px;padding:8px 18px;min-height:44px;font-weight:700;background:var(--bg)}
 .btn:hover{background:var(--ink);color:var(--bg)}
@@ -122,7 +122,7 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 .btn.main{background:#ffd35c;color:#14232b;border-color:#14232b}.btn.main:hover{background:#14232b;color:#ffd35c}
 .btn i{font-style:normal;display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:99px;background:#e8503a;color:#fff;font-size:13px;line-height:22px}
 .today.full{background:#ffd35c;color:#14232b;border-color:#14232b}
-.today.full .tip{color:#4a4128}.today.full .btn{background:#fff;color:#14232b;border-color:#14232b}.today.full .btn:hover{background:#14232b;color:#fff}.today.full .flame svg{stroke:#14232b}
+.today.full :is(.tip,.tally){color:#4a4128}.today.full .streak{border-color:#14232b}.today.full .btn{background:#fff;color:#14232b;border-color:#14232b}.today.full .btn:hover{background:#14232b;color:#fff}.today.full .flame svg{stroke:#14232b}
 .bit{position:fixed;z-index:9;pointer-events:none;width:10px;height:14px;left:50%;top:30%;border-radius:2px}
 
 .part{display:flex;justify-content:space-between;align-items:center;min-height:32px}
@@ -181,7 +181,7 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
 :root[data-motion="off"] *{animation:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-@media (max-width:420px){.today{padding:14px}.tiles{gap:5px}.tally p{font-size:18px}}
+@media (max-width:420px){.today{padding:14px}.streak{margin:0 -14px 12px;padding:0 14px 11px}.tiles{gap:5px}}
 </style>
 </head>
 <body>
@@ -201,12 +201,11 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
     <p>Small games to play every day.</p>
     <div class="date"><span id="date"></span><span id="next"></span></div>
   </header>
-  <section class="today" id="today" aria-label="Today’s set">
+  <section class="today" id="today" aria-label="Your streak and today’s games">
+    <div class="split streak"><p class="flame" id="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2.5-5 .2 1.5 1 2.500 2 3C10 8 10 5 12 2Z"/></svg><span></span></p><p class="tip" id="tip"></p></div>
+    <div class="split"><h2>Today’s games</h2><p class="tally" id="tally"></p></div>
     <ul class="tiles" id="tiles"></ul>
-    <div class="tally"><p id="tally"></p><p class="flame" id="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2.5-5 .2 1.5 1 2.500 2 3C10 8 10 5 12 2Z"/></svg><span></span></p></div>
-    <p class="tip" id="tip"></p>
-    <p class="tip" data-lost data-empty hidden><button class="link" style="padding:4px 0;color:inherit">Missing your data?</button></p>
-    <div class="acts"><button class="btn main" id="shareDay">Share today</button><button class="btn" id="archBtn">Archive</button></div>
+    <div class="acts"><button class="btn main" id="shareDay">Share today</button><button class="btn" id="archBtn">Archive</button><button class="link" data-lost data-empty hidden>Missing your data?</button></div>
   </section>
   <!-- To add a puzzle: copy one card, then change the link, colour, icon and text. -->
   <a class="card" href="shrillion/" style="background:#7fd6e6">
@@ -331,12 +330,12 @@ function paintToday(key, news){
   const look = [key,n,done.map(g => g.id),run,spare].join(); if (look === shown) return;
   const before = shown.startsWith(key) ? shown.split(',') : []; shown = look;
   $('tiles').innerHTML = games.map((g,i) => { const on = done.includes(g); return `<li class="${on ? 'done' : ''}${on && !before.includes(g.id) ? ' pop' : ''}" style="--c:${cards[g.id].color};--i:${i}" title="${g.name}${on ? ', done' : ''}"><svg viewBox="0 0 48 48" role="img" aria-label="${g.name}: ${on ? 'done' : 'not done'}">${cards[g.id].icon}</svg></li>`; }).join('');
-  $('tally').textContent = full ? `Full set! ${n} of ${n} done` : `${n} of ${games.length} done today`;
+  $('tally').textContent = `${n} of ${games.length}`;
   $('today').classList.toggle('full',full);
   const last = PUZLR.data.last === key;
-  $('flame').classList.toggle('out',!run); $('flame').lastElementChild.textContent = run ? `${run}-day streak` : 'No streak yet';
-  if (news.streak){ $('flame').classList.remove('up'); void $('flame').offsetWidth; $('flame').classList.add('up'); }
-  $('tip').textContent = last ? (full ? 'That’s everything for today. See you tomorrow!' : 'Your streak is safe for today. Can you finish the set?') : run ? `Finish any puzzle today to make it ${run+1} days.` : 'Finish any puzzle to start one. Each day you play earns an archive day.';
+  $('flame').classList.toggle('out',!last); $('flame').lastElementChild.textContent = run ? `${run}-day streak` : 'No streak yet';
+  if (last && (news.streak || read('puzlr:lit') !== key)){ PUZLR.store('puzlr:lit',key); $('flame').classList.remove('up'); void $('flame').offsetWidth; $('flame').classList.add('up'); }
+  $('tip').textContent = last ? '' : 'Play any game';
   $('shareDay').disabled = !n; $('archBtn').innerHTML = 'Archive' + (spare ? ` <i aria-label="${many(spare,'day')} to open">${spare}</i>` : '');
   if (full && read('puzlr:party') !== key){ PUZLR.store('puzlr:party',key); party(); }
 }
