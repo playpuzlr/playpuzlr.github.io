@@ -153,7 +153,7 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 .fresh .shut:hover{background:#14232b;color:#fff}.fresh .shut svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 
 /* save your progress */
-#keep h3{font-size:17px;margin:18px 0 8px}#keep .acts{margin-top:0}#keepAsk p{margin-bottom:12px}#keepAsk h3{margin-top:4px!important}
+#keep h3,#lost h3{font-size:17px;margin:18px 0 8px}#lost .acts{margin-top:14px}#lost .now{margin:12px 0;overflow-wrap:anywhere}#lost .how{margin-top:12px}#lost p .link{display:inline;text-align:left}#lost a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}#lost a.btn[hidden]{display:none}#lost a.btn:hover{color:var(--bg)}#keep .acts{margin-top:0}#keepAsk p{margin-bottom:12px}#keepAsk h3{margin-top:4px!important}
 #keep .now{font-weight:700;margin-top:10px}#keepMsg{margin-top:10px}#keepMsg:empty{display:none}
 #keepForm{display:flex;gap:8px}#keepIn{flex:1;min-width:0;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:99px;padding:8px 16px;min-height:44px}
 #keepPick{padding-left:0}footer .link{margin-bottom:8px}
@@ -205,7 +205,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
     <ul class="tiles" id="tiles"></ul>
     <div class="tally"><p id="tally"></p><p class="flame" id="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2.5-5 .2 1.5 1 2.500 2 3C10 8 10 5 12 2Z"/></svg><span></span></p></div>
     <p class="tip" id="tip"></p>
-    <p class="tip" data-bring hidden>Played at playpuzlr.github.io before? <a class="link">Bring your progress</a></p>
+    <p class="tip" data-lost data-empty hidden><button class="link" style="padding:4px 0;color:inherit">Missing your data?</button></p>
     <div class="acts"><button class="btn main" id="shareDay">Share today</button><button class="btn" id="archBtn">Archive</button></div>
   </section>
   <!-- To add a puzzle: copy one card, then change the link, colour, icon and text. -->
@@ -244,7 +244,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
     <span><b>Beacon</b><small>Place the lighthouses with pure logic.</small><small class="num" data-since="2026-12-24"></small></span>
     <span class="go status" id="s-beacon">Play</span>
   </a>
-  <footer><button class="link" id="keepBtn">Save your progress</button><button class="link" id="appBtn">Add PUZLR to your Home Screen</button><button class="link" data-report>Report a problem</button><br>New puzzles at midnight, your time.<br><b class="by">Created by Aiz</b></footer>
+  <footer><button class="link" id="keepBtn">Save your progress</button><button class="link" data-lost hidden>Missing your data?</button><button class="link" id="appBtn">Add PUZLR to your Home Screen</button><button class="link" data-report>Report a problem</button><br>New puzzles at midnight, your time.<br><b class="by">Created by Aiz</b></footer>
 </main>
 
 <dialog id="news" aria-label="Announcements"><div class="head"><h2>Announcements</h2><button class="link" data-close>Close</button></div><div id="newsList"></div></dialog>
@@ -265,7 +265,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
     <h3>Load a copy</h3>
     <form id="keepForm"><input id="keepIn" aria-label="Paste your link" placeholder="Paste your link" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">Load</button></form>
     <button class="link" id="keepPick">Choose a saved file</button><input type="file" id="keepRead" accept=".txt,.json,text/plain" hidden>
-    <p class="how" data-bring hidden>Played at playpuzlr.github.io? <a class="link">Bring that progress here</a></p>
+    <p class="how" data-lost hidden><button class="link" style="padding-left:0">Missing your data?</button></p>
   </div>
   <div id="keepAsk" hidden>
     <h3>Add this progress?</h3>
@@ -274,6 +274,20 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
     <div class="acts"><button class="btn main" id="keepAdd">Add to this device</button><button class="btn" id="keepNo">Cancel</button></div>
   </div>
   <p class="how" id="keepMsg" role="status" aria-live="polite"></p>
+</dialog>
+<dialog id="lost" aria-label="Missing your data?"><div class="head"><h2>Missing your data?</h2><button class="link" data-close>Close</button></div>
+  <p>PUZLR has two addresses, and your browser saves your progress separately for each one. You probably played at the other one before.</p>
+  <p class="now">You’re at <b id="lostHere"></b><br>The other one is <b id="lostThere"></b></p>
+  <div id="lostWeb">
+    <div class="acts"><button class="btn main" id="lostSync">Sync both now</button><a class="btn" id="lostOpen">Go to the other one</a></div>
+    <p class="how">Syncing takes you there and straight back, then both have everything. Nothing gets erased.</p>
+  </div>
+  <div id="lostApp" hidden>
+    <p>The Home Screen app keeps its own progress too. To move it, open PUZLR in your browser, choose <b>Save your progress</b>, copy the link, then load it here.</p>
+    <div class="acts"><button class="btn main lostCopy">Load a copy</button></div>
+  </div>
+  <h3>Still missing?</h3>
+  <p>Progress stays in the browser and device you played on. Try the ones you used before, then use <button class="link lostCopy" style="padding:0;font-size:inherit;color:inherit">Save your progress</button> there to bring it here. Private windows forget it when you close them.</p>
 </dialog>
 <dialog id="set" aria-label="Settings"><div class="head"><h2>Settings</h2><button class="link" data-close>Close</button></div>
   <h3 class="part">Sound<button data-reset="sound" aria-label="Reset sound settings to default">Reset to default</button></h3>
@@ -513,6 +527,6 @@ $('appBtn').onclick = async () => {
 $('setBtn').onclick = () => $('set').showModal();
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
 </script>
-<script src="save.js?v=3"></script>
+<script src="save.js?v=4"></script>
 </body>
 </html>

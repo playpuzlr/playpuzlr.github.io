@@ -124,28 +124,42 @@
   };
   /* opened from a link: ask first, and take the long code out of the address bar */
   function arrive(){ const h = location.hash; if (!h.startsWith('#load=')) return; history.replaceState(null,'',location.pathname+location.search); document.querySelectorAll('dialog[open]').forEach(d => d.close()); open(); check(h); }
-  /* moving between the two addresses. The old one packs up everything and opens the new one, which adds it and carries on to the right page.
-     The new one only accepts it unasked when it really came from the old address; anyone else's link has to be confirmed like any other copy. */
-  const {OLD,NEW,MOVED,HOST} = PUZLR;
+  /* PUZLR has two addresses, and a browser keeps separate progress for each.
+     Sync: this address packs up everything and opens the other one, which adds it and sends the combined progress straight back.
+     Forwarding (when MOVED is on): the old address does the first half only, and carries on to the same page at the new one.
+     A packed link is accepted unasked only when it really came from our other address. Anyone else's has to be confirmed like any other copy. */
+  const {OLD,NEW,MOVED,HOST} = PUZLR, OTHER = HOST === NEW ? OLD : HOST === OLD ? NEW : null, hide = () => document.documentElement.style.visibility = 'hidden';
+  const bundle = async () => { try { const all = await pack(gather()); return all.length > 1e6 ? await pack(gather(next(today(),-30))) : all; } catch { return ''; } };
+  const send = async rest => { const code = await bundle(); location.replace(`https://${OTHER}/#carry=${code}&${new URLSearchParams(rest)}`); };
+  async function sync(){ const code = await bundle(); location.href = `https://${OTHER}/#carry=${code}&back=1`; }
   async function leave(){
     const q = new URLSearchParams(location.search), bring = q.has('bring'); if (HOST !== OLD || !MOVED && !bring) return false;
-    const to = q.get('to') || (bring ? '/' : location.pathname+location.search+location.hash); document.documentElement.style.visibility = 'hidden';
-    let code = ''; try { code = await pack(gather()); if (code.length > 1e6) code = await pack(gather(next(today(),-30))); } catch {}
-    location.replace(`https://${NEW}/#carry=${code}&to=${encodeURIComponent(to)}${bring ? '&bring=1' : ''}`); return true;
+    hide(); await send({to:q.get('to') || (bring ? '/' : location.pathname+location.search+location.hash), ...(bring && {done:1})}); return true;
   }
   async function land(){
-    if (HOST !== NEW || !location.hash.startsWith('#carry=')) return;
-    const q = new URLSearchParams(location.hash.slice(1)), code = q.get('carry'), bring = q.has('bring'); let ref = ''; try { ref = new URL(document.referrer).hostname; } catch {}
+    const q = new URLSearchParams(location.hash.slice(1)), code = q.get('carry'); let ref = ''; try { ref = new URL(document.referrer).hostname; } catch {}
     history.replaceState(null,'',location.pathname);
-    if (ref !== OLD){ if (code) { open(); check('load='+code); } return; }
-    document.documentElement.style.visibility = 'hidden'; let ok = false, some = false;
-    try { const c = await unpack(code); some = Object.keys(c.data).some(k => k !== 'puzlr:progress') || !!sum(c.data); ok = add(c); } catch {}
-    if (bring) try { sessionStorage.setItem('puzlr:added',!ok ? 'no' : some ? '1' : 'none'); } catch {}
+    if (ref !== OTHER){ if (code) { open(); check('load='+code); } return; }
+    hide(); let ok = false; try { ok = add(await unpack(code)); } catch {}
+    if (q.has('back')) return send({done:ok ? 1 : 0});
+    if (q.has('done')) try { sessionStorage.setItem('puzlr:synced',ok && q.get('done') === '1' ? 'yes' : 'no'); } catch {}
     let to = new URL('/',location.href); try { const u = new URL(q.get('to')||'/',location.href); if (u.origin === location.origin) to = u; } catch {}
     history.replaceState(null,'',to); location.reload();
   }
-  addEventListener('hashchange',() => { arrive(); land(); }); leave().then(gone => { if (!gone){ arrive(); land(); } });
-  if (HOST === NEW){ const none = !sum(gather().data); document.querySelectorAll('[data-bring]').forEach(e => { if (none || e.closest('dialog')) e.hidden = false; e.querySelector('a').href = `https://${OLD}/?bring`; }); }
-  try { const w = sessionStorage.getItem('puzlr:added'); if (w){ sessionStorage.removeItem('puzlr:added'); PUZLR.toast(w === '1' ? 'Your progress has been added' : w === 'none' ? 'There was no saved progress to bring over' : 'Your progress couldn’t be added. Try Save your progress on the old address',true); } } catch {}
+  const carried = () => OTHER && location.hash.startsWith('#carry=');
+  addEventListener('hashchange',() => carried() ? land() : arrive());
+  if (carried()) land(); else leave().then(gone => { if (!gone) arrive(); });
+
+  /* ---------- Missing your data? ---------- */
+  { const app = navigator.standalone || matchMedia('(display-mode:standalone)').matches, none = !sum(gather().data);   /* a Home Screen app keeps its own progress and can't visit the other address */
+    if (OTHER){ document.querySelectorAll('[data-lost]').forEach(e => { if (!e.hasAttribute('data-empty') || none) e.hidden = false; });
+      $('lostHere').textContent = HOST; $('lostThere').textContent = OTHER; $('lostOpen').href = `https://${OTHER}/`; $('lostOpen').hidden = MOVED; $('lostWeb').hidden = !!app; $('lostApp').hidden = !app; }
+    document.querySelectorAll('[data-lost] button,button[data-lost]').forEach(b => b.onclick = () => { $('keep').close(); $('lost').showModal(); });
+    $('lostSync').onclick = e => { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Syncing…'; sync(); };
+    addEventListener('pageshow',() => { $('lostSync').disabled = false; $('lostSync').textContent = 'Sync both now'; });
+    document.querySelectorAll('.lostCopy').forEach(b => b.onclick = () => { $('lost').close(); open(); });
+  }
+  try { if (sessionStorage.getItem('puzlr:added')){ sessionStorage.removeItem('puzlr:added'); PUZLR.toast('Your progress has been added'); }
+    const w = sessionStorage.getItem('puzlr:synced'), all = sum(gather().data); if (w){ sessionStorage.removeItem('puzlr:synced'); PUZLR.toast(w === 'no' ? 'The sync didn’t work. Nothing was lost, so try again' : all ? `Synced! ${all[0].toUpperCase()+all.slice(1)}` : 'Synced, but neither address has a finished puzzle in this browser',true); } } catch {}
   window.PUZLR.save = {gather,pack,unpack,join,add};
 })();
