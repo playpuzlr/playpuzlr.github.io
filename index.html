@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="puzlr-home" content="1">
-<script src="puzlr.js?v=18"></script>
+<script src="puzlr.js?v=19"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="PUZLR">
@@ -101,20 +101,19 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 
 /* today's set */
 .today{background:var(--sheet);border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 6px 0 var(--shadow);padding:16px 18px;margin-bottom:22px}
-.tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;list-style:none;padding:0;max-width:440px}
+.tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;list-style:none;padding:0;max-width:500px}
 .tiles li{position:relative;aspect-ratio:1;border:2px dashed var(--muted);border-radius:22%;display:grid;place-items:center;color:var(--muted)}
 .tiles svg{width:64%;height:64%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .tiles .done{border:2.5px solid #14232b;background:var(--c);color:#14232b}
 .tiles .pop{animation:pop .5s calc(var(--i)*70ms) cubic-bezier(.2,1.7,.4,1) backwards}
 @keyframes pop{from{transform:scale(.3) rotate(-14deg);opacity:0}}
 .split{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 14px}.split h2{font-size:16px;font-weight:800}.tally{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
-.streak{margin:0 -18px 14px;padding:0 18px 13px;border-bottom:2.5px solid var(--ink)}
 .flame{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:800;line-height:1.2}
-.flame svg{width:34px;height:34px;margin-left:-4px;fill:#e8503a;stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round;transform-origin:50% 90%;transition:fill .3s}
-.flame.out svg{fill:color-mix(in srgb,var(--muted) 30%,transparent);stroke:var(--muted)}
+.flame svg{width:34px;height:34px;margin-left:-4px;stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round;transform-origin:50% 90%;transition:fill .3s}
+.flame.out svg{stroke:var(--muted)}
 .flame.up svg{animation:flare .9s cubic-bezier(.3,1.6,.5,1)}
 @keyframes flare{30%{transform:scale(1.7) rotate(-9deg)}60%{transform:scale(.9) rotate(5deg)}}
-.tip{color:var(--muted);font-size:14px;font-weight:600}.tip:empty{display:none}.tiles{margin-top:10px}
+.tiles{margin-top:10px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .btn{border:2px solid var(--ink);border-radius:99px;padding:8px 18px;min-height:44px;font-weight:700;background:var(--bg)}
 .btn:hover{background:var(--ink);color:var(--bg)}
@@ -122,7 +121,7 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 .btn.main{background:#ffd35c;color:#14232b;border-color:#14232b}.btn.main:hover{background:#14232b;color:#ffd35c}
 .btn i{font-style:normal;display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:99px;background:#e8503a;color:#fff;font-size:13px;line-height:22px}
 .today.full{background:#ffd35c;color:#14232b;border-color:#14232b}
-.today.full :is(.tip,.tally){color:#4a4128}.today.full .streak{border-color:#14232b}.today.full .btn{background:#fff;color:#14232b;border-color:#14232b}.today.full .btn:hover{background:#14232b;color:#fff}.today.full .flame svg{stroke:#14232b}
+.today.full .tally{color:#4a4128}.today.full .streak.streak{border-color:#14232b}.today.full .btn{background:#fff;color:#14232b;border-color:#14232b}.today.full .btn:hover{background:#14232b;color:#fff}.today.full .flame svg{stroke:#14232b}
 .bit{position:fixed;z-index:9;pointer-events:none;width:10px;height:14px;left:50%;top:30%;border-radius:2px}
 
 .part{display:flex;justify-content:space-between;align-items:center;min-height:32px}
@@ -181,7 +180,7 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
 :root[data-motion="off"] *{animation:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-@media (max-width:420px){.today{padding:14px}.streak{margin:0 -14px 12px;padding:0 14px 11px}.tiles{gap:5px}}
+@media (max-width:420px){.today{padding:14px}.tiles{gap:5px}}
 </style>
 </head>
 <body>
@@ -202,7 +201,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
     <div class="date"><span id="date"></span><span id="next"></span></div>
   </header>
   <section class="today" id="today" aria-label="Your streak and today’s games">
-    <div class="split streak"><p class="flame" id="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2.5-5 .2 1.5 1 2.500 2 3C10 8 10 5 12 2Z"/></svg><span></span></p><p class="tip" id="tip"></p></div>
+    <button class="streak" id="streakBtn"><span class="flame out" id="flame"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2.5-5 .2 1.5 1 2.500 2 3C10 8 10 5 12 2Z"/><path class="b" d="M12 11.500c.5 2 2.600 2.700 2.600 5a2.600 2.600 0 0 1-5.200 0c0-1.700 1.900-2.600 2.600-5Z"/></svg><span></span></span><span class="chip" id="giftChip" hidden><svg class="gift" viewBox="0 0 48 48" aria-hidden="true"><path class="box" d="M8 22h32v20H8z"/><path class="rib" d="M21 22h6v20h-6z"/><path class="box" d="M5 13h38v10H5z"/><path class="rib" d="M21 13h6v10h-6z"/><path class="bow" d="M24 13c-3-9-14-10-13-4 .5 4 8 4 13 4ZM24 13c3-9 14-10 13-4-.5 4-8 4-13 4Z"/></svg></span><span class="chip" id="ice" hidden><svg class="ice" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200 3.800 16.800M9.500 4 12 6.500 14.500 4M9.500 20l2.500-2.500 2.500 2.500M3.700 10.600l3.400-.9-.9-3.400M20.300 13.400l-3.400.9.900 3.400M20.300 10.600l-3.400-.9.900-3.400M3.700 13.400l3.400.9-.9 3.400"/></svg><span id="iceN"></span></span><svg class="go_" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
     <div class="split"><h2>Today’s games</h2><p class="tally" id="tally"></p></div>
     <ul class="tiles" id="tiles"></ul>
     <div class="acts"><button class="btn main" id="shareDay">Share today</button><button class="btn" id="archBtn">Archive</button><button class="link" data-lost data-empty hidden>Missing your data?</button></div>
@@ -212,6 +211,11 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 21C37 12 27 7 18 11 9 15 7 25 11 33c2 4 7 7 13 7M38 21c-8-1-17 1-17 8 0 4 2 6 5 6"/><path d="m24 37 11-6-2 7 3 6Z"/><path d="M14 13l9 11M9 23l12 4M12 34l9-4M27 22v5M32 21v5M36 14c1-5 4-8 9-9M32 10c0-4 2-6 6-7"/><circle cx="31.500" cy="16" r="1"/></svg>
     <span><b>Shrillion <span class="new">New</span></b><small>Eleven worlds of trivia. Rarer answers go farther.</small></span>
     <span class="go status" id="s-shrillion">Play</span>
+  </a>
+  <a class="card" href="offcut/" style="background:#ffbf6b">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M21 8c-8 1-14 8-14 17 0 8 5 14 11 15l5-33ZM29 9l-5 32c10 0 17-7 17-16 0-8-5-14-12-16Z"/></svg>
+    <span><b>Offcut <span class="new">New</span></b><small>Cut it exactly in half. Easy, right?</small><small class="num" data-since="2026-12-26"></small></span>
+    <span class="go status" id="s-offcut">Play</span>
   </a>
   <a class="card" href="wordbridge/" style="background:#ffb3cc">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 12v26M38 12v26M10 15q14 15 28 0M6 31h36M17 21v10M24 23v8M31 21v10"/></svg>
@@ -291,6 +295,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
 <dialog id="set" aria-label="Settings"><div class="head"><h2>Settings</h2><button class="link" data-close>Close</button></div>
   <h3 class="part">Sound<button data-reset="sound" aria-label="Reset sound settings to default">Reset to default</button></h3>
   <div id="soundSet"></div>
+  <label class="set"><span>Sound pack<small>Button taps and finishing chimes. Unlocked by streaks</small></span><select id="packSel"></select></label>
   <h3 class="part">Look<button data-reset="look" aria-label="Reset look settings to default">Reset to default</button></h3>
   <label class="set">Theme<select data-set="theme"><option value="auto">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
   <label class="set">Text size<select data-set="size"><option value="normal">Normal</option><option value="large">Large</option></select></label>
@@ -302,6 +307,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   <label class="set">Button style<select data-set="buttons"><option value="match">Match each game</option><option value="same">Same in every game</option></select></label>
   <label class="set"><span>Blurred bar<small>Sits behind the buttons at the top. Shrillion never has one</small></span><input type="checkbox" data-set="bar"></label>
   <h3 class="part">Homepage<button data-reset="home" aria-label="Reset homepage settings to default">Reset to default</button></h3>
+  <label class="set"><span>Style<small>Unlocked by streaks. Each has its own colours</small></span><select id="skinSel"></select></label>
   <label class="set"><span>Blurred panels<small>In dark mode, behind the date and the buttons at the top</small></span><input type="checkbox" data-set="glass"></label>
   <label class="set">Countdown to next puzzle<input type="checkbox" data-set="countdown"></label>
   <label class="set">Show Play / Played status<input type="checkbox" data-set="status"></label>
@@ -327,15 +333,14 @@ let shown = '';
 const many = (n,w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 function paintToday(key, news){
   const games = PUZLR.gamesOn(key), done = games.filter(g => PUZLR.state(g.id,key) === 'done'), n = done.length, run = PUZLR.streak(), spare = PUZLR.spare(), full = n === games.length;
-  const look = [key,n,done.map(g => g.id),run,spare].join(); if (look === shown) return;
+  const look = [key,n,done.map(g => g.id),run,spare,PUZLR.ice().left].join(); if (look === shown) return;
   const before = shown.startsWith(key) ? shown.split(',') : []; shown = look;
   $('tiles').innerHTML = games.map((g,i) => { const on = done.includes(g); return `<li class="${on ? 'done' : ''}${on && !before.includes(g.id) ? ' pop' : ''}" style="--c:${cards[g.id].color};--i:${i}" title="${g.name}${on ? ', done' : ''}"><svg viewBox="0 0 48 48" role="img" aria-label="${g.name}: ${on ? 'done' : 'not done'}">${cards[g.id].icon}</svg></li>`; }).join('');
-  $('tally').textContent = `${n} of ${games.length}`;
+  $('tally').textContent = n ? `${n} of ${games.length}` : 'Play any one';
   $('today').classList.toggle('full',full);
   const last = PUZLR.data.last === key;
-  $('flame').classList.toggle('out',!last); $('flame').lastElementChild.textContent = run ? `${run}-day streak` : 'No streak yet';
+  PUZLR.rewards?.strip();
   if (last && (news.streak || read('puzlr:lit') !== key)){ PUZLR.store('puzlr:lit',key); $('flame').classList.remove('up'); void $('flame').offsetWidth; $('flame').classList.add('up'); }
-  $('tip').textContent = last ? '' : 'Play any game';
   $('shareDay').disabled = !n; $('archBtn').innerHTML = 'Archive' + (spare ? ` <i aria-label="${many(spare,'day')} to open">${spare}</i>` : '');
   if (full && read('puzlr:party') !== key){ PUZLR.store('puzlr:party',key); party(); }
 }
@@ -365,13 +370,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) upda
 
 /* settings */
 const PREFS = 'puzlr:settings';
-const BASE = {theme:'auto', size:'normal', countdown:true, status:true, motion:true, banner:true, buttons:'match', bar:false, winter:true, glass:true}, prefs = {...BASE, ...read(PREFS)};
+const BASE = {theme:'auto', size:'normal', countdown:true, status:true, motion:true, banner:true, buttons:'match', bar:false, winter:true, glass:true, skin:''}, prefs = {...BASE, ...read(PREFS)};
 const store = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 function applyPrefs(){
   const d = document.documentElement.dataset;
   d.theme = prefs.theme; d.size = prefs.size;
   for (const k of ['countdown','status','motion','banner']) d[k] = prefs[k] ? 'on' : 'off';
-  d.glass = prefs.glass && PUZLR.theme.dark() ? 'on' : 'off';
+  d.glass = prefs.glass && !prefs.skin && PUZLR.theme.dark() ? 'on' : 'off';
   PUZLR.dress(); $('winterRow').hidden = !PUZLR.winter;
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor;
 }
@@ -380,7 +385,7 @@ document.querySelectorAll('[data-set]').forEach(el => {
   el.onchange = () => { prefs[k] = box ? el.checked : el.value; store(PREFS, prefs); if (k === 'banner' && prefs[k]) reopen(); applyPrefs(); resets(); };
 });
 function showPrefs(){ document.querySelectorAll('[data-set]').forEach(el => { const v = prefs[el.dataset.set]; if (el.type === 'checkbox') el.checked = v; else el.value = v; }); }
-showPrefs(); applyPrefs(); PUZLR.theme.watch(dark => { document.documentElement.dataset.glass = prefs.glass && dark ? 'on' : 'off'; });
+showPrefs(); applyPrefs(); PUZLR.theme.watch(dark => { document.documentElement.dataset.glass = prefs.glass && !prefs.skin && dark ? 'on' : 'off'; });
 const fresher = () => { Object.assign(prefs, read(PREFS)); showPrefs(); applyPrefs(); resets(); };
 addEventListener('pageshow', fresher); addEventListener('storage', e => { if (e.key === PREFS) fresher(); });
 PUZLR.themeButton($('themeBtn')); { const name = document.createElement('span'); name.className = 'name'; $('themeBtn').append(name); PUZLR.theme.watch(dark => name.textContent = dark ? 'Light mode' : 'Dark mode'); } $('themeBtn').addEventListener('click', fresher);
@@ -396,7 +401,7 @@ $('menuBtn').onclick = () => menu(!$('menu').classList.contains('open'));
 document.addEventListener('click', e => { if (!$('menu').contains(e.target) || e.target.closest('.bar .icon:not(#themeBtn)')) menu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('menu').classList.contains('open')) { menu(false); $('menuBtn').focus(); } });
 /* reset to default, one button for each group; it greys out when there is nothing to change */
-const GROUPS = {look:['theme','size','winter','motion'], home:['glass','countdown','status','banner'], bar:['buttons','bar']}, GAMELOOKS = Object.entries(PUZLR.look.all);
+const GROUPS = {look:['theme','size','winter','motion'], home:['skin','glass','countdown','status','banner'], bar:['buttons','bar']}, GAMELOOKS = Object.entries(PUZLR.look.all);
 function resets(){
   for (const [name,keys] of Object.entries(GROUPS)) document.querySelector(`[data-reset="${name}"]`).disabled = keys.every(k => prefs[k] === BASE[k])
     && (name === 'look' ? GAMELOOKS.every(([g,list]) => PUZLR.look.get(g) === list[0][0]) : name !== 'home' || !read(SHUT));
@@ -404,8 +409,9 @@ function resets(){
 for (const [name,keys] of Object.entries(GROUPS)) document.querySelector(`[data-reset="${name}"]`).onclick = () => {
   keys.forEach(k => prefs[k] = BASE[k]); store(PREFS, prefs);
   if (name === 'look') GAMELOOKS.forEach(([g,list]) => { PUZLR.look.set(g, list[0][0]); document.querySelector(`[data-look="${g}"]`).value = list[0][0]; }); else if (name === 'home') reopen();
-  showPrefs(); applyPrefs(); resets();
+  showPrefs(); applyPrefs(); resets(); PUZLR.rewards?.dress(); PUZLR.rewards?.options();
 };
+addEventListener('puzlr:skin', () => fresher());
 PUZLR.sound.reset(document.querySelector('[data-reset="sound"]'));
 
 /* update banner. It shows the newest changelog entry that has a "banner": a title, up to three pictures (the first one large), and
@@ -413,6 +419,8 @@ PUZLR.sound.reset(document.querySelector('[data-reset="sound"]'));
    Closing it hides that update for good on this device; the next entry with a banner shows again. */
 const SHUT = 'puzlr:banner';
 const NEWSICONS = {
+  flame:['#ffb14a','<path d="M12 3c1 3.500 5.500 5.500 5.500 11a5.500 5.500 0 0 1-11 0c0-2 1-3.500 2.300-4.600.2 1.400.9 2.300 1.800 2.800C10.100 8.500 10.300 5.800 12 3Z"/>'],
+  flag:['#8fe0b0','<path d="M6 21V4M6 5h12l-2.500 4L18 13H6"/>'],
   time:['#ffe9a8','<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>'],
   snow:['#a8dcf5','<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500M4 11l3.400-.9L6.500 6.700M20 13l-3.400.9.9 3.400M20 11l-3.400-.9.9-3.400M4 13l3.400.9-.9 3.400"/>'],
   save:['#8fe0b0','<path d="M12 3.500v11M7.500 10.500 12 15l4.500-4.500M4.500 16v2.500a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V16"/>'],
@@ -526,6 +534,7 @@ $('appBtn').onclick = async () => {
 $('setBtn').onclick = () => $('set').showModal();
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
 </script>
-<script src="save.js?v=4"></script>
+<script src="save.js?v=5"></script>
+<script src="rewards.js?v=1"></script>
 </body>
 </html>

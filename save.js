@@ -5,7 +5,7 @@
   const {FIRST,today,nice,read} = PUZLR, $ = id => document.getElementById(id);
   const DATE = /\d{4}-\d\d-\d\d/, LINK = 8000, ROOM = 8e6;
   /* only these are copied. Atlas Daily's private data key (atlas-key) is left out on purpose */
-  const MINE = [/^puzlr:(progress|settings|looks|sound)$/, /^atlas-(passport|days)$/, /^atlas-game:\d{4}-\d\d-\d\d$/, /^redacted\.v1$/, /^redacted:day:\d{4}-\d\d-\d\d$/, /^chronoline:(records|prefs|run:[\w:-]+)$/, /^(letterlock|beacon|wordbridge|krilliant2):[\w:-]+$/];
+  const MINE = [/^puzlr:(progress|settings|looks|sound)$/, /^atlas-(passport|days)$/, /^atlas-game:\d{4}-\d\d-\d\d$/, /^redacted\.v1$/, /^redacted:day:\d{4}-\d\d-\d\d$/, /^chronoline:(records|prefs|run:[\w:-]+)$/, /^(letterlock|beacon|wordbridge|krilliant2|offcut):[\w:-]+$/, /^atlas-flags$/];
   const ours = k => MINE.some(r => r.test(k));
   const plain = o => o && typeof o === 'object' && !Array.isArray(o);
 
@@ -52,10 +52,10 @@
   const next = (d,n) => new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
   const played = p => Object.keys(p.done).filter(d => DATE.test(d) && d >= FIRST && d <= today() && p.done[d].length && !p.opened.includes(d)).sort();
   function progress(a,b){
-    const p = {...b,...a, done:{}, opened:both(a.opened,b.opened).filter(d => DATE.test(d))};
+    const p = {...b,...a, done:{}, opened:both(a.opened,b.opened).filter(d => DATE.test(d)), ice:Math.max(num(a.ice),num(b.ice)), frozen:both(a.frozen,b.frozen).filter(d => DATE.test(d)), gifts:both(a.gifts,b.gifts).filter(d => DATE.test(d))};
     for (const d of both(Object.keys(a.done),Object.keys(b.done))) p.done[d] = both(a.done[d],b.done[d]);
     p.last = [a.last,b.last].filter(d => DATE.test(d||'') && d <= today()).sort().at(-1) || null;
-    const days = new Set(played(p)); let run = 0; if (p.last) for (let d = p.last; days.has(d); d = next(d,-1)) run++;
+    const days = new Set(played(p)); let run = 0; const held = new Set(p.frozen); if (p.last) for (let d = p.last; days.has(d) || held.has(d); d = next(d,-1)) if (days.has(d)) run++;
     p.streak = Math.max(run, ...[a,b].filter(x => x.last === p.last).map(x => num(x.streak))); p.best = Math.max(num(a.best),num(b.best),p.streak); p.earned = Math.max(num(a.earned),num(b.earned),days.size);
     return p;
   }
@@ -68,7 +68,7 @@
     if (a === null) return b;
     if (k === 'puzlr:progress') return fits(k,a) ? progress(a,b) : b;
     if (k === 'redacted.v1') return fits(k,a) ? redacted(a,b) : b;
-    if (k === 'chronoline:records') return biggest(a,b);
+    if (k === 'chronoline:records' || k === 'atlas-flags') return biggest(a,b);
     if (/^atlas-(passport|days)$/.test(k)) return {...b,...a};
     if (Array.isArray(a) && Array.isArray(b)) return both(a,b);
     if (typeof a === 'number' && typeof b === 'number') return Math.max(a,b);

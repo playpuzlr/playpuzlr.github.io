@@ -1,0 +1,26 @@
+name: Test copy
+# Puts the "next" branch on a hidden test address. The live site is not touched. The address is shown as a notice on the run's page
+on:
+  push:
+    branches: [next]
+permissions:
+  contents: read
+concurrency:
+  group: preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 .github/firebase.py --preview
+      - id: put
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SECRET }}
+          projectId: puzlr-87f73
+          channelId: next
+          expires: 14d
+          entryPoint: _fire
+      - run: echo "::notice title=Test copy::${{ steps.put.outputs.details_url }}"

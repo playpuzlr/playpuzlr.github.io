@@ -9,6 +9,7 @@
     ROOT = !!document.querySelector('meta[name="puzlr-home"]');
   if (HOST === NEW.replace('web.app','firebaseapp.com')){ location.replace(location.href.replace(HOST,NEW)); return; }
   if (HOST === OLD && MOVED && !ROOT) location.replace('/?to='+encodeURIComponent(location.pathname+location.search+location.hash));
+  const TEST = /--/.test(HOST) || HOST === 'localhost';   /* the private test copy, where a streak of any length can be tried */
   const big = async file => {
     if (HOST === NEW) try { const u = new URL(file,location.href), r = await fetch(`https://${OLD}${u.pathname}${u.search}`); if (r.ok) return r; } catch {}
     return fetch(file);
@@ -23,6 +24,7 @@
     {id:'chronoline', name:'Chronoline',  emoji:'⏳', from:FIRST},
     {id:'letterlock', name:'Letterlock',  emoji:'🔒', from:'2026-12-24'},
     {id:'beacon',     name:'Beacon',      emoji:'🗼', from:'2026-12-24'},
+    {id:'offcut',     name:'Offcut',      emoji:'✂️', from:'2026-12-26'},
   ];
   const pad = n => String(n).padStart(2,'0');
   const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -49,27 +51,55 @@
       const top = f.sort((a,b) => n(b)-n(a))[0]; return {done:!!top, going:r.some(s => s.i > 0), note:top ? `${n(top)}/${top.deck.length}` : ''}; },
     letterlock: d => { const r = all([4,5,6].map(n => `letterlock:daily:${d}:${n}`));
       return {done:r.some(w => w.done), going:r.some(w => w.guesses?.length), note:r.filter(w => w.done).map(w => `${w.guesses.includes(w.word) ? w.guesses.length : 'X'}/6`).join(', ')}; },
+    offcut: d => { const g = read(`offcut:daily:${d}`), n = (g?.cuts||[]).reduce((t,c) => t+c.pts,0); return {done:!!g?.done, going:!!g?.cuts?.length, note:`${n}/500`}; },
     beacon: d => { const g = read(`beacon:daily:${d}`); return {done:!!g?.done, going:!!g?.marks?.some(Boolean), note:clock(g?.secs||0)}; },
   };
+  /* what a streak earns. look = the flame and the edge of the streak card (these follow the streak you have now);
+     skin = a homepage style and pack = a sound pack (these stay yours once unlocked) */
+  const REWARDS = [
+    {day:3,  look:'ember',   name:'Ember flame'},
+    {day:5,  skin:'paper',   name:'Paper & Ink style'},
+    {day:7,  look:'blue',    name:'Blue flame', ice:2},
+    {day:10, pack:'marimba', name:'Marimba sounds'},
+    {day:14, look:'gold',    name:'Gold trim'},
+    {day:15, skin:'terminal',name:'Retro Terminal style'},
+    {day:21, pack:'chip',    name:'8-bit sounds'},
+    {day:30, look:'aurora',  name:'Aurora card', ice:2, big:true},
+    {day:30, skin:'midnight',name:'Midnight Glow style'},
+    {day:45, pack:'keys',    name:'Typewriter sounds'},
+    {day:90, name:'2 bonus freezes', ice:2, big:true}, {day:180, name:'2 bonus freezes', ice:2, big:true}, {day:365, name:'2 bonus freezes', ice:2, big:true},
+  ];
+  /* Streak freezes. Every 7 days played tops you up to 2. Days 30, 90, 180 and 365 add 2 more on top of that limit, once per streak.
+     A missed day uses one by itself. Frozen days hold the streak but never count towards it. */
+  const ICE_MAX = 2, BONUS = new Set(REWARDS.filter(r => r.big).map(r => r.day));
+  /* winter gifts: one free freeze every two weeks from 12 December to the end of February, also on top of the limit */
+  function giftId(d = today()){ const y = +d.slice(0,4)-(d.slice(5) < '03-01' ? 1 : 0), start = `${y}-12-12`; if (d < start || d >= `${y+1}-03-01`) return null; return plus(start,Math.floor(gap(start,d)/14)*14); }
+
   const round = (id,d) => { try { return ROUNDS[id](d); } catch { return {done:false,going:false,note:''}; } };
   const gamesOn = d => GAMES.filter(g => g.from <= d);
 
   /* saved progress: done {date:[ids]}, streak, best, last (last day played), earned, opened [dates] */
   let p;
-  const load = () => { p = {done:{},streak:0,best:0,last:null,earned:0,opened:[],...read(STORE)};
+  const load = () => { p = {done:{},streak:0,best:0,last:null,earned:0,opened:[],ice:0,frozen:[],gifts:[],...read(STORE)};
     /* nothing counts from before PUZLR opened */
     for (const d in p.done) if (d < FIRST) delete p.done[d]; for (const d in p.done) p.done[d] = p.done[d].map(id => id === 'krilliant' ? 'shrillion' : id); p.opened = p.opened.filter(d => d >= FIRST); if (p.last < FIRST) p.last = null;
-    const most = p.last ? gap(FIRST,p.last)+1 : 0; for (const k of ['streak','best','earned']) p[k] = Math.min(p[k],most); return p; };
+    const most = TEST ? 1e4 : p.last ? gap(FIRST,p.last)+1 : 0; for (const k of ['streak','best','earned']) p[k] = Math.min(p[k],most); return p; };
   const note = (d,id) => { const l = p.done[d] ||= []; if (l.includes(id)) return false; l.push(id); return true; };
+  let gain = null;   /* what the last finished day brought */
   function credit(d){
     if (p.last && d <= p.last) return false;
-    p.streak = p.last && gap(p.last,d) === 1 ? p.streak+1 : 1; p.best = Math.max(p.best,p.streak); p.last = d; p.earned++; return true;
+    const missed = p.last ? gap(p.last,d)-1 : 0, saved = missed > 0 && missed <= p.ice;
+    if (saved){ for (let k = 1; k <= missed; k++) p.frozen.push(plus(p.last,k)); p.ice -= missed; }
+    p.streak = p.last && (!missed || saved) ? p.streak+1 : 1; p.best = Math.max(p.best,p.streak); p.last = d; p.earned++;
+    gain = {saved:saved ? missed : 0, ice:0}; const before = p.ice; if (p.streak % 7 === 0) p.ice = Math.max(p.ice,ICE_MAX); if (BONUS.has(p.streak)) p.ice += 2; gain.ice = p.ice-before; return true;
   }
+  /* days missed since the last one played, while freezes still cover them. null = the streak is over */
+  const pending = () => { const m = p.last ? gap(p.last,today())-1 : -1; return !p.last || m > p.ice ? null : Math.max(0,m); };
   const collect = d => gamesOn(d).filter(g => round(g.id,d).done && note(d,g.id)).length > 0;
   const born = today();
   let day = null;
   function sync(){
-    const now = today(), fresh = !read(STORE), out = {streak:false,full:false}; let changed = fresh; load();
+    const now = today(), fresh = !read(STORE), out = {streak:false,full:false,won:false}; let changed = fresh; load();
     if (fresh){ /* first visit since streaks arrived: count the days already played */
       const won = read('redacted.v1')?.stats?.lastWin; if (won && won >= FIRST && won < now) note(won,'redacted');
       for (let d = FIRST; d < now; d = plus(d,1)){ collect(d); if (p.done[d]) credit(d); }
@@ -77,12 +107,17 @@
     if (day && collect(day)) changed = true;
     for (const d of new Set([born,now])){  /* a round begun before midnight still counts for its own day */
       if (d > now || p.opened.includes(d) || !collect(d)) continue;
-      changed = true; if (credit(d)) out.streak = true; if (d === now && p.done[d].length === gamesOn(d).length) out.full = true;
+      changed = out.won = true; if (credit(d)) out.streak = true; if (d === now && p.done[d].length === gamesOn(d).length) out.full = true;
     }
     if (out.streak && !/firefox/i.test(navigator.userAgent)) try { navigator.storage?.persist?.().catch(() => {}); } catch {}   /* ask the browser not to clear saved progress; Firefox would show a pop-up */
     if (changed) store(STORE,p); return out;
   }
-  const streak = () => { load(); return p.last && gap(p.last,today()) <= 1 ? p.streak : 0; };
+  const streak = () => { load(); return pending() === null ? 0 : p.streak; };
+  /* freezes left once any missed days are covered, how many days they are covering now, and whether a winter gift is waiting */
+  const ice = () => { load(); const m = pending(); return {left:p.ice-(m||0), covering:m||0, gift:p.best > 0 && !p.gifts.includes(giftId()) ? giftId() : null}; };
+  function unwrap(){ load(); const g = giftId(); if (!g || p.gifts.includes(g)) return false; p.gifts.push(g); p.ice++; return store(STORE,p); }
+  const owns = (kind,id) => !id || REWARDS.some(r => r[kind] === id && r.day <= (p?.best ?? load().best));
+  const lookNow = () => { const n = streak(); return REWARDS.filter(r => r.look && r.day <= n).at(-1)?.look || ''; };
   const spare = () => { load(); return Math.max(0,p.earned-p.opened.length); };
   const opened = d => { load(); return p.opened.includes(d); };
   function open(d){
@@ -110,7 +145,7 @@
      on = the mute button. all, fx and music are sliders from 0 to 100. keys = typing sounds.
      Games ask for sound.level('fx') or sound.level('music') and listen with sound.watch(). */
   const sound = (() => {
-    const KEY = 'puzlr:sound', base = {on:true, all:80, fx:80, music:60, keys:true}, hears = [];
+    const KEY = 'puzlr:sound', base = {on:true, all:80, fx:80, music:60, keys:true, pack:''}, hears = [];
     const old = read(KEY), quiet = [read('krilliant2:prefs')?.sound === false, read('wordbridge:prefs')?.sound === false, read('chronoline:muted') === true];
     let v = {...base,...old}; if (!old && quiet.some(Boolean)) v.on = false;   /* anyone who had already muted a game stays muted */
     const tell = () => hears.forEach(f => f(v));
@@ -125,6 +160,16 @@
     /* a short sample, so you can hear what a slider does */
     let ctx; const sample = kind => { const loud = level(kind); if (!loud) return; try { ctx ||= new (window.AudioContext||window.webkitAudioContext)(); ctx.resume(); } catch { return; }
       (kind === 'fx' ? [[784,0,.5],[1175,.09,.7]] : [[196,0,1.8],[294,.05,1.8],[392,.1,1.8],[494,.4,1.5]]).forEach(([f,at,len]) => { const t = ctx.currentTime+at, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime((kind === 'fx' ? .16 : .07)*loud+.0002,t+(kind === 'fx' ? .01 : .09)); g.gain.exponentialRampToValueAtTime(.0001,t+len); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+len+.05); }); };
+    /* sound packs, unlocked by streaks: a tap for buttons and a chime when a daily puzzle is finished. The games keep their own sounds */
+    const PACKS = {
+      marimba:{name:'Marimba', tap:[[880,0,.12,.5]], win:[[523,0,.5,.5],[659,.12,.5,.5],[784,.24,.5,.5],[1047,.36,.9,.5]], type:'sine', knock:.25},
+      chip:{name:'8-bit', tap:[[1175,0,.05,.12],[1568,.045,.06,.12]], win:[[523,0,.09,.14],[659,.09,.09,.14],[784,.18,.09,.14],[1047,.27,.09,.14],[784,.36,.09,.14],[1047,.45,.35,.14]], type:'square'},
+      keys:{name:'Typewriter', tap:[], win:[], clack:true},
+    };
+    function noise(at,len,freq,vol){ const n = Math.ceil(ctx.sampleRate*len), b = ctx.createBuffer(1,n,ctx.sampleRate), d = b.getChannelData(0); for (let i=0;i<n;i++) d[i] = (Math.random()*2-1)*(1-i/n)**3; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.4; g.gain.value = vol; s.connect(f).connect(g).connect(ctx.destination); s.start(ctx.currentTime+at); }
+    function voice(kind,id = v.pack){ const P = PACKS[id], loud = level('fx'); if (!P || !loud) return; try { ctx ||= new (window.AudioContext||window.webkitAudioContext)(); ctx.resume(); } catch { return; }
+      if (P.clack){ for (const at of kind === 'tap' ? [0] : [0,.09,.17,.27,.34,.44]) { noise(at,.03,2600+Math.random()*900,1.1*loud); noise(at+.055,.02,1700,.5*loud); } if (kind === 'win') noise(.58,.09,900,1.8*loud); return; }
+      for (const [f,at,len,vol] of P[kind]){ const t = ctx.currentTime+at, o = ctx.createOscillator(), g = ctx.createGain(); o.type = P.type; o.frequency.value = f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol*.32*loud+.0002,t+.006); g.gain.exponentialRampToValueAtTime(.0001,t+len); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+len+.03); if (P.knock){ const o2 = ctx.createOscillator(), g2 = ctx.createGain(); o2.frequency.value = f*4; g2.gain.setValueAtTime(vol*P.knock*.3*loud+.0002,t); g2.gain.exponentialRampToValueAtTime(.0001,t+.07); o2.connect(g2).connect(ctx.destination); o2.start(t); o2.stop(t+.1); } } }
     /* a button that puts every sound setting back; it greys out when there is nothing to change */
     const reset = b => { b.onclick = () => set(base); watch(() => b.disabled = Object.keys(base).every(k => v[k] === base[k])); };
     const ROWS = [['all','Overall volume'],['fx','Sound effects'],['music','Music','Plays in Shrillion']];
@@ -138,7 +183,7 @@
     /* inside a game, any button with data-sound-settings opens them; live = this page is already playing music */
     let sheet; function panel(live){ if (!sheet){ sheet = document.createElement('dialog'); sheet.setAttribute('aria-label','Sound settings'); sheet.innerHTML = '<h2>Sound settings</h2><div></div><form method="dialog" style="display:flex;align-items:center;gap:16px"><button class="second">Done</button><button type="button" class="pz-reset">Reset to default</button></form>'; reset(sheet.querySelector('.pz-reset')); sheet.onclick = e => { if (e.target === sheet) sheet.close(); }; document.body.append(sheet); if (live) sheet.children[1].dataset.live = 1; controls(sheet.children[1]); } sheet.showModal(); }
     addEventListener('click',e => { const b = e.target.closest?.('[data-sound-settings]'); if (b){ e.preventDefault(); b.closest('dialog')?.close(); panel(b.dataset.soundSettings === 'live'); } });
-    return {level,watch,set,reset,button,controls,panel,get now(){ return v; }};
+    return {level,watch,set,reset,button,controls,panel,voice,PACKS,get now(){ return v; }};
   })();
 
   /* ---------- light or dark: one choice for the whole site, made in Settings or with the button inside a game ----------
@@ -243,7 +288,12 @@
     return open;
   })();
 
-  window.PUZLR = {OLD,NEW,MOVED,HOST,big,report,winter,dress,bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
+  window.PUZLR = {REWARDS,TEST,ice,unwrap,owns,lookNow,giftId,OLD,NEW,MOVED,HOST,big,report,winter,dress,bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
+
+  const cheer = () => { const n = p.streak, got = REWARDS.find(r => r.day === n && r.day === p.best && (r.look || r.skin || r.pack)), f = k => `${k} streak freeze${k === 1 ? '' : 's'}`;
+    return gain?.saved ? `A freeze saved your streak! ${n} days and counting.` : got ? `${n}-day streak! Unlocked: ${got.name}${gain?.ice ? ` and ${f(gain.ice)}` : ''}.` : gain?.ice ? `${n}-day streak! You earned ${f(gain.ice)}.` : n > 1 ? `${n}-day streak! You earned an archive day.` : 'Streak started! Play any game tomorrow to keep it going.'; };
+  /* sound packs add a tap to the pages that have no sounds of their own, and to the bar at the top of every game */
+  { const own = /\/(shrillion|wordbridge|chronoline|letterlock|beacon|offcut)\//.test(location.pathname); addEventListener('click',e => { const b = e.target.closest?.('button,a[href],summary,select'); if (b && (!own || b.closest('.pz-bar'))) sound.voice('tap'); },true); }
 
   /* ---------- inside a game ---------- */
   const game = GAMES.find(g => location.pathname.includes(`/${g.id}/`)); if (!game) return;
@@ -252,7 +302,7 @@
   else if (asked) try { history.replaceState(null,'',location.pathname+location.hash); } catch {}
   addEventListener('DOMContentLoaded',() => {
     if (day) for (const a of document.querySelectorAll('a[href="../"]')){ a.href = `../?archive=${day}`; a.textContent = `← Archive · ${nice(day,{day:'numeric',month:'short'})}`; a.style.background = '#ffd35c'; a.style.color = '#14232b'; }
-    const check = () => { const r = sync(); if (r.streak || r.full) setTimeout(() => toast(r.full ? `Full set! All ${gamesOn(today()).length} done today.` : p.streak > 1 ? `${p.streak}-day streak! You earned an archive day.` : 'Streak started! You earned an archive day.'),1600); };
+    const check = () => { const r = sync(); if (r.won) setTimeout(() => sound.voice('win'),900); if (r.streak || r.full) setTimeout(() => toast(r.full ? `Full set! All ${gamesOn(today()).length} done today.` : cheer()),1600); };
     sync(); setInterval(() => { if (!document.hidden) check(); },1500); addEventListener('pagehide',sync);
   });
 })();

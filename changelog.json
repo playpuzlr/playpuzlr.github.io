@@ -1,5 +1,45 @@
 [
  {
+  "date": "2026-12-27",
+  "title": "v1.6 Offcut, flags and streak rewards",
+  "changes": [
+   "New daily game: Offcut. Cut a duck, a cactus or a pizza exactly in half and let the scale judge you",
+   "Offcut has five shapes a day, plus Unlimited for as many as you like",
+   "New in Atlas Daily: Flags. Ten flags at a time, from Easy to Impossible, as often as you want",
+   "Streak freezes: miss a day and one saves your streak by itself. Every 7 days you play tops you up to 2, and long streaks earn extra",
+   "Streak rewards: your flame and streak card change as your streak grows, and you unlock homepage styles and sound packs",
+   "Tap your streak on the homepage to see how it all works and what comes next",
+   "A winter gift: one free streak freeze every two weeks until the end of February"
+  ],
+  "banner": {
+   "label": "New update",
+   "title": "Meet Offcut",
+   "pictures": [
+    {
+     "src": "updates/offcut.webp",
+     "text": "Cut it exactly in half. Easy, right?"
+    }
+   ],
+   "news": [
+    {
+     "icon": "flame",
+     "title": "Streak rewards",
+     "text": "Freezes, new flames, homepage styles and sounds"
+    },
+    {
+     "icon": "flag",
+     "title": "Flags in Atlas",
+     "text": "Four levels, play as much as you like"
+    },
+    {
+     "icon": "snow",
+     "title": "Winter gifts",
+     "text": "A free streak freeze every two weeks"
+    }
+   ]
+  }
+ },
+ {
   "date": "2026-12-26",
   "title": "v1.5.8 Atlas Daily is now a puzzle",
   "changes": [

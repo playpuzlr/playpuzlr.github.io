@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2210%22%20fill%3D%22%23ffbf6b%22/%3E%3Cpath%20transform%3D%22translate%284.8%204.8%29%20scale%28.8%29%22%20fill%3D%22none%22%20stroke%3D%22%2314232b%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20d%3D%22M21%208c-8%201-14%208-14%2017%200%208%205%2014%2011%2015l5-33ZM29%209l-5%2032c10%200%2017-7%2017-16%200-8-5-14-12-16Z%22/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2c8c7b">
+<script src="../puzlr.js?v=19"></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PUZLR">
+<meta property="og:title" content="Offcut">
+<meta property="og:description" content="Cut it exactly in half. Five new shapes every day.">
+<meta property="og:url" content="https://playpuzlr.github.io/offcut/">
+<meta property="og:image" content="https://playpuzlr.github.io/previews/offcut.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Offcut on PUZLR">
+<meta name="twitter:card" content="summary_large_image">
+<title>Offcut</title>
+<meta name="description" content="Cut a duck exactly in half. Five shapes a day, one straight cut each, and a scale that never lies.">
+<style>
+@font-face{font-family:"Bowlby One";src:url(fonts/bowlby.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;font-weight:300 900;src:url(fonts/figtree.woff2) format("woff2");font-display:swap}
+:root{--mat:#2c8c7b;--grid:#ffffff24;--deep:#1c5f54;--paper:#fff6e3;--ink:#14232b;--go:#ffd35c;color-scheme:light;--nav:#1c5f5499;--nav-line:#ffffff2b;--nb:#1c5f54;--ni:#fff;--ne:#ffffff40;--nf:#fff}
+:root[data-theme=dark]{--mat:#14443d;--grid:#ffffff12;--deep:#0b2b27;--nav:#0b2b2799;--nb:#0b2b27}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--mat:#14443d;--grid:#ffffff12;--deep:#0b2b27;--nav:#0b2b2799;--nb:#0b2b27}}
+*{box-sizing:border-box;min-width:0;margin:0}[hidden]{display:none!important}
+html{background:var(--mat)}body{font:500 16px/1.4 Figtree,system-ui,sans-serif;min-height:100dvh;color:#fff;overflow-x:clip;-webkit-tap-highlight-color:transparent;background:linear-gradient(var(--grid) 1px,transparent 1px) center top/28px 28px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) center top/28px 28px}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button{border:0;background:none}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+main{max-width:480px;margin:0 auto;padding:0 16px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center}
+.logo{position:relative;font:400 36px/42px "Bowlby One",Impact,sans-serif;color:var(--paper);height:42px}.logo span{display:block;clip-path:polygon(0 0,100% 0,100% 40%,0 60%)}.logo span+span{position:absolute;inset:0;clip-path:polygon(0 62%,100% 42%,100% 100%,0 100%);transform:translate(4px,2px);color:var(--go)}
+.seg{display:flex;background:var(--deep);border-radius:99px;padding:3px;margin:8px 0 6px}.seg button{min-height:38px;padding:0 18px;border-radius:99px;font-weight:700;font-size:15px}.seg [aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.calm *{animation:none!important;transition:none!important}
+#dots{display:flex;gap:7px;margin:4px 0 6px}#dots:empty{display:none}#dots i{font:700 14px/30px Figtree,sans-serif;width:40px;height:30px;border-radius:8px;background:var(--deep);color:#14232b}#dots .now{outline:2.5px solid var(--paper);outline-offset:-2.5px}
+.t4{background:#8fe08a!important}.t3{background:#ffe07a!important}.t2{background:#ffb26b!important}.t1{background:#ff8f86!important}
+#task{font:800 25px/1.15 Figtree,sans-serif;text-wrap:balance}#vtext{font:800 clamp(19px,5.6vw,25px)/1.15 Figtree,sans-serif}#sub{margin-top:4px;text-wrap:balance}.say{min-height:62px;display:grid;align-content:center;width:100%}
+#mat{position:relative;width:min(100%,430px,calc(100dvh - 386px));min-width:min(100%,250px);aspect-ratio:1;touch-action:none;cursor:crosshair;border-radius:18px;margin:4px 0 8px;user-select:none;-webkit-user-select:none}#mat svg{width:100%;height:100%;overflow:visible;display:block}
+.shadow path{fill:#0003}.edge{fill:none;stroke:#14232b;stroke-width:3.4;stroke-linejoin:round;vector-effect:non-scaling-stroke}.ln{fill:none;stroke-width:3;stroke-linecap:round}.ln2{fill:none;stroke:#14232b;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.pupil{transition:transform .12s}
+.far{stroke:#fff;stroke-width:1.2;opacity:.4;stroke-dasharray:3 5}.cutline{stroke:#fff;stroke-width:5.5;stroke-linecap:round;paint-order:stroke}.cutline{filter:drop-shadow(0 0 0 #14232b)}.grip{fill:var(--go);stroke:#14232b;stroke-width:2.4}
+.flash{stroke:#fff;stroke-width:4;stroke-dasharray:1;stroke-dashoffset:1;animation:slash .28s ease-out forwards}@keyframes slash{60%{stroke-dashoffset:0;opacity:1}to{stroke-dashoffset:0;opacity:0}}
+.piece{transform-box:view-box;transform-origin:center;transform:translate(var(--x),var(--y)) rotate(var(--r));animation:apart .5s .12s cubic-bezier(.2,1.5,.4,1) backwards}@keyframes apart{from{transform:none}}
+#tip{position:absolute;inset:auto 0 0;font-size:14px;font-weight:600;pointer-events:none;text-shadow:0 1px 3px #0008}
+.big{min-height:54px;padding:0 34px;border-radius:14px;background:var(--go);color:#14232b;font-weight:800;font-size:19px;border:2.5px solid #14232b;box-shadow:0 5px 0 #14232b;transition:transform .08s,box-shadow .08s}.big:active{transform:translateY(4px);box-shadow:0 1px 0 #14232b}.big:disabled{opacity:.45}.plain{background:var(--paper)}
+#verdict{width:100%}.sum{display:flex;align-items:center;justify-content:center;gap:12px}.sum b{font:400 34px/1 "Bowlby One",Impact,sans-serif;color:var(--go)}
+#foot{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:92px}#foot:not(.cut_){align-items:flex-start;padding-top:8px}#scales{display:none}.cut_ #scales{display:grid;flex:1;max-width:250px;gap:4px}#scales svg{width:100%;display:block;overflow:visible}#scales.two svg{max-height:50px}.what{font:700 17px Figtree,sans-serif;text-anchor:end;fill:#fff}
+.beam{transform-origin:150px 40px;transform:rotate(var(--lean));animation:tip .9s .4s cubic-bezier(.3,1.7,.5,1) backwards}@keyframes tip{from{transform:none}}.beam rect{fill:#14232b}.beam .pan{fill:var(--paper)}.beam text{font:800 23px Figtree,sans-serif;text-anchor:middle;fill:#14232b}path.foot{fill:#14232b}
+#end h2{font:800 30px/1.1 Figtree,sans-serif}#end .tot{font:400 74px/1 "Bowlby One",Impact,sans-serif;color:var(--go);margin:16px 0 4px}#list{list-style:none;padding:0;width:100%;margin:20px 0;display:grid;gap:8px}#list li{display:flex;gap:12px;align-items:center;background:var(--deep);border-radius:12px;padding:9px 12px;text-align:left;font-weight:700}#list b{width:46px;line-height:34px;border-radius:8px;text-align:center;color:#14232b}#list small{display:block;font-weight:500;font-size:14px}.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}#end,#play{width:100%;display:flex;flex-direction:column;align-items:center}.acts a{text-decoration:none;display:inline-grid;place-items:center}.quiet{min-height:44px;text-decoration:underline;text-underline-offset:4px;margin-top:10px;font-weight:600}
+
+#end{padding-top:4px}#end .big{font-size:17px;min-height:50px;padding:0 24px}
+dialog{margin:auto;border:3px solid var(--ink);border-radius:18px;padding:22px;width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 30px);overflow:auto;background:var(--paper);color:var(--ink)}dialog::backdrop{background:#0009}dialog h2{font:800 25px/1.1 Figtree,sans-serif;margin-bottom:10px}dialog p+p{margin-top:10px}dialog .acts{justify-content:flex-start;margin-top:18px}dialog .big{min-height:46px;font-size:16px;padding:0 20px;box-shadow:0 4px 0 #14232b}dialog .plain{background:#fff}dialog svg{display:block;width:100%;max-width:300px;margin:12px auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>PUZLR.bar({theme:true,sound:true,help:'helpBtn'})</script>
+<main>
+  <h1 class="logo" aria-label="Offcut"><span aria-hidden="true">OFFCUT</span><span aria-hidden="true">OFFCUT</span></h1>
+  <div class="seg" id="modes" role="group" aria-label="Mode"><button data-mode="daily" id="dayName">Daily</button><button data-mode="unlimited">Unlimited</button></div>
+  <div id="dots" role="img"></div>
+  <div id="play">
+    <div class="say"><div id="ask"><h2 id="task"></h2><p id="sub"></p></div>
+    <div id="verdict" role="status" hidden><div class="sum"><span id="vtext"></span><b id="pts"></b></div></div></div>
+    <div id="mat" tabindex="0" role="application" aria-label="Cutting mat. Drag across the shape, or use the arrow keys to move the blade, comma and full stop to turn it, and Enter to cut."><svg viewBox="0 0 240 240"><g id="shape"></g><g id="blade"></g><g id="pin"></g></svg><p id="tip"></p></div>
+    <div id="foot"><div id="scales"></div><button class="big" id="cut" disabled>Cut</button><button class="big plain" id="next" hidden></button></div>
+  </div>
+  <div id="end" hidden><p class="tot"><span id="total"></span></p><p>out of 500</p><h2 id="rank"></h2><ul id="list"></ul><div class="acts"><button class="big" id="again">New shapes</button><button class="big" id="share">Share result</button><button class="big plain" id="more">Play Unlimited</button><a class="big plain" href="../">← Back to PUZLR</a></div><button class="quiet" id="retry">Try these five again</button></div>
+</main>
+<dialog id="help" aria-label="How to play"><h2>How to play</h2>
+<p><b>Drag</b> across the shape to lay the blade, then drag either end to adjust it. Press <b>Cut</b> when you’re happy. You get one try.</p>
+<svg viewBox="0 0 240 120" aria-hidden="true"><path d="M70 92C44 92 40 62 62 56C64 32 96 24 110 40C128 24 162 32 162 58C190 60 188 92 164 92Z" fill="#8fd3e8" stroke="#14232b" stroke-width="3.500" stroke-linejoin="round"/><path d="M118 10L108 112" stroke="#14232b" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/><circle cx="118" cy="10" r="8" fill="#ffd35c" stroke="#14232b" stroke-width="2.500"/><circle cx="108" cy="112" r="8" fill="#ffd35c" stroke="#14232b" stroke-width="2.500"/></svg>
+<p>Five shapes, up to 100 points each. The closer the scale gets to what was asked, the more you score.</p>
+<div class="acts"><form method="dialog"><button class="big">Got it</button></form><button class="big plain" data-sound-settings>Sound settings</button></div></dialog>
+<script src="game.js?v=1"></script>
+</body>
+</html>
