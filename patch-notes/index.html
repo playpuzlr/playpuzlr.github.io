@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2210%22%20fill%3D%22%23b8dc3c%22/%3E%3Cg%20transform%3D%22translate%284.8%204.8%29%20scale%28.8%29%22%20fill%3D%22none%22%20stroke%3D%22%2317200a%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M14%2018h20v15a10%2010%200%200%201-20%200ZM17%2018a7%207%200%200%201%2014%200M24%2018v24M14%2025H6M14%2034l-7%204M34%2025h8M34%2034l7%204M18%2012l-4-5M30%2012l4-5%22/%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#b8dc3c">
+<script src="../puzlr.js?v=21"></script>
+<title>Patch Notes</title>
+<meta name="description" content="Fix a tiny game that plays itself. Everyone has opinions, and so does the goose.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PUZLR">
+<meta property="og:title" content="Patch Notes">
+<meta property="og:description" content="Fix a tiny game. Everyone has opinions.">
+<meta property="og:url" content="https://playpuzlr.github.io/patch-notes/">
+<meta property="og:image" content="https://playpuzlr.github.io/previews/patch-notes.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Patch Notes on PUZLR">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Pixelify Sans";font-weight:500 700;src:url(fonts/pixelify.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;font-weight:300 900;src:url(fonts/figtree.woff2) format("woff2");font-display:swap}
+:root{--nav:#b8dc3cb0;--nav-line:#17200a33;--nb:#17200a;--ni:#fff;--ne:#17200a;--nf:#17200a}:root[data-theme=dark]{--nav:#1d2611b0;--nb:#0d1207;--ne:#3a4a24;--nf:#d6f06a}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--nav:#1d2611b0;--nb:#0d1207;--ne:#3a4a24;--nf:#d6f06a}}
+:root{color-scheme:light;--wall:#b8dc3c;--dot:#a5c92b;--on:#17200a;--ink:#17200a;--paper:#fffbea;--soft:#5d6349;--hot:#ff6b5e;--mint:#5fd39a;--sun:#ffd35c;--deep:#17200a}
+:root[data-theme=dark]{--wall:#1d2611;--dot:#27331a;--on:#d6f06a;--deep:#0d1207}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--wall:#1d2611;--dot:#27331a;--on:#d6f06a;--deep:#0d1207}}
+*{box-sizing:border-box;min-width:0;margin:0}[hidden]{display:none!important}
+body{background:radial-gradient(var(--dot) 2px,transparent 2.4px) 0 0/22px 22px,var(--wall);color:var(--on);font:500 16px/1.4 Figtree,system-ui,sans-serif;min-height:100dvh;padding:0 0 28px;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid #2f7de0;outline-offset:2px}
+main{max-width:1068px;margin:0 auto;padding:0 14px;display:grid;gap:0 26px}h1,h2,.px{font-family:"Pixelify Sans",Figtree,sans-serif;font-weight:700;line-height:1.1}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:9px}h1{font-size:31px;margin-right:auto}.round{width:44px;height:44px;border-radius:12px;background:var(--deep);color:#fff;display:grid;place-items:center}.round svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.screen{position:sticky;top:calc(var(--pz-top,0px) + 8px);z-index:3;border:3px solid var(--ink);border-radius:14px;background:var(--ink);overflow:hidden;box-shadow:0 5px 0 #17200a;color:#fff}.screen canvas{display:block;width:100%;aspect-ratio:24/11;cursor:pointer}.bar{display:flex;align-items:center;gap:9px;padding:5px 11px;font-weight:700;font-size:14.500px;line-height:1.2;min-height:42px}.bar b{flex:none;font-size:18px}#state{flex:1}#count{flex:none;opacity:.8}
+.panel{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 5px 0 #17200a;padding:12px;margin-top:14px;display:grid;gap:10px}
+.title{display:flex;align-items:center;gap:10px;font-weight:700}.title input{flex:1;height:44px;border:2.5px solid var(--ink);border-radius:9px;padding:0 11px;background:#fff;font-weight:600;font-size:17px}
+#dials{display:grid;grid-template-columns:1fr 1fr;gap:9px}.dial{position:relative;border:2.5px solid var(--ink);border-radius:11px;background:#fff;padding:6px 7px 7px;text-align:center}.dial>span{display:flex;justify-content:center;gap:6px;font-weight:700;font-size:14.500px;text-transform:capitalize}.dial small{font-weight:700;color:#b03a30;font-size:14px;text-transform:none}.dial div{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-top:3px}.dial div button{height:44px;border-radius:9px;background:var(--sun);border:2.5px solid var(--ink);font:700 24px/1 Figtree}.dial div button:disabled{opacity:.35;cursor:default}.dial output{font:800 30px/1 Figtree,sans-serif}.dial.sat{background:#ffe9e4}.dial .goose{position:absolute;inset:auto auto 4px 6px;width:86px;height:50px;display:block}.dial .goose svg{width:100%;height:100%;overflow:visible}.dial.sat div button{visibility:hidden}.dial.sat output{visibility:hidden}.dial.sat .goose{animation:plop .35s cubic-bezier(.3,1.7,.5,1)}@keyframes plop{from{transform:translateY(-46px)}}.dial .now{position:absolute;right:9px;bottom:8px;font:800 24px/1 Figtree,sans-serif}
+#sw{display:grid;grid-template-columns:1fr 1fr;gap:9px}#sw button{display:grid;grid-template-columns:36px 1fr;gap:0 9px;align-items:center;text-align:left;min-height:52px;padding:5px 8px;background:#fff;border:2.5px solid var(--ink);border-radius:11px;line-height:1.2}#sw i{position:relative;width:36px;height:22px;border-radius:11px;background:#d8d3bd;border:2.5px solid var(--ink)}#sw i::after{content:"";position:absolute;inset:1.500px auto 1.500px 2px;width:14px;border-radius:50%;background:var(--ink);transition:transform .15s}#sw [aria-checked=true]{background:#e6f8d0}#sw [aria-checked=true] i{background:var(--mint)}#sw [aria-checked=true] i::after{transform:translateX(13px)}#sw b{font-size:14.500px}#sw small{grid-column:2;font-size:13.500px;font-weight:600;color:#b03a30}
+#tix{list-style:none;padding:0;display:grid;gap:9px;align-content:start;margin-top:18px}#tix li{display:grid;grid-template-columns:30px 1fr;gap:0 10px;align-items:start;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:10px 12px}#tix li>i{font-style:normal;font-weight:800;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#e4dfc9;border:2.5px solid var(--ink);font-size:15px;line-height:1}#tix b{display:block;font-weight:800;font-size:17px;line-height:1.22}#tix p{font-size:15px;color:var(--soft);margin-top:2px}#tix small{float:right;font-weight:700;font-size:14px;white-space:nowrap;padding:2px 0 0 10px}#tix p{clear:none}#tix .no{background:#ffe3dd}#tix .no>i{background:var(--hot)}#tix .yes{background:#e6f8d0;padding:7px 12px}#tix .yes>i{background:var(--mint)}#tix .yes p{display:none}#tix .yes b{font-size:15.500px;font-weight:700;padding-top:3px}#tix .new{animation:drop .5s cubic-bezier(.2,1.4,.4,1)}@keyframes drop{from{transform:translateY(-30px) rotate(-2deg);opacity:0}}
+.quiet{justify-self:start;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-weight:600;margin-top:6px}
+.pop{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#0d1207c9;z-index:9}.sheet{width:min(440px,100%);max-height:100%;overflow:auto;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:20px;animation:drop .4s}.sheet h2{font-size:31px}.sheet>p{margin-top:5px;font-weight:600}#revs{list-style:none;padding:0;margin:13px 0 16px;display:grid;gap:8px}#revs li{border-top:2px solid #e3dcc0;padding-top:7px}.st{color:#a86400;letter-spacing:1px}.go{min-height:52px;width:100%;border-radius:12px;background:var(--wall);border:2.5px solid var(--ink);color:var(--on);font-weight:800;font-size:17px}a.go{display:grid;place-items:center;text-decoration:none}.go+.go{margin-top:9px;background:#fff;color:var(--ink)}
+@media (min-width:900px){main{grid-template-columns:minmax(0,580px) minmax(0,1fr)}.top{grid-column:1/-1}.left{grid-row:2}#tix{margin-top:0}.right{grid-row:2}#dials,#sw{grid-template-columns:repeat(4,1fr)}#sw button{grid-template-columns:1fr;gap:5px;align-content:start;min-height:96px}#sw small{grid-column:1}.screen{position:relative;top:0}.dial{padding-inline:4px}.dial div{grid-template-columns:38px 1fr 38px}}
+@media (max-width:360px){main{padding-inline:9px}.panel{padding:9px}#sw b{font-size:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>PUZLR.bar({theme:true,sound:true})</script>
+<main id="shut" hidden><h1>Patch Notes</h1><p>This one opens on New Year’s Eve.</p></main>
+<main id="play" hidden>
+<div class="top"><h1>Patch Notes</h1></div>
+<div class="left">
+  <div class="screen"><canvas id="cv" role="img" aria-label="The game, playing itself with your settings. Tap to skip to the end."></canvas><div class="bar"><b id="mark" aria-hidden="true"></b><span id="state" role="status"></span><span id="count"></span></div></div>
+  <div class="panel"><label class="title">Title<input id="name" maxlength="40" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><div id="dials"></div><div id="sw" role="group" aria-label="Switches"></div></div>
+</div>
+<div class="right"><ul id="tix" aria-label="Tickets"></ul><button class="quiet" id="reset">Start over</button></div>
+<div class="pop" id="done" role="dialog" aria-label="Shipped" hidden><div class="sheet"><h2 id="doneT"></h2><p id="doneP"></p><ul id="revs"></ul><button class="go" id="share">Copy result</button><button class="go" id="again">Start over</button><a class="go" href="../">← Back to PUZLR</a></div></div>
+</main>
+<script>document.getElementById(PUZLR.funOpen() ? 'play' : 'shut').hidden = false</script>
+<script src="engine.js?v=1"></script>
+<script src="tickets.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

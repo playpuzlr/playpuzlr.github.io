@@ -1,5 +1,56 @@
 [
  {
+  "date": "2026-12-31",
+  "title": "v1.6B Patch Notes",
+  "changes": [
+   "New game: Patch Notes. Fix a tiny game that plays itself while ten people send you complaints, and a goose sits on your controls",
+   "It’s hard, it’s just for fun, and it doesn’t touch your streak",
+   "The last countdown door is open. Everything in it goes away after today"
+  ],
+  "banner": {
+   "label": "New game",
+   "title": "Patch Notes",
+   "pictures": [
+    {
+     "src": "updates/patch-notes.webp",
+     "text": "Fix a tiny game. Everyone has opinions."
+    }
+   ]
+  }
+ },
+ {
+  "date": "2026-12-28",
+  "title": "v1.6A.1 2026 Countdown",
+  "changes": [
+   "2026 Countdown: play any game, then open that day’s door. There are four, until 31 December",
+   "The countdown gifts are limited. Once it ends, they’re gone",
+   "New Inventory: see everything you can unlock, where it comes from and how rare it is",
+   "Everyone who plays before the year ends gets a “Here in 2026” badge"
+  ],
+  "banner": {
+   "label": "Until 31 December",
+   "title": "2026 Countdown",
+   "pictures": [
+    {
+     "src": "updates/countdown.webp",
+     "text": "Play a game, open a door"
+    }
+   ],
+   "news": [
+    {
+     "icon": "snow",
+     "title": "Limited gifts",
+     "text": "Gone once the year ends"
+    },
+    {
+     "icon": "flame",
+     "title": "New Inventory",
+     "text": "Everything you can unlock, in one place"
+    }
+   ]
+  }
+ },
+ {
   "date": "2026-12-26",
   "title": "v1.6A Winter update, part one",
   "changes": [

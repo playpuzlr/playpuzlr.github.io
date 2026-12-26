@@ -5,7 +5,7 @@
   const {FIRST,today,nice,read} = PUZLR, $ = id => document.getElementById(id);
   const DATE = /\d{4}-\d\d-\d\d/, LINK = 8000, ROOM = 8e6;
   /* only these are copied. Atlas Daily's private data key (atlas-key) is left out on purpose */
-  const MINE = [/^puzlr:(progress|settings|looks|sound)$/, /^atlas-(passport|days)$/, /^atlas-game:\d{4}-\d\d-\d\d$/, /^redacted\.v1$/, /^redacted:day:\d{4}-\d\d-\d\d$/, /^chronoline:(records|prefs|run:[\w:-]+)$/, /^(letterlock|beacon|wordbridge|krilliant2|offcut):[\w:-]+$/, /^atlas-flags$/];
+  const MINE = [/^puzlr:(progress|settings|looks|sound|extras)$/, /^atlas-(passport|days)$/, /^atlas-game:\d{4}-\d\d-\d\d$/, /^redacted\.v1$/, /^redacted:day:\d{4}-\d\d-\d\d$/, /^chronoline:(records|prefs|run:[\w:-]+)$/, /^(letterlock|beacon|wordbridge|krilliant2|offcut|patchnotes):[\w:-]+$/, /^atlas-flags$/];
   const ours = k => MINE.some(r => r.test(k));
   const plain = o => o && typeof o === 'object' && !Array.isArray(o);
 
@@ -67,6 +67,7 @@
   function join(k,a,b){
     if (a === null) return b;
     if (k === 'puzlr:progress') return fits(k,a) ? progress(a,b) : b;
+    if (k === 'puzlr:extras') return {...b,...a,doors:both(a.doors||[],b.doors||[])};
     if (k === 'redacted.v1') return fits(k,a) ? redacted(a,b) : b;
     if (k === 'chronoline:records' || k === 'atlas-flags') return biggest(a,b);
     if (/^atlas-(passport|days)$/.test(k)) return {...b,...a};

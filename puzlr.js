@@ -69,6 +69,20 @@
     {day:45, pack:'keys',    name:'Typewriter sounds'},
     {day:90, name:'2 bonus freezes', ice:2, big:true}, {day:180, name:'2 bonus freezes', ice:2, big:true}, {day:365, name:'2 bonus freezes', ice:2, big:true},
   ];
+  /* everything in the inventory: the streak rewards, rarer the longer the streak, and limited items that can only be had for a while.
+     door = the countdown day that gives it */
+  const RARITY = {Common:'#b9c5cc',Uncommon:'#7ed492',Rare:'#62b6ff',Epic:'#b892ff',Legendary:'#ffc53a',Limited:'#ff7d9c'}, rarity = d => d < 7 ? 'Common' : d < 14 ? 'Uncommon' : d < 21 ? 'Rare' : d < 45 ? 'Epic' : 'Legendary';
+  const DOORS = [
+    {date:'2026-12-28', title:'A limited style', short:'Snow Day', icon:'snow'},
+    {date:'2026-12-29', title:'Limited sounds', short:'Music Box', icon:'note'},
+    {date:'2026-12-30', title:'Early access', short:'Patch Notes', icon:'bug'},
+    {date:'2026-12-31', title:'Goodbye, 2026', short:'2026', icon:'star', say:'Thank you for being here at the very start. See you in 2027!'},
+  ];
+  const ITEMS = [...REWARDS.filter(r => r.look || r.skin || r.pack).map(r => ({...r,rare:rarity(r.day)})),
+    {skin:'snowday', name:'Snow Day style', rare:'Limited', door:'2026-12-28'}, {pack:'box', name:'Music Box sounds', rare:'Limited', door:'2026-12-29'},
+    {game:'patch-notes', name:'Early access to Patch Notes', rare:'Limited', door:'2026-12-30'},
+    {skin:'y26', name:'2026 style', rare:'Limited', door:'2026-12-31'}, {look:'spark', name:'Sparkler flame', rare:'Limited', door:'2026-12-31'},
+    {badge:'here26', name:'Here in 2026', rare:'Limited'}];
   /* Streak freezes. Every 7 days played tops you up to 2. Days 30, 90, 180 and 365 add 2 more on top of that limit, once per streak.
      A missed day uses one by itself. Frozen days hold the streak but never count towards it. */
   const ICE_MAX = 2, BONUS = new Set(REWARDS.filter(r => r.big).map(r => r.day));
@@ -116,8 +130,12 @@
   /* freezes left once any missed days are covered, how many days they are covering now, and whether a winter gift is waiting */
   const ice = () => { load(); const m = pending(); return {left:p.ice-(m||0), covering:m||0, gift:p.best > 0 && !p.gifts.includes(giftId()) ? giftId() : null}; };
   function unwrap(){ load(); const g = giftId(); if (!g || p.gifts.includes(g)) return false; p.gifts.push(g); p.ice++; return store(STORE,p); }
-  const owns = (kind,id) => !id || REWARDS.some(r => r[kind] === id && r.day <= (p?.best ?? load().best));
-  const lookNow = () => { const n = streak(); return REWARDS.filter(r => r.look && r.day <= n).at(-1)?.look || ''; };
+  const dayNow = () => TEST && read('puzlr:test-day') || today();   /* the test copy can pretend it is another day */
+  const openDoors = () => read('puzlr:extras')?.doors||[], openDoor = d => { const e = read('puzlr:extras')||{}, l = e.doors||[]; return d <= dayNow() && dayNow() <= DOORS.at(-1).date && !l.includes(d) && store('puzlr:extras',{...e,doors:[...l,d]}); };
+  const has = i => { p ?? load(); return i.day ? i.day <= p.best : i.door ? openDoors().includes(i.door) : Object.keys(p.done).some(d => d < '2027-01-01' && p.done[d].length && !p.opened.includes(d)); };
+  const owns = (kind,id) => !id || ITEMS.some(i => i[kind] === id && has(i));
+  const funOpen = () => dayNow() >= '2026-12-31' || openDoors().includes('2026-12-30');   /* Patch Notes: for everyone from New Year's Eve, a day earlier through the countdown */
+  const lookNow = () => { const n = streak(), own = read('puzlr:settings')?.flame; if (own && owns('look',own)) return own; return REWARDS.filter(r => r.look && r.day <= n).at(-1)?.look || ''; };
   const spare = () => { load(); return Math.max(0,p.earned-p.opened.length); };
   const opened = d => { load(); return p.opened.includes(d); };
   function open(d){
@@ -164,6 +182,7 @@
     const PACKS = {
       marimba:{name:'Marimba', tap:[[880,0,.12,.5]], win:[[523,0,.5,.5],[659,.12,.5,.5],[784,.24,.5,.5],[1047,.36,.9,.5]], type:'sine', knock:.25},
       chip:{name:'8-bit', tap:[[1175,0,.05,.12],[1568,.045,.06,.12]], win:[[523,0,.09,.14],[659,.09,.09,.14],[784,.18,.09,.14],[1047,.27,.09,.14],[784,.36,.09,.14],[1047,.45,.35,.14]], type:'square'},
+      box:{name:'Music Box', tap:[[2093,0,.35,.3]], win:[[1047,0,.9,.4],[1319,.16,.9,.4],[1568,.32,.9,.4],[1319,.48,.7,.3],[2093,.64,1.5,.45]], type:'sine', knock:.12},
       keys:{name:'Typewriter', tap:[], win:[], clack:true},
     };
     function noise(at,len,freq,vol){ const n = Math.ceil(ctx.sampleRate*len), b = ctx.createBuffer(1,n,ctx.sampleRate), d = b.getChannelData(0); for (let i=0;i<n;i++) d[i] = (Math.random()*2-1)*(1-i/n)**3; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.4; g.gain.value = vol; s.connect(f).connect(g).connect(ctx.destination); s.start(ctx.currentTime+at); }
@@ -302,12 +321,12 @@
     return open;
   })();
 
-  window.PUZLR = {REWARDS,TEST,ice,unwrap,owns,lookNow,giftId,OLD,NEW,MOVED,HOST,big,report,winter,dress,bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
+  window.PUZLR = {ITEMS,RARITY,DOORS,clock:dayNow,has,openDoors,openDoor,funOpen,REWARDS,TEST,ice,unwrap,owns,lookNow,giftId,OLD,NEW,MOVED,HOST,big,report,winter,dress,bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
 
   const cheer = () => { const n = p.streak, got = REWARDS.find(r => r.day === n && r.day === p.best && (r.look || r.skin || r.pack)), f = k => `${k} streak freeze${k === 1 ? '' : 's'}`;
     return gain?.saved ? `A freeze saved your streak! ${n} days and counting.` : got ? `${n}-day streak! Unlocked: ${got.name}${gain?.ice ? ` and ${f(gain.ice)}` : ''}.` : gain?.ice ? `${n}-day streak! You earned ${f(gain.ice)}.` : n > 1 ? `${n}-day streak! You earned an archive day.` : 'Streak started! Play any game tomorrow to keep it going.'; };
   /* sound packs add a tap to the pages that have no sounds of their own, and to the bar at the top of every game */
-  { const own = /\/(shrillion|wordbridge|chronoline|letterlock|beacon|offcut)\//.test(location.pathname); addEventListener('click',e => { const b = e.target.closest?.('button,a[href],summary,select'); if (b && (!own || b.closest('.pz-bar'))) sound.voice('tap'); },true); }
+  { const own = /\/(shrillion|wordbridge|chronoline|letterlock|beacon|offcut|patch-notes)\//.test(location.pathname); addEventListener('click',e => { const b = e.target.closest?.('button,a[href],summary,select'); if (b && (!own || b.closest('.pz-bar'))) sound.voice('tap'); },true); }
 
   /* ---------- inside a game ---------- */
   const game = GAMES.find(g => location.pathname.includes(`/${g.id}/`)); if (!game) return;
