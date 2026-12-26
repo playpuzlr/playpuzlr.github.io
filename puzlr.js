@@ -170,6 +170,20 @@
     function voice(kind,id = v.pack){ const P = PACKS[id], loud = level('fx'); if (!P || !loud) return; try { ctx ||= new (window.AudioContext||window.webkitAudioContext)(); ctx.resume(); } catch { return; }
       if (P.clack){ for (const at of kind === 'tap' ? [0] : [0,.09,.17,.27,.34,.44]) { noise(at,.03,2600+Math.random()*900,1.1*loud); noise(at+.055,.02,1700,.5*loud); } if (kind === 'win') noise(.58,.09,900,1.8*loud); return; }
       for (const [f,at,len,vol] of P[kind]){ const t = ctx.currentTime+at, o = ctx.createOscillator(), g = ctx.createGain(); o.type = P.type; o.frequency.value = f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol*.32*loud+.0002,t+.006); g.gain.exponentialRampToValueAtTime(.0001,t+len); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+len+.03); if (P.knock){ const o2 = ctx.createOscillator(), g2 = ctx.createGain(); o2.frequency.value = f*4; g2.gain.setValueAtTime(vol*P.knock*.3*loud+.0002,t); g2.gain.exponentialRampToValueAtTime(.0001,t+.07); o2.connect(g2).connect(ctx.destination); o2.start(t); o2.stop(t+.1); } } }
+    /* short sounds for streaks and gifts, the same for everyone; with a sound pack on, its own chime plays instead.
+       A browser keeps a page silent until it is touched, so a sound that is not allowed yet plays with the next press (within a minute) */
+    const CUES = {
+      streak:[[392,0,.16,.4],[587,.1,.42,.5]],
+      unlock:[[523,0,.16,.42],[659,.09,.16,.42],[784,.18,.16,.42],[1047,.27,.6,.5]],
+      gift:[[1319,.12,.3,.3],[1568,.2,.3,.3],[2093,.28,.7,.34],[330,0,.09,.45]],
+      pick:[[660,0,.07,.35],[880,.06,.14,.35]],
+    };
+    let waiting = null;
+    const chime = kind => { const loud = level('fx'); if (!loud) return; if (v.pack && kind !== 'pick') return voice('win'); for (const [f,at,len,vol] of CUES[kind]){ const t = ctx.currentTime+at, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol*.4*loud+.0002,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+len); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+len+.04); } };
+    function cue(kind){ if (!level('fx')) return; try { ctx ||= new (window.AudioContext||window.webkitAudioContext)(); } catch { return; } waiting = null;
+      if (ctx.state === 'running') return chime(kind); waiting = {kind,at:Date.now()}; ctx.resume().then(ring,() => {}); }
+    const ring = () => { const w = waiting; if (!w || ctx.state !== 'running') return; waiting = null; if (Date.now()-w.at < 6e4) chime(w.kind); };
+    addEventListener('click',() => { if (waiting) ctx.resume().then(ring,() => {}); },true);
     /* a button that puts every sound setting back; it greys out when there is nothing to change */
     const reset = b => { b.onclick = () => set(base); watch(() => b.disabled = Object.keys(base).every(k => v[k] === base[k])); };
     const ROWS = [['all','Overall volume'],['fx','Sound effects'],['music','Music','Plays in Shrillion']];
@@ -183,7 +197,7 @@
     /* inside a game, any button with data-sound-settings opens them; live = this page is already playing music */
     let sheet; function panel(live){ if (!sheet){ sheet = document.createElement('dialog'); sheet.setAttribute('aria-label','Sound settings'); sheet.innerHTML = '<h2>Sound settings</h2><div></div><form method="dialog" style="display:flex;align-items:center;gap:16px"><button class="second">Done</button><button type="button" class="pz-reset">Reset to default</button></form>'; reset(sheet.querySelector('.pz-reset')); sheet.onclick = e => { if (e.target === sheet) sheet.close(); }; document.body.append(sheet); if (live) sheet.children[1].dataset.live = 1; controls(sheet.children[1]); } sheet.showModal(); }
     addEventListener('click',e => { const b = e.target.closest?.('[data-sound-settings]'); if (b){ e.preventDefault(); b.closest('dialog')?.close(); panel(b.dataset.soundSettings === 'live'); } });
-    return {level,watch,set,reset,button,controls,panel,voice,PACKS,get now(){ return v; }};
+    return {level,watch,set,reset,button,controls,panel,voice,cue,PACKS,get now(){ return v; }};
   })();
 
   /* ---------- light or dark: one choice for the whole site, made in Settings or with the button inside a game ----------
@@ -302,7 +316,7 @@
   else if (asked) try { history.replaceState(null,'',location.pathname+location.hash); } catch {}
   addEventListener('DOMContentLoaded',() => {
     if (day) for (const a of document.querySelectorAll('a[href="../"]')){ a.href = `../?archive=${day}`; a.textContent = `← Archive · ${nice(day,{day:'numeric',month:'short'})}`; a.style.background = '#ffd35c'; a.style.color = '#14232b'; }
-    const check = () => { const r = sync(); if (r.won) setTimeout(() => sound.voice('win'),900); if (r.streak || r.full) setTimeout(() => toast(r.full ? `Full set! All ${gamesOn(today()).length} done today.` : cheer()),1600); };
+    const check = () => { const r = sync(); if (r.won) setTimeout(() => sound.voice('win'),900); if (r.streak || r.full) setTimeout(() => { if (!sound.now.pack) sound.cue(r.full || REWARDS.some(x => x.day === p.streak && x.day === p.best) ? 'unlock' : 'streak'); toast(r.full ? `Full set! All ${gamesOn(today()).length} done today.` : cheer()); },1600); };
     sync(); setInterval(() => { if (!document.hidden) check(); },1500); addEventListener('pagehide',sync);
   });
 })();
