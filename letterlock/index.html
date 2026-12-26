@@ -5,7 +5,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%239fdcae%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%2710%27%20y%3D%2721%27%20width%3D%2728%27%20height%3D%2722%27%20rx%3D%274%27/%3E%3Cpath%20d%3D%27M16%2021v-7a8%208%200%200%201%2016%200v7M24%2029v6%27/%3E%3C/g%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#7f2520">
-<script src="../puzlr.js?v=14"></script>
+<script src="../puzlr.js?v=15"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Letterlock">
@@ -74,7 +74,7 @@ h1{font:400 clamp(20px,6.1vw,26px)/1 Holtwood,Rockwell,serif;letter-spacing:.01e
 #case{position:relative;z-index:1;border-radius:26px;padding:14px 16px 6px;color:var(--ink);
   background:radial-gradient(circle at 15px 15px,#fff3c0 0 2px,#8f641b 3px 6px,#0000 6.5px),radial-gradient(circle at calc(100% - 15px) 15px,#fff3c0 0 2px,#8f641b 3px 6px,#0000 6.5px),radial-gradient(circle at 15px calc(100% - 15px),#fff3c0 0 2px,#8f641b 3px 6px,#0000 6.5px),radial-gradient(circle at calc(100% - 15px) calc(100% - 15px),#fff3c0 0 2px,#8f641b 3px 6px,#0000 6.5px),repeating-linear-gradient(90deg,#ffffff14 0 1px,#0000 1px 3px),linear-gradient(100deg,#c48a2b,#f7d684 22%,#dca23b 48%,#f1c767 74%,#b0761d);
   box-shadow:inset 0 2px 1px #fff4c9,inset 0 -6px 9px #7a4d0c8c,inset 0 0 0 2px #8f641b66}
-#slots{position:relative;margin:0 auto;width:max-content;max-width:100%;background:#17100b;border-radius:12px;padding:7px 9px;box-shadow:inset 0 5px 12px #000,0 1.5px 0 #fff0b8;--t:min(50px,calc((100vw - 100px)/var(--n)),calc(6dvh - var(--row,0px)/6))}main:has(#packs:not([hidden])){--row:44px}
+#slots{position:relative;margin:0 auto;width:max-content;max-width:100%;background:#17100b;border-radius:12px;padding:7px 9px;box-shadow:inset 0 5px 12px #000,0 1.5px 0 #fff0b8;--t:min(50px,calc((100vw - 100px)/var(--n)),calc(6dvh - var(--row,0px)/6))}main:has(#packs:not([hidden])){--row:44px}:root[data-size="large"] main{--row:20px}:root[data-size="large"] main:has(#packs:not([hidden])){--row:66px}
 #board{display:grid;gap:4px}
 .r{display:flex;gap:5px;position:relative;height:var(--t)}
 /* once it is over, the unused rows fold away */
@@ -100,7 +100,7 @@ h1{font:400 clamp(20px,6.1vw,26px)/1 Holtwood,Rockwell,serif;letter-spacing:.01e
 .kr{display:flex;gap:5px;justify-content:center;margin-bottom:8px}
 .key{flex:1;max-width:46px;min-width:0;height:clamp(38px,6.3dvh,48px);padding:0;border-radius:8px;background:var(--cream);color:var(--ink);font-weight:700;font-size:19px;text-transform:uppercase;box-shadow:0 3px 0 #b59f70,0 5px 6px #0006}
 .key:active{translate:0 3px;box-shadow:0 0 0 #b59f70}
-.key.wide{max-width:70px;flex:1.6;font-size:15px}@media (max-width:400px){.key.wide{font-size:13px;flex:1.75}}.key svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.key.wide{--fixed-text:1;max-width:70px;flex:1.6;font-size:15px}@media (max-width:400px){.key.wide{--fixed-text:1;font-size:13px;flex:1.75}}.key svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 .key.g{background:var(--right);color:#fff;box-shadow:0 3px 0 #1c6039,0 5px 6px #0006}.key.y{background:var(--near);color:#241300;box-shadow:0 3px 0 #a87200,0 5px 6px #0006}
 .key.n{background:#2d211abf;color:#c5b8a8;box-shadow:none;translate:0 3px}
 
@@ -123,6 +123,7 @@ dialog .second,dialog .btn{min-height:46px;padding:0 18px;border-radius:10px;bac
 dialog [data-sound-settings]{background:#e6d8b6;color:var(--ink)}dialog form{margin-top:12px}.eg{display:flex;align-items:center;gap:12px;margin-bottom:8px}.eg .t{--t:42px;flex:none;text-align:center}
 @media (max-height:790px){#shackle{width:72%}#plate{aspect-ratio:1/.276;padding-top:6.4%}h1{font-size:19px}#sub{font-size:13px;margin-top:3px}.pickers{margin:5px 0 0}#case{padding-top:11px}#slots{--t:min(50px,calc((100vw - 100px)/var(--n)),calc(5.7dvh - var(--row,0px)/6))}#msg{min-height:27px}#kb{margin-top:8px}.kr{margin-bottom:6px}}
 @media (min-width:700px){main{padding-top:0}#tag{margin-top:20px}}
+@media (max-width:400px){:root[data-size="large"] .pickers{gap:5px}:root[data-size="large"] .seg button{padding-inline:8px;min-width:0}}@media (max-width:374px){:root[data-size="large"] .pickers{gap:3px}:root[data-size="large"] .seg button{padding-inline:6px}}
 .calm *{animation:none!important;transition:none!important}
 </style>
 <style data-look="classic">
@@ -159,7 +160,7 @@ main{display:flex;flex-direction:column}#plate{order:1}
 .pickers{order:2}#case{order:3;display:flex;flex-direction:column;align-items:center}#kb{order:4}#tag{order:5}
 #msg{order:-1;min-height:30px;display:grid;place-items:center;font-weight:700}
 #slots{--t:max(38px,min(58px,calc((100vw - 24px)/var(--n) - 5px),calc((100dvh - 446px - var(--row,0px))/6)))}
-main:has(#packs:not([hidden])){--row:42px}
+main:has(#packs:not([hidden])){--row:42px}:root[data-size="large"] main{--row:8px}:root[data-size="large"] main:has(#packs:not([hidden])){--row:50px}
 #board{display:grid;gap:5px}.r{display:flex;gap:5px}
 .t{width:var(--t);height:var(--t);display:grid;place-items:center;border:2px solid var(--line);border-radius:8px;font-size:calc(var(--t)*.52);line-height:1;font-weight:800;text-transform:uppercase}
 .t.full{border-color:var(--ink)}
@@ -172,7 +173,7 @@ main:has(#packs:not([hidden])){--row:42px}
 .r.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 #kb{margin-top:14px}.kr{display:flex;gap:5px;justify-content:center;margin-bottom:6px}
 .key{flex:1;max-width:46px;min-width:0;padding:0;height:clamp(40px,6.6dvh,50px);background:var(--sheet);border:1.5px solid var(--line);border-radius:8px;font-size:17px;font-weight:700;text-transform:uppercase}
-.key:active{transform:scale(.94)}.key.wide{max-width:70px;flex:1.6;font-size:13px}.key svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.key:active{transform:scale(.94)}.key.wide{--fixed-text:1;max-width:70px;flex:1.6;font-size:13px}.key svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 .key.g{background:#2f8f5b;border-color:#2f8f5b}.key.y{background:#c99400;border-color:#c99400}.key.n{background:#6c757a;border-color:#6c757a}
 #tag{width:min(400px,100%)}
 #tally{display:grid;grid-template-columns:auto 1fr;gap:4px 9px;margin-top:6px;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
@@ -182,6 +183,7 @@ main:has(#packs:not([hidden])){--row:42px}
 @media (max-height:700px){h1{font-size:28px}.pickers{margin:7px 0 2px}#kb{margin-top:10px}#slots{--t:max(34px,min(58px,calc((100vw - 24px)/var(--n) - 5px),calc((100dvh - 404px - var(--row,0px))/6)))}#msg{min-height:26px}}
 :root[data-theme="dark"] .key{background:#33424b;border-color:#33424b}:root[data-theme="dark"] .key.n{background:none;border-color:#2a363d;color:#7f8e96}:root[data-theme="dark"] .key.g{background:#2f8f5b}:root[data-theme="dark"] .key.y{background:#c99400}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .key{background:#33424b;border-color:#33424b}:root:not([data-theme="light"]) .key.n{background:none;border-color:#2a363d;color:#7f8e96}:root:not([data-theme="light"]) .key.g{background:#2f8f5b}:root:not([data-theme="light"]) .key.y{background:#c99400}}
+@media (max-width:400px){:root[data-size="large"] .pickers{gap:5px}:root[data-size="large"] .seg button{padding-inline:8px;min-width:0}}@media (max-width:374px){:root[data-size="large"] .pickers{gap:3px}:root[data-size="large"] .seg button{padding-inline:6px}}
 .calm *{animation:none!important;transition:none!important}
 @media (min-width:700px){main{padding-top:0}}
 </style>

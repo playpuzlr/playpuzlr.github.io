@@ -189,10 +189,27 @@
 @media (max-width:374px){.pz-bar.pz-bar{gap:4px;padding-inline:10px}.pz-b.pz-b.pz-b{width:40px;height:40px;font-size:14px}.pz-b.pz-b.pz-back{width:auto;padding:0 11px}}`; document.head.append(c); }
 
   /* the winter theme (winter.js) comes round every December and January, unless it is switched off in Settings */
+  /* Text size: Large. In the games every small size in the stylesheets grows by 2 or 3 px; headings, tiles and boards keep theirs.
+     A rule opts out with --fixed-text:1. The homepage has its own rule. */
+  const sizes = new Map(); let large = false;
+  function enlarge(on){
+    if (document.querySelector('meta[name="puzlr-home"]') || !on && !large) return; large = on;
+    const visit = rules => { for (const r of rules){
+      if (r.cssRules?.length) visit(r.cssRules);
+      if (!r.style || r.style.getPropertyValue('--fixed-text')) continue;
+      if (!sizes.has(r)){   /* a `font` that names its family with a variable can only be read, and changed, as a whole */
+        const own = r.style.fontSize, font = own ? '' : r.style.getPropertyValue('font'), was = own || font.match(/clamp\([^)]*\)|[\d.]+(?:px|rem)/)?.[0] || '', n = was.match(/[\d.]+(?=px|rem)/g)?.at(-1), px = /^[\d.]+px$|^[\d.]+rem$|^clamp\([^()]*px\)$/.test(was) ? n*(was.endsWith('rem') ? 16 : 1) : 99;
+        sizes.set(r,px > 21 ? null : {key:own ? 'font-size' : 'font',was:own || font,big:(own || font).replace(was,`calc(${was} + ${px <= 16 ? 3 : 2}px)`)});
+      }
+      const s = sizes.get(r); if (s) r.style.setProperty(s.key,on ? s.big : s.was,r.style.getPropertyPriority(s.key));
+    } };
+    for (const sheet of document.styleSheets) try { visit(sheet.cssRules); } catch {}   /* a font service's sheet can't be read, and needn't be */
+    dispatchEvent(new Event('resize'));
+  }
   const winter = [11,0].includes(new Date().getMonth()), WINTER = new URL('winter.js?v=2',document.currentScript.src).href; let dress;
-  { let asked = false; dress = () => { const s = read('puzlr:settings'), d = document.documentElement.dataset; d.bar = s?.bar === true ? 'on' : 'off'; d.buttons = s?.buttons === 'same' ? 'same' : 'match'; d.still = s?.motion === false ? 'on' : 'off'; d.winter = winter && s?.winter !== false ? 'on' : 'off';
+  { let asked = false; dress = () => { const s = read('puzlr:settings'), d = document.documentElement.dataset; d.bar = s?.bar === true ? 'on' : 'off'; d.buttons = s?.buttons === 'same' ? 'same' : 'match'; d.still = s?.motion === false ? 'on' : 'off'; d.winter = winter && s?.winter !== false ? 'on' : 'off'; d.size = s?.size === 'large' ? 'large' : 'normal'; if (document.readyState !== 'loading') enlarge(d.size === 'large');
       if (d.winter === 'on' && !asked){ asked = true; const js = document.createElement('script'); js.src = WINTER; document.head.append(js); } };
-    dress(); addEventListener('pageshow',dress); addEventListener('storage',e => { if (e.key === 'puzlr:settings' || e.key === null) dress(); }); }
+    dress(); addEventListener('DOMContentLoaded',dress); addEventListener('load',dress); addEventListener('pageshow',dress); addEventListener('storage',e => { if (e.key === 'puzlr:settings' || e.key === null) dress(); }); }
 
   window.PUZLR = {winter,dress,bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
 
