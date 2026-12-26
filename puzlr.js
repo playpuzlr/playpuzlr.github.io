@@ -132,7 +132,9 @@
   function unwrap(){ load(); const g = giftId(); if (!g || p.gifts.includes(g)) return false; p.gifts.push(g); p.ice++; return store(STORE,p); }
   const dayNow = () => TEST && read('puzlr:test-day') || today();   /* the test copy can pretend it is another day */
   const openDoors = () => read('puzlr:extras')?.doors||[], openDoor = d => { const e = read('puzlr:extras')||{}, l = e.doors||[]; return d <= dayNow() && dayNow() <= DOORS.at(-1).date && !l.includes(d) && store('puzlr:extras',{...e,doors:[...l,d]}); };
-  const has = i => { p ?? load(); return i.day ? i.day <= p.best : i.door ? openDoors().includes(i.door) : Object.keys(p.done).some(d => d < '2027-01-01' && p.done[d].length && !p.opened.includes(d)); };
+  /* the badge is also written down as a record of its own, so it can be handed to an account if PUZLR ever has them */
+  const earned26 = () => { if (!Object.keys(p.done).some(d => d < '2027-01-01' && p.done[d].length && !p.opened.includes(d))) return false; const e = read('puzlr:extras')||{}; store('puzlr:extras',{...e,badges:{...e.badges,here26:today()}}); return true; };
+  const has = i => { p ?? load(); return i.day ? i.day <= p.best : i.door ? openDoors().includes(i.door) : !!read('puzlr:extras')?.badges?.[i.badge] || earned26(); };
   const owns = (kind,id) => !id || ITEMS.some(i => i[kind] === id && has(i));
   const funOpen = () => dayNow() >= '2026-12-31' || openDoors().includes('2026-12-30');   /* Patch Notes: for everyone from New Year's Eve, a day earlier through the countdown */
   const lookNow = () => { const n = streak(), own = read('puzlr:settings')?.flame; if (own && owns('look',own)) return own; return REWARDS.filter(r => r.look && r.day <= n).at(-1)?.look || ''; };

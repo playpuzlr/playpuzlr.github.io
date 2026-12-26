@@ -19,10 +19,11 @@
 /* the countdown */
 #doors{margin-bottom:16px;padding:14px 16px 16px;border:2.5px solid #e2b74a;border-radius:16px;background:#14131f;color:#ffeec2;box-shadow:5px 6px 0 var(--shadow)}#doors .top_{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 14px}#doors h2{font-size:20px}#doors p{font-size:15px;font-weight:600;color:#dcc88f}
 #doors ul{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#doors button{position:relative;width:100%;min-height:98px;border-radius:12px;border:2.5px solid #7d6a35;background:#211e30;color:#cbb987;font:inherit;font-weight:700;font-size:14px;line-height:1.2;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;touch-action:manipulation}#doors button b{font-size:32px;line-height:1;font-weight:900}#doors .ready{background:#e2b74a;border-color:#ffe39a;color:#14131f;animation:wig 2.4s infinite}#doors .got{background:#2c2844;border-color:#e2b74a;color:#ffeec2}#doors .got svg{width:32px;height:32px;fill:none;stroke:#ffd97a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#doors button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.today .acts{position:relative}.here_{animation:wig 2.4s infinite}#invTip{position:absolute;z-index:5;border:2.5px solid #14232b;border-radius:12px;background:#ffd35c;color:#14232b;font:700 15px/1.3 Inter,system-ui,sans-serif;padding:10px 14px;box-shadow:3px 4px 0 var(--shadow);cursor:pointer;max-width:100%}#invTip::before{content:"";position:absolute;left:var(--at);top:-9px;width:14px;height:14px;margin-left:-7px;background:inherit;border:inherit;border-right:0;border-bottom:0;transform:rotate(45deg)}
 #fun h2{font-size:18px;margin:26px 0 12px}
 #door{text-align:center}#door .pic{width:190px;height:120px;margin:16px auto 10px}#door .pic>svg:not(.lock){width:78px;height:78px}#door .got_{display:grid;gap:18px}#door .won{font-size:23px;font-weight:800;line-height:1.2}#door .rar{display:inline-block;margin:6px 0}#door .acts{justify-content:center}
 @media (max-width:420px){.items{grid-template-columns:1fr 1fr;gap:9px}#doors ul{gap:7px}#doors button{min-height:86px;font-size:13px}.here{font-size:13px;padding:4px 7px}.streak .here i{display:none}}
-:root[data-motion=off] #doors .ready{animation:none}@media (prefers-reduced-motion:reduce){#doors .ready{animation:none}}`; document.head.append(css);
+:root[data-motion=off] :is(#doors .ready,.here_){animation:none}@media (prefers-reduced-motion:reduce){#doors .ready,.here_{animation:none}}`; document.head.append(css);
 
   /* ---------- pictures of the items ---------- */
   const LOOKS = {paper:'--p1:#f3efe4;--p2:#191815;--p3:#fffdf6;--r:0;--mf:Georgia',terminal:'--p1:#04110a;--p2:#86ffad;--p3:#081d12;--r:2px;--mf:ui-monospace,Menlo',midnight:'--p1:radial-gradient(120% 90% at 50% 0,#1a4690,#040a1d);--p2:#9fdcff;--p3:#12264f',snowday:'--p1:linear-gradient(#cfe9fb,#fbfeff);--p2:#2f7fb8;--p3:#fff;--r:9px',y26:'--p1:radial-gradient(circle at 80% 20%,#5c4313,#0d0b14 60%);--p2:#ffd97a;--p3:#1d1828'}, TINTS = {midnight:['#35c6b655','#ffad4755'],snowday:['#c3efe9','#ffe3c2']};
@@ -44,7 +45,16 @@
     const d = win('inv','Inventory',head('Inventory')+`<p class="sum_">${have.length} of ${list.length} unlocked</p>`+KINDS.map(([t,k]) => `<h3>${t}</h3><ul class="items">${list.filter(i => i[k]).map(i => { const own = PUZLR.has(i), live = using(i); return `<li class="thing${own ? '' : ' locked'}" style="--rare:${RARITY[i.rare]}"><div class="wrap_">${pic(i)}${own ? '' : LOCK}</div><b>${i.name.replace(/ (style|sounds)$/,'')}</b>${pill(i.rare)}<small>${i.day ? `Streak: day ${i.day}` : i.badge ? 'Played in 2026' : '2026 Countdown'}${!own && !i.day && over ? '. No longer available' : ''}</small>${own ? can(i) ? `<button class="btn${live ? '' : ' main'}" data-use="${ITEMS.indexOf(i)}">${live ? 'Turn off' : 'Use'}</button>` : `<span class="on_">${i.badge ? 'On your streak card' : live ? 'On now' : i.day > PUZLR.streak() ? `Back at day ${i.day}` : 'Unlocked'}</span>` : ''}</li>`; }).join('')}</ul>`).join(''));
     d.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { use(ITEMS[b.dataset.use]); const y = d.scrollTop, k = b.dataset.use; inventory(); d.scrollTop = y; d.querySelector(`[data-use="${k}"]`)?.focus({preventScroll:true}); });
   }
-  $('invBtn').onclick = inventory;
+  $('invBtn').onclick = () => { hush(); inventory(); };
+
+  /* the first time something is unlocked, point at the Inventory button */
+  function hush(){ $('invTip')?.remove(); $('invBtn').classList.remove('here_'); }
+  function point(){
+    if (read('puzlr:inv-tip') || !ITEMS.some(i => !i.badge && !i.game && PUZLR.has(i))) return; store('puzlr:inv-tip',1); hush();
+    const b = $('invBtn'), t = document.createElement('button'); t.id = 'invTip'; t.type = 'button'; t.setAttribute('role','status'); t.textContent = 'Everything you unlock is kept in here'; t.onclick = hush; b.after(t); b.classList.add('here_');
+    const box = b.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect(), w = t.offsetWidth, x = Math.max(0,Math.min(box.width-w,r.left-box.left+r.width/2-w/2)); t.style.left = x+'px'; t.style.top = r.bottom-box.top+13+'px'; t.style.setProperty('--at',r.left-box.left+r.width/2-x+'px');
+    b.scrollIntoView({block:'center',behavior:root.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); b.focus({preventScroll:true});
+  }
 
   /* ---------- the countdown: play a game that day, then open any door that has come up. All of it ends after the last door's day ---------- */
   const spot = $('doors'), dn = d => +d.date.slice(8), nice = d => PUZLR.nice(d,{day:'numeric',month:'long'});
@@ -56,8 +66,9 @@
   }
   function reveal(d,fresh){
     const list = ITEMS.filter(i => i.door === d.date), x = win('door',d.title,head(nice(d.date))+`<div class="got_">${list.map(i => `<div>${pic(i)}<p class="won">${i.name}</p>${i.game ? '' : pill(i.rare)}${i.game ? `<p>${clock() >= '2026-12-31' ? 'It’s open to everyone now.' : 'You’re in a day before everyone else.'}</p><div class="acts"><a class="btn main" href="patch-notes/">Play it</a></div>` : `<div class="acts"><button class="btn main" data-use="${ITEMS.indexOf(i)}">${using(i) ? 'Turn off' : 'Use it'}</button></div>`}</div>`).join('')}</div>${d.say ? `<p style="margin-top:16px;font-weight:600">${d.say}</p>` : ''}`);
+    if (fresh) x.addEventListener('close',point,{once:true});
     x.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { use(ITEMS[b.dataset.use]); b.textContent = using(ITEMS[b.dataset.use]) ? 'Turn off' : 'Use it'; });
   }
   const badge = () => $('here').hidden = !PUZLR.has(ITEMS.find(i => i.badge)), all = () => { doors(); badge(); };
-  all(); addEventListener('pageshow',all); addEventListener('storage',all); document.addEventListener('visibilitychange',() => document.hidden || all()); PUZLR.extras = {inventory,doors,all};
+  all(); addEventListener('pageshow',all); addEventListener('storage',all); document.addEventListener('visibilitychange',() => document.hidden || all()); PUZLR.extras = {point,inventory,doors,all};
 })();
