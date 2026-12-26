@@ -174,13 +174,22 @@
     const t = nav.querySelector('.pz-theme'), s = nav.querySelector('.pz-sound'); if (t){ themeButton(t); t.addEventListener('click',() => { if (o.scene || document.documentElement.matches(SCENES)) PUZLR.toast(`${theme.dark() ? 'Dark' : 'Light'} mode is on for PUZLR. This scene keeps its own colours.`,true); }); } if (s) sound.button(s);
     document.currentScript.before(nav); return nav;
   }
-  { const c = document.createElement('style'); c.textContent = `:root{--pzb:#fffdf7;--pzi:#14232b}:root[data-theme=dark]{--pzb:#1b262d;--pzi:#f0ede4}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--pzb:#1b262d;--pzi:#f0ede4}}
-.pz-bar.pz-bar{position:relative;z-index:5;display:flex;gap:6px;box-sizing:border-box;width:100%;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));margin:0;pointer-events:none}
-.pz-b.pz-b.pz-b{all:unset;box-sizing:border-box;flex:none;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--pzi);border-radius:99px;background:var(--pzb);color:var(--pzi);font:700 15px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.pz-b.pz-b.pz-back{width:auto;padding:0 15px;margin-right:auto}@media (hover:hover){.pz-b.pz-b.pz-b:hover{background:var(--pzi);color:var(--pzb)}}.pz-b.pz-b.pz-b:focus-visible{outline:3px solid var(--pzi);outline-offset:2px}
-.pz-b svg.pz-i,.pz-b.pz-b svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+  /* Each game dresses the bar in its own colours and shapes, in its styles:
+     (The bar is off unless it is switched on in Settings, which sets data-bar=on. Settings can also give every game the same round buttons, which sets data-buttons=same)
+     --nav (the bar) --nav-line (its edge) --nb --ni --ne (a button's fill, picture and outline) --nr --nw (its corners and outline width) */
+  { const c = document.createElement('style'); c.textContent = `:root{--pz-top:60px;--pzb:#fffdf7;--pzi:#14232b}:root[data-bar=off]{--pz-top:0px}:root[data-theme=dark]{--pzb:#1b262d;--pzi:#f0ede4}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--pzb:#1b262d;--pzi:#f0ede4}}
+.pz-bar.pz-bar{position:sticky;top:0;z-index:20;display:flex;gap:6px;box-sizing:border-box;width:100%;margin:0;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));background:var(--nav,#f7f4ecb8);border-bottom:var(--nav-w,1px) solid var(--nav-line,#14232b1f);-webkit-backdrop-filter:var(--nav-blur,blur(16px));backdrop-filter:var(--nav-blur,blur(16px))}
+.pz-b.pz-b.pz-b{all:unset;box-sizing:border-box;flex:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:grid;place-items:center;width:44px;height:44px;border:var(--nw,1.5px) solid var(--ne,#14232b33);border-radius:var(--nr,99px);background:var(--nb,#fff);color:var(--ni,#14232b);font:700 15px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.pz-b.pz-b.pz-back{width:auto;padding:0 15px;margin-right:auto}.pz-b.pz-b.pz-b:focus-visible{outline:3px solid var(--nf,var(--ni,#14232b));outline-offset:2px}
+@media (hover:hover){.pz-b.pz-b.pz-b:hover{background:color-mix(in srgb,var(--ni,#14232b) 16%,var(--nb,#fff))}}
+[data-buttons=same] .pz-b.pz-b.pz-b{--nb:var(--pzb);--ni:var(--pzi);--ne:var(--pzi);--nr:99px;--nw:2px;--nf:var(--pzi)}
+[data-bar=off] .pz-bar.pz-bar{position:relative;background:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}[data-bar=off] .pz-bar.pz-bar::before{display:none}[data-bar=off] .pz-b.pz-b.pz-b{pointer-events:auto}
+.pz-b.pz-b svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .pz-theme .sun,.pz-theme.is-dark .moon,.pz-b .off,.pz-b[aria-pressed=false] .on{display:none}.pz-theme.is-dark .sun,.pz-b[aria-pressed=false] .off{display:inline}
 @media (max-width:374px){.pz-bar.pz-bar{gap:4px;padding-inline:10px}.pz-b.pz-b.pz-b{width:40px;height:40px;font-size:14px}.pz-b.pz-b.pz-back{width:auto;padding:0 11px}}`; document.head.append(c); }
+
+  { const dress = () => { const s = read('puzlr:settings'), d = document.documentElement.dataset; d.bar = s?.bar === true ? 'on' : 'off'; d.buttons = s?.buttons === 'same' ? 'same' : 'match'; };
+    dress(); addEventListener('pageshow',dress); addEventListener('storage',e => { if (e.key === 'puzlr:settings' || e.key === null) dress(); }); }
 
   window.PUZLR = {bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
 

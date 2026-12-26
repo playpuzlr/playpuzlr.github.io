@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%23c9b6ff%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M13%205v38M23%2012h18M23%2024h12M23%2036h18%27/%3E%3Cg%20fill%3D%27%2314232b%27%3E%3Ccircle%20cx%3D%2713%27%20cy%3D%2712%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%2713%27%20cy%3D%2724%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%2713%27%20cy%3D%2736%27%20r%3D%274%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="../puzlr.js?v=11"></script>
+<script src="../puzlr.js?v=12"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Chronoline">
@@ -46,8 +46,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 /* ---- layout: controls and card in a panel, the timeline beside it (or between them on a phone) ---- */
 .app{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"bar" "top" "line" "dock";
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* the top bar takes the colour of what is under it: the panel on the left, the timeline (softly blurred as it scrolls by) on the right */
+:root{--nav:#0000;--nav-blur:none;--nav-line:color-mix(in srgb,var(--ink) 16%,transparent);--nb:var(--panel);--ni:var(--ink);--ne:var(--ink);--nw:2px}
 .pz-bar{grid-area:bar}
-.top{grid-area:top;padding:2px 14px 10px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center}
+.top{grid-area:top;padding:9px 14px 10px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center}
 .seg button,.genres button,.btn{border:2px solid var(--ink);border-radius:99px;background:var(--panel)}
 .btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;font-size:15px}
 .genres button:hover,.seg button:hover{background:color-mix(in srgb,var(--ink) 12%,var(--panel))}
@@ -114,8 +116,13 @@ h1{font-size:28px;line-height:1.05;font-weight:800;letter-spacing:-.035em}
 .btn{min-height:44px;padding:0 17px;font-weight:700;color:var(--ink);text-decoration:none}.btn.primary{background:#ffd35c;color:#14232b;border-color:#14232b}.btn:hover{filter:brightness(1.07)}
 .how{display:none;color:var(--soft);font-size:15px;margin-top:22px}
 @media (min-width:860px){
-  .app{grid-template-columns:clamp(380px,34vw,460px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"bar bar" "top line" "dock line"}
-  .scroller{border-block:0;border-top:2.5px solid var(--edge);border-left:2.5px solid var(--edge)}
+  .app{--side:clamp(380px,34vw,460px);grid-template-columns:var(--side) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"bar bar" "top line" "dock line"}
+  .scroller{grid-row:1/-1;grid-column:2;border-block:0;border-left:2.5px solid var(--edge);padding-top:60px;scroll-padding-top:68px}
+  .pz-bar::before{content:"";position:absolute;z-index:-1;inset:0 0 0 calc(var(--side) + 2.5px);background:color-mix(in srgb,var(--lane) 30%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  /* with no blurred bar the timeline starts below the buttons, so cards never slide behind them */
+  [data-bar=off] .scroller{grid-row:2/-1;padding-top:0;scroll-padding-top:8px}
+  [data-bar=off] .app>.pz-bar.pz-bar{border-bottom:0;padding-bottom:9px;background:linear-gradient(90deg,var(--panel) var(--side),var(--edge) var(--side) calc(var(--side) + 2.5px),var(--lane) 0)}
+  [data-bar=off] .app>.pz-bar.pz-bar::after{content:"";position:absolute;left:calc(var(--side) + 2.5px);right:0;top:100%;height:7px;background:linear-gradient(var(--lane),transparent)}
   .top{padding:22px 28px 12px;gap:14px 12px}
   h1{font-size:42px}.date{font-size:14px}.hearts svg{width:30px;height:30px}
   .genres{flex-wrap:wrap;margin:0;padding:0;overflow:visible}.genres button{flex:none}
@@ -136,8 +143,13 @@ h1{font-size:28px;line-height:1.05;font-weight:800;letter-spacing:-.035em}
 
 /* a phone held sideways: side by side, like a computer */
 @media (max-height:520px) and (min-width:600px) and (max-width:859px){
-  .app{grid-template-columns:minmax(290px,44%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"bar bar" "top line" "dock line"}
-  .scroller{border-block:0;border-left:2.5px solid var(--edge)}.dock{overflow-y:auto}.top{gap:5px 8px;padding-block:6px}h1{font-size:23px}
+  .app{--side:max(290px,44%);grid-template-columns:var(--side) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"bar bar" "top line" "dock line"}
+  .scroller{grid-row:1/-1;grid-column:2;border-block:0;border-left:2.5px solid var(--edge);padding-top:60px;scroll-padding-top:68px}
+  .pz-bar::before{content:"";position:absolute;z-index:-1;inset:0 0 0 calc(var(--side) + 2.5px);background:color-mix(in srgb,var(--lane) 30%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  /* with no blurred bar the timeline starts below the buttons, so cards never slide behind them */
+  [data-bar=off] .scroller{grid-row:2/-1;padding-top:0;scroll-padding-top:8px}
+  [data-bar=off] .app>.pz-bar.pz-bar{border-bottom:0;padding-bottom:9px;background:linear-gradient(90deg,var(--panel) var(--side),var(--edge) var(--side) calc(var(--side) + 2.5px),var(--lane) 0)}
+  [data-bar=off] .app>.pz-bar.pz-bar::after{content:"";position:absolute;left:calc(var(--side) + 2.5px);right:0;top:100%;height:7px;background:linear-gradient(var(--lane),transparent)}.dock{overflow-y:auto}.top{gap:5px 8px;padding-block:6px}h1{font-size:23px}
 }
 
 /* ---- results and scores ---- */
@@ -431,10 +443,11 @@ function renderLine(list, flipId){
     else if(Math.abs(was-now)>1) n.animate([{transform:`translateY(${was-now}px)`},{transform:"none"}],{duration:550,easing:"cubic-bezier(.3,1.2,.4,1)"});
   }
 }
+const under = sc => parseFloat(getComputedStyle(sc).paddingTop)||0;   // how much of the timeline sits under the top bar
 function reveal(id,smooth=true){
   const sc = $("scroller"), n = [...$("line").querySelectorAll(".ev")].find(x => x.dataset.id===id);
   if(!n) return;
-  const top = n.offsetTop + $("line").offsetTop - sc.offsetTop - (sc.clientHeight-n.offsetHeight)/2;
+  const top = n.offsetTop + $("line").offsetTop - sc.offsetTop - (sc.clientHeight+under(sc)-n.offsetHeight)/2;
   sc.scrollTo({top, behavior: smooth && !still ? "smooth" : "auto"});
 }
 function renderHand(){
@@ -496,7 +509,7 @@ function endDrag(){
 function aim(){
   const r = $("scroller").getBoundingClientRect(), {x,y} = drag;
   let best = null, dist = Infinity;
-  if(x>=r.left && x<=r.right && y>=r.top && y<=r.bottom)
+  if(x>=r.left && x<=r.right && y>=r.top+under($("scroller")) && y<=r.bottom)
     for(const s of $("line").querySelectorAll(".slot")){ const b=s.getBoundingClientRect(), d=Math.abs(y-(b.top+b.height/2)); if(d<dist){dist=d;best=s;} }
   const cur = document.querySelector(".slot.hot");
   if(cur!==best){ cur?.classList.remove("hot"); best?.classList.add("hot"); }
@@ -505,7 +518,7 @@ function autoScroll(){
   if(!drag) return;
   const sc = $("scroller"), r = sc.getBoundingClientRect();
   if(drag.ghost && drag.x>=r.left && drag.x<=r.right){
-    const up = r.top+60-drag.y, down = drag.y-(r.bottom-60);
+    const up = r.top+under(sc)+60-drag.y, down = drag.y-(r.bottom-60);
     if(up>0) sc.scrollTop -= Math.min(14,up/4); else if(down>0) sc.scrollTop += Math.min(14,down/4);
     if(up>0||down>0) aim();
   }

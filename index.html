@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="puzlr.js?v=11"></script>
+<script src="puzlr.js?v=12"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="PUZLR">
@@ -251,6 +251,9 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   <label class="set">Animations<input type="checkbox" data-set="motion"></label>
   <label class="set">Letterlock<select data-look="letterlock"></select></label>
   <label class="set">Beacon<select data-look="beacon"></select></label>
+  <h3 class="part">Buttons in the games<button data-reset="bar" aria-label="Reset button settings to default">Reset to default</button></h3>
+  <label class="set">Button style<select data-set="buttons"><option value="match">Match each game</option><option value="same">Same in every game</option></select></label>
+  <label class="set"><span>Blurred bar<small>Sits behind the buttons at the top. Shrillion never has one</small></span><input type="checkbox" data-set="bar"></label>
   <h3 class="part">Homepage<button data-reset="home" aria-label="Reset homepage settings to default">Reset to default</button></h3>
   <label class="set">Countdown to next puzzle<input type="checkbox" data-set="countdown"></label>
   <label class="set">Show Play / Played status<input type="checkbox" data-set="status"></label>
@@ -312,7 +315,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) upda
 
 /* settings */
 const PREFS = 'puzlr:settings';
-const BASE = {theme:'auto', size:'normal', countdown:true, status:true, motion:true, banner:true}, prefs = {...BASE, ...read(PREFS)};
+const BASE = {theme:'auto', size:'normal', countdown:true, status:true, motion:true, banner:true, buttons:'match', bar:false}, prefs = {...BASE, ...read(PREFS)};
 const store = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 function applyPrefs(){
   const d = document.documentElement.dataset;
@@ -336,14 +339,14 @@ document.querySelectorAll('[data-look]').forEach(el => {
   show(); addEventListener('pageshow', () => { show(); resets(); }); el.onchange = () => { PUZLR.look.set(g, el.value); resets(); };
 });
 /* reset to default, one button for each group; it greys out when there is nothing to change */
-const GROUPS = {look:['theme','size','motion'], home:['countdown','status','banner']}, GAMELOOKS = Object.entries(PUZLR.look.all);
+const GROUPS = {look:['theme','size','motion'], home:['countdown','status','banner'], bar:['buttons','bar']}, GAMELOOKS = Object.entries(PUZLR.look.all);
 function resets(){
   for (const [name,keys] of Object.entries(GROUPS)) document.querySelector(`[data-reset="${name}"]`).disabled = keys.every(k => prefs[k] === BASE[k])
-    && (name === 'look' ? GAMELOOKS.every(([g,list]) => PUZLR.look.get(g) === list[0][0]) : !read(SHUT));
+    && (name === 'look' ? GAMELOOKS.every(([g,list]) => PUZLR.look.get(g) === list[0][0]) : name !== 'home' || !read(SHUT));
 }
 for (const [name,keys] of Object.entries(GROUPS)) document.querySelector(`[data-reset="${name}"]`).onclick = () => {
   keys.forEach(k => prefs[k] = BASE[k]); store(PREFS, prefs);
-  if (name === 'look') GAMELOOKS.forEach(([g,list]) => { PUZLR.look.set(g, list[0][0]); document.querySelector(`[data-look="${g}"]`).value = list[0][0]; }); else reopen();
+  if (name === 'look') GAMELOOKS.forEach(([g,list]) => { PUZLR.look.set(g, list[0][0]); document.querySelector(`[data-look="${g}"]`).value = list[0][0]; }); else if (name === 'home') reopen();
   showPrefs(); applyPrefs(); resets();
 };
 PUZLR.sound.reset(document.querySelector('[data-reset="sound"]'));

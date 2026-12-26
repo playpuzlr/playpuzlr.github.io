@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%23ffd35c%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M10%205h20l8%208v30H10z%27/%3E%3Cpath%20d%3D%27M16%2019h16M16%2035h9%27/%3E%3Cpath%20d%3D%27M16%2027h16%27%20stroke-width%3D%277%27/%3E%3C/g%3E%3C/svg%3E">
-<script src="../puzlr.js?v=11"></script>
+<script src="../puzlr.js?v=12"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Redacted">
@@ -26,6 +26,7 @@
 --mono:'Courier Prime','Courier New',monospace;--ui:'Libre Franklin','Franklin Gothic Medium',Arial,sans-serif;--head:'Old Standard TT','Times New Roman',serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#141311;--sheet:#1d1c19;--ink:#ebe6da;--muted:#918b80;--rule:#3b3832;--bar:#6b665c;--barText:#fff;--stamp:#ef6a5c;--mark:#f2cf45;--markInk:#17150f}}
 :root[data-theme="dark"]{color-scheme:dark;--paper:#141311;--sheet:#1d1c19;--ink:#ebe6da;--muted:#918b80;--rule:#3b3832;--bar:#6b665c;--barText:#fff;--stamp:#ef6a5c;--mark:#f2cf45;--markInk:#17150f}
+:root{--nav:color-mix(in srgb,var(--paper) 30%,transparent);--nav-line:var(--rule);--nb:var(--sheet);--ni:var(--ink);--ne:color-mix(in srgb,var(--ink) 34%,var(--rule));--nr:3px;--nw:1px}html{scroll-padding-top:150px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--ui);-webkit-text-size-adjust:100%}
 button,input,textarea{font:inherit;color:inherit}
@@ -42,8 +43,8 @@ button.solid{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 
 <style>
 .wrap{max-width:1060px;margin:0 auto;padding:0 18px}
-header{padding-top:8px}
-.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:4px double var(--ink)}
+header{padding-top:18px}
+.mast{margin-top:14px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:4px double var(--ink)}
 h1{margin:0;font:700 clamp(36px,7vw,56px)/.95 var(--head);letter-spacing:-.01em}
 h1 i{font-style:normal;display:inline-block;background:var(--bar);color:transparent;margin-left:.04em;transition:color .25s,background .25s;user-select:none}
 h1:hover i{background:transparent;color:var(--ink)}
@@ -84,7 +85,7 @@ h1:hover i{background:transparent;color:var(--ink)}
 
 <style>
 .board{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:28px;align-items:start;padding-bottom:60px}
-.entry{position:sticky;top:0;z-index:5;background:var(--paper);padding:12px 0 8px}
+.entry{position:sticky;top:calc(var(--pz-top) + env(safe-area-inset-top));z-index:5;background:var(--paper);padding:12px 0 8px}
 .entry form{display:flex;gap:8px}
 #guess{flex:1;min-width:0;background:var(--sheet);border:2px solid var(--ink);border-radius:2px;padding:10px 12px;font:17px var(--mono)}
 #guess:disabled{border-color:var(--rule)}
@@ -113,7 +114,7 @@ h1:hover i{background:transparent;color:var(--ink)}
 .result p{margin:0 0 12px;color:var(--muted)}
 .result .btns{display:flex;gap:8px;flex-wrap:wrap}
 #shareBox{width:100%;margin-top:10px;background:var(--paper);border:1px solid var(--rule);padding:8px;font:14px/1.4 var(--mono)}
-aside{position:sticky;top:12px;margin-top:12px;display:flex;flex-direction:column;max-height:calc(100vh - 24px);border-top:4px solid var(--ink)}
+aside{position:sticky;top:calc(var(--pz-top) + 12px);margin-top:12px;display:flex;flex-direction:column;max-height:calc(100vh - 24px - var(--pz-top));border-top:4px solid var(--ink)}
 .asideHead{display:flex;justify-content:space-between;align-items:center;padding:8px 0;gap:8px}
 .asideHead h2{margin:0;font:700 20px var(--head)}
 #closeLog{display:none}
@@ -521,7 +522,7 @@ function submit(value){
   if (solved) { say('<b>You solved it.</b>'); $('result').scrollIntoView({block:'nearest', behavior:'smooth'}); }
   else if (fresh.length) {
     const el = $('body').querySelector('.fresh');
-    if (el) { const r = el.getBoundingClientRect(); if (r.top < 130 || r.bottom > innerHeight) el.scrollIntoView({block:'center'}); }
+    if (el) { const r = el.getBoundingClientRect(); if (r.top < 190 || r.bottom > innerHeight) el.scrollIntoView({block:'center'}); }
   }
 }
 

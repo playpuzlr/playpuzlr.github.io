@@ -17,13 +17,17 @@ body{font:500 16px/1.45 Figtree,system-ui,sans-serif;color:#fff;-webkit-tap-high
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block}
 :focus-visible{outline:3px solid #fff;outline-offset:-5px}
-header{height:44px;flex:none}body>.pz-bar.pz-bar{position:fixed;inset:0 0 auto}
+header{display:flex;gap:8px;align-items:center}
 .grow{flex:1}
 .chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:rgb(10 14 42/.55);color:#fff;text-decoration:none;font-weight:700;font-size:14px;clip-path:var(--nip);transition:background .2s}
 .chip:hover{background:rgb(10 14 42/.85)}
 .icon{width:44px;padding:0;justify-content:center;flex:none}.icon svg{width:22px;height:22px}
+/* Settings on the homepage can ask for the same round buttons in every game. Then the shared bar stands in for these ones */
+body>.pz-bar.pz-bar.pz-bar{display:none;position:fixed;inset:0 0 auto;background:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}[data-buttons=same] body>.pz-bar.pz-bar.pz-bar{display:flex}
+[data-buttons=same] header>*{visibility:hidden}[data-buttons=same] .chip.icon{clip-path:none;border:2px solid var(--pzi);border-radius:99px;background:var(--pzb);color:var(--pzi)}[data-buttons=same] .chip.icon:hover{background:var(--pzi);color:var(--pzb)}[data-buttons=same] .chip.icon:focus-visible{outline-offset:2px}
+[data-screen=play] body>.pz-bar.pz-bar.pz-bar,[data-screen=result] body>.pz-bar.pz-bar.pz-bar,body[data-screen=play]>.pz-bar.pz-bar.pz-bar.pz-bar,body[data-screen=result]>.pz-bar.pz-bar.pz-bar.pz-bar{display:none!important}
 .mute .off,.mute[aria-pressed=false] .on{display:none}.mute[aria-pressed=false] .off{display:inline}
-[data-screen=play] header,[data-screen=result] header,[data-screen=play] body>.pz-bar.pz-bar,[data-screen=result] body>.pz-bar.pz-bar,body[data-screen=play]>.pz-bar.pz-bar,body[data-screen=result]>.pz-bar.pz-bar{display:none}
+[data-screen=play] header,[data-screen=result] header{display:none}
 
 /* home */
 #home{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}

@@ -1,11 +1,13 @@
 [
   {
     "date": "2026-12-26",
-    "title": "v1.5.6 Same buttons everywhere",
+    "title": "v1.5.6 Better buttons",
     "changes": [
-      "Every game now has the same buttons with the same icons, always in the same place",
-      "Every game has the light and dark button, including the classic looks of Letterlock and Beacon",
-      "The homepage has a light and dark button too",
+      "The buttons at the top of each game now match that game’s own colours and shapes",
+      "They keep the same icons and the same order in every game except Shrillion, which has its own set",
+      "Prefer them all alike? Settings can give every game the same round buttons, Shrillion included",
+      "Settings can also add a softly blurred bar behind the buttons that stays put as you scroll",
+      "Every game except Shrillion has a light and dark button, and so does the homepage",
       "Atlas Daily has a How it works guide"
     ]
   },
