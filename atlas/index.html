@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%23ff9f8a%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2719%27/%3E%3Cpath%20d%3D%27M5%2024h38M24%205c-13%2011-13%2027%200%2038M24%205c13%2011%2013%2027%200%2038%27/%3E%3C/g%3E%3C/svg%3E">
-<script src="../puzlr.js?v=10"></script>
+<script src="../puzlr.js?v=11"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Atlas Daily">
@@ -36,7 +36,7 @@ button:hover{border-color:var(--ink)}:focus-visible{outline:3px solid var(--red)
 .wrap{padding-inline:max(16px,calc((100vw - 1320px)/2),2.6vw)}.soft{color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* back to the PUZLR homepage */
-.puzlr{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:3px;background:var(--card);text-decoration:none}.puzlr:hover{border-color:var(--ink)}.nav{padding-top:12px}
+#how{margin:auto;width:min(440px,calc(100% - 28px));padding:24px;border:1px solid var(--line);border-radius:3px;background:var(--card);color:var(--ink)}#how::backdrop{background:rgb(8 14 18/.55)}#how h2{font:500 28px/1.15 var(--disp);margin:0 0 12px}#how p{margin:0 0 12px}#how .go{min-height:44px;padding:0 18px;border:0;border-radius:3px;background:var(--ink);color:var(--bg);font-weight:600}
 </style>
 </head>
 <body>
@@ -50,13 +50,17 @@ button:hover{border-color:var(--ink)}:focus-visible{outline:3px solid var(--red)
 .find li img{width:32px;height:22px;object-fit:contain;flex:none}.find small{display:block;opacity:.75;font-size:13px}
 @media(max-width:640px){.mast{flex-wrap:wrap}.find{order:3;flex:1 0 100%}}
 </style>
-<nav class="nav wrap" aria-label="PUZLR"><a class="puzlr" href="../">← PUZLR</a></nav>
+<script>PUZLR.bar({theme:true,help:'help'})</script>
 <header class="mast wrap">
   <b>Atlas Daily</b>
   <div class="find"><input id="q" type="search" autocomplete="off" placeholder="Search a country, capital or old name" aria-label="Jump to a country" role="combobox" aria-expanded="false" aria-controls="hits"><ul id="hits" role="listbox" hidden></ul></div>
   <button id="passBtn">Passport <strong id="passN">0</strong></button>
-  <button id="theme">Dark</button>
 </header>
+<dialog id="how" aria-labelledby="howT"><h2 id="howT">How it works</h2>
+<p>Meet a new country every day. Read about it, then press <b>Stamp passport</b> to finish today’s visit.</p>
+<p>Drag the map to look around, and use + and – to zoom. Click any country to open it, or search for one by name, capital or old name.</p>
+<p>Every stamp turns that country gold on the map and counts towards your passport.</p>
+<form method="dialog"><button class="go">Start exploring</button></form></dialog>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(340px,5fr) 8fr;grid-template-rows:auto 1fr;border-bottom:1px solid var(--line)}
@@ -495,8 +499,8 @@ list.onpointerdown=e=>e.preventDefault();list.onclick=e=>{const l=e.target.close
 
 // ---------- Theme
 const root=document.documentElement,sysDark=matchMedia('(prefers-color-scheme:dark)'),isDark=PUZLR.theme.dark; /* shared with the rest of PUZLR */
-const themed=()=>{$('theme').textContent=isDark()?'Paper':'Dark';$('theme').setAttribute('aria-label',isDark()?'Switch to warm paper light mode':'Switch to dark mode');map?.colours()};
-$('theme').onclick=PUZLR.theme.flip;
+const themed=()=>map?.colours();
+$('help').onclick=()=>$('how').showModal();$('how').onclick=e=>{if(e.target===$('how'))$('how').close()};
 const themeWatch=new MutationObserver(themed);themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});sysDark.addEventListener('change',themed);
 
 // ---------- Map: D3 projections on canvas, so 250 shapes fly smoothly

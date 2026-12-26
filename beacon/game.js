@@ -207,6 +207,6 @@ setInterval(() => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && prefs.mode === 'daily' && g.date !== today()) show(); });
 const edgeColour = () => document.querySelector('meta[name=theme-color]').content = flat() ? getComputedStyle(root).backgroundColor : '#0c1b3f';
 PUZLR.look.button($('lookBtn'),'beacon',() => { wake(); sfx.tap(); render(); if (g.done) ending(true); edgeColour(); }); edgeColour();
-sound.button(document.querySelector('.mute')); document.querySelector('.mute').addEventListener('click', () => { wake(); sfx.tap(); });
+document.querySelector('.pz-sound').addEventListener('click', () => { wake(); sfx.tap(); });
 $('helpBtn').onclick = () => $('help').showModal(); $('help').onclick = e => { if (e.target === $('help')) $('help').close(); };
 show();

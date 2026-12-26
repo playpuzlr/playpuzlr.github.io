@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%23c9b6ff%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M13%205v38M23%2012h18M23%2024h12M23%2036h18%27/%3E%3Cg%20fill%3D%27%2314232b%27%3E%3Ccircle%20cx%3D%2713%27%20cy%3D%2712%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%2713%27%20cy%3D%2724%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%2713%27%20cy%3D%2736%27%20r%3D%274%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="../puzlr.js?v=10"></script>
+<script src="../puzlr.js?v=11"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Chronoline">
@@ -44,15 +44,13 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .quiet *{animation:none!important;transition:none!important}
 
 /* ---- layout: controls and card in a panel, the timeline beside it (or between them on a phone) ---- */
-.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "line" "dock";
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"bar" "top" "line" "dock";
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.top{grid-area:top;padding:8px 12px 10px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center}
-.bar{grid-column:1/-1;display:flex;align-items:center;gap:6px}
-.puzlr{margin-right:auto;color:var(--ink);text-decoration:none;font-weight:600}
-.puzlr,.icon,.seg button,.genres button,.btn{border:2px solid var(--ink);border-radius:99px;background:var(--panel)}
-.puzlr,.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;font-size:15px}
-.icon{width:40px;height:40px;display:grid;place-items:center}.icon svg{width:20px;height:20px}
-.puzlr:hover,.icon:hover,.genres button:hover,.seg button:hover{background:color-mix(in srgb,var(--ink) 12%,var(--panel))}
+.pz-bar{grid-area:bar}
+.top{grid-area:top;padding:2px 14px 10px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center}
+.seg button,.genres button,.btn{border:2px solid var(--ink);border-radius:99px;background:var(--panel)}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;font-size:15px}
+.genres button:hover,.seg button:hover{background:color-mix(in srgb,var(--ink) 12%,var(--panel))}
 h1{font-size:28px;line-height:1.05;font-weight:800;letter-spacing:-.035em}
 .date{color:var(--soft);font-size:13px;margin-top:2px}
 .hud{justify-self:end;text-align:right;font-variant-numeric:tabular-nums}
@@ -116,9 +114,9 @@ h1{font-size:28px;line-height:1.05;font-weight:800;letter-spacing:-.035em}
 .btn{min-height:44px;padding:0 17px;font-weight:700;color:var(--ink);text-decoration:none}.btn.primary{background:#ffd35c;color:#14232b;border-color:#14232b}.btn:hover{filter:brightness(1.07)}
 .how{display:none;color:var(--soft);font-size:15px;margin-top:22px}
 @media (min-width:860px){
-  .app{grid-template-columns:clamp(380px,34vw,460px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top line" "dock line"}
-  .scroller{border-block:0;border-left:2.5px solid var(--edge)}
-  .top{padding:22px 28px 12px;gap:14px 12px}.bar{margin-bottom:4px}
+  .app{grid-template-columns:clamp(380px,34vw,460px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"bar bar" "top line" "dock line"}
+  .scroller{border-block:0;border-top:2.5px solid var(--edge);border-left:2.5px solid var(--edge)}
+  .top{padding:22px 28px 12px;gap:14px 12px}
   h1{font-size:42px}.date{font-size:14px}.hearts svg{width:30px;height:30px}
   .genres{flex-wrap:wrap;margin:0;padding:0;overflow:visible}.genres button{flex:none}
   .dock{padding:14px 28px 28px;overflow-y:auto}
@@ -138,7 +136,7 @@ h1{font-size:28px;line-height:1.05;font-weight:800;letter-spacing:-.035em}
 
 /* a phone held sideways: side by side, like a computer */
 @media (max-height:520px) and (min-width:600px) and (max-width:859px){
-  .app{grid-template-columns:minmax(290px,44%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top line" "dock line"}
+  .app{grid-template-columns:minmax(290px,44%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"bar bar" "top line" "dock line"}
   .scroller{border-block:0;border-left:2.5px solid var(--edge)}.dock{overflow-y:auto}.top{gap:5px 8px;padding-block:6px}h1{font-size:23px}
 }
 
@@ -160,12 +158,8 @@ textarea{width:100%;margin-top:10px;font:14px/1.4 Lexend,sans-serif;background:v
 <body>
 
 <div class="app">
+<script>PUZLR.bar({theme:true,sound:true,scores:'recBtn',help:'helpBtn'})</script>
 <header class="top">
-  <div class="bar"><a class="puzlr" href="../">← PUZLR</a>
-    <button class="icon" id="soundBtn"></button>
-    <button class="icon" id="themeBtn" aria-label="Switch light or dark theme" title="Light / dark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" style="fill:currentColor"/></svg></button>
-    <button class="icon" id="recBtn" aria-label="High scores and how to play" title="High scores and how to play"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button>
-  </div>
   <div><h1>Chronoline</h1><div class="date" id="date">A daily puzzle in the order of things</div></div>
   <div class="hud"><div class="hearts" id="hearts" role="img"></div>
     <div class="stats"><span>Score<b id="score">0</b></span><span>Streak<b id="streak">0</b></span><span>Best<b id="best">0</b></span></div></div>
@@ -576,9 +570,12 @@ function showRecords(){
   openDlg(`<h2 id="dlgTitle">High scores</h2>
     <table><thead><tr><th>Genre</th><th>Daily best</th><th>Endless score</th><th>Endless streak</th></tr></thead><tbody>
     ${Object.entries(CATS).map(([c,n]) => `<tr><td>${n}</td><td>${v("daily",c,"score")}</td><td>${v("endless",c,"score")}</td><td>${v("endless",c,"streak")}</td></tr>`).join("")}</tbody></table>
-    <h3>How to play</h3>
-    <p class="muted">Drag the mystery card onto the line, or tap the gap where it belongs. Earlier events sit higher. A wrong placement costs one of three lives, and the card moves to its true place. Events in the same year can go in either order. "c." marks an approximate date.</p>
     <div class="row"><button class="btn primary" data-act="close">Back to the game</button></div>`);
+}
+function showHelp(){
+  openDlg(`<h2 id="dlgTitle">How to play</h2>
+    <p class="muted" style="margin-top:8px">Drag the mystery card onto the line, or tap the gap where it belongs. Earlier events sit higher. A wrong placement costs one of three lives, and the card moves to its true place. Events in the same year can go in either order. "c." marks an approximate date.</p>
+    <div class="row"><button class="btn primary" data-act="close">Got it</button><button class="btn" data-sound-settings>Sound settings</button></div>`);
 }
 function act(a){
   if(a==="share") share();
@@ -592,13 +589,8 @@ $("genres").innerHTML = Object.entries(CATS).map(([c,n]) => `<button data-cat="$
 $("genres").onclick = ev => { const b=ev.target.closest("button"); if(b){ cat=b.dataset.cat; sfx.click(); start(); } };
 $("modes").onclick = ev => { const b=ev.target.closest("button"); if(b){ mode=b.dataset.mode; sfx.click(); start(); } };
 $("recBtn").onclick = showRecords;
-PUZLR.sound.watch(({on}) => {
-  const b = $("soundBtn");
-  b.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.500-3.5H4z"/>${on?'<path d="M15.5 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>':'<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`;
-  b.setAttribute("aria-label", on?"Mute all sound":"Turn sound on"); b.title = on?"Mute":"Unmute";
-});
-$("soundBtn").onclick = () => { PUZLR.sound.set({on:!PUZLR.sound.now.on}); sfx.click(); };
-$("themeBtn").onclick = PUZLR.theme.flip; /* shared with the rest of PUZLR */
+document.querySelector(".pz-sound").addEventListener("click",()=>sfx.click());
+$("helpBtn").onclick = showHelp;
 document.addEventListener("visibilitychange", () => { if(!document.hidden && mode==="daily" && S && S.date!==today()){ dlg.close(); start(); } });
 
 function boot(data){

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%23ffd35c%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M10%205h20l8%208v30H10z%27/%3E%3Cpath%20d%3D%27M16%2019h16M16%2035h9%27/%3E%3Cpath%20d%3D%27M16%2027h16%27%20stroke-width%3D%277%27/%3E%3C/g%3E%3C/svg%3E">
-<script src="../puzlr.js?v=10"></script>
+<script src="../puzlr.js?v=11"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Redacted">
@@ -36,15 +36,13 @@ button.solid{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* back to the PUZLR homepage */
-.puzlr{display:inline-block;margin:12px 0;padding:7px 12px;border:1px solid var(--rule);border-radius:2px;color:var(--ink);font-weight:500;text-decoration:none}
-.puzlr:hover{border-color:var(--ink)}
 </style>
 </head>
 <body>
 
 <style>
 .wrap{max-width:1060px;margin:0 auto;padding:0 18px}
-header{padding-top:18px}
+header{padding-top:8px}
 .mast{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:4px double var(--ink)}
 h1{margin:0;font:700 clamp(36px,7vw,56px)/.95 var(--head);letter-spacing:-.01em}
 h1 i{font-style:normal;display:inline-block;background:var(--bar);color:transparent;margin-left:.04em;transition:color .25s,background .25s;user-select:none}
@@ -54,7 +52,7 @@ h1:hover i{background:transparent;color:var(--ink)}
 .modes .btns{display:flex;gap:6px;flex-wrap:wrap}
 .modes button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 #edition{color:var(--muted);font-variant-numeric:tabular-nums}
-@media (max-width:520px){.tools{width:100%;gap:4px}.tools button{flex:auto;padding:6px 4px;font-size:13px}}
+
 #genres{padding:9px 0 2px}
 .pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .pills button{border-radius:99px;padding:4px 12px;font-size:13px;white-space:nowrap}
@@ -65,15 +63,12 @@ h1:hover i{background:transparent;color:var(--ink)}
 #subs button[aria-pressed="true"]::before{content:'✓ '}
 @media (max-width:600px){#genres{flex-wrap:nowrap;overflow-x:auto;padding:9px 2px 5px}}
 </style>
+<script>PUZLR.bar({theme:true,scores:'statsBtn',help:'helpBtn'})</script>
 <header class="wrap">
-  <a class="puzlr" href="../">← PUZLR</a>
   <div class="mast">
     <h1 aria-label="Redacted">Reda<i aria-hidden="true">cted</i></h1>
     <div class="tools">
       <button id="logBtn">Guess log (<span id="logCount">0</span>)</button>
-      <button id="statsBtn">Stats</button>
-      <button id="helpBtn">How to play</button>
-      <button id="themeBtn">Dark</button>
     </div>
   </div>
   <div class="modes">
@@ -625,11 +620,6 @@ $('statsBtn').onclick = () => {
 
 const root = document.documentElement;
 const isDark = PUZLR.theme.dark; /* shared with the rest of PUZLR */
-const themeLabel = () => $('themeBtn').textContent = isDark() ? 'Light' : 'Dark';
-$('themeBtn').onclick = PUZLR.theme.flip;
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeLabel);
-new MutationObserver(themeLabel).observe(root, {attributes:true, attributeFilter:['data-theme']});
-themeLabel();
 
 document.addEventListener('visibilitychange', () => { if (!document.hidden && save.mode === 'daily' && game.date !== dateKey()) open('daily'); });
 

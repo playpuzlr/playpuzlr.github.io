@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="puzlr.js?v=10"></script>
+<script src="puzlr.js?v=11"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="PUZLR">
@@ -161,6 +161,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   <div class="bar">
     <button class="icon" id="newsBtn" aria-label="Announcements" title="Announcements"><svg viewBox="0 0 24 24"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg><span class="dot" id="dot" hidden></span></button>
     <button class="icon" id="logBtn" aria-label="What’s new" title="What’s new"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2zM19 17v4M17 19h4"/></svg><span class="dot" id="logDot" hidden></span></button>
+    <button class="icon" id="themeBtn"></button>
     <button class="icon" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
   </div>
   <aside class="fresh" id="fresh" aria-label="Latest update" hidden></aside>
@@ -327,6 +328,7 @@ function showPrefs(){ document.querySelectorAll('[data-set]').forEach(el => { co
 showPrefs(); applyPrefs();
 const fresher = () => { Object.assign(prefs, read(PREFS)); showPrefs(); applyPrefs(); resets(); };
 addEventListener('pageshow', fresher); addEventListener('storage', e => { if (e.key === PREFS) fresher(); });
+PUZLR.themeButton($('themeBtn')); $('themeBtn').addEventListener('click', fresher);
 PUZLR.sound.controls($('soundSet'));
 document.querySelectorAll('[data-look]').forEach(el => {
   const g = el.dataset.look, show = () => el.value = PUZLR.look.get(g);

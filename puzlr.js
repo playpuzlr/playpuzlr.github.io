@@ -80,16 +80,17 @@
   const state = (id,d) => { load(); const r = round(id,d); return r.done || p.done[d]?.includes(id) ? 'done' : r.going ? 'going' : ''; };
 
   /* a small notice that sits above everything, including an open results window */
-  function toast(text){
+  function toast(text,quiet){   /* quiet = a small note at the bottom, without the flame */
     document.getElementById('puzlr-toast')?.remove();
     const t = document.createElement('div'); t.id = 'puzlr-toast'; t.setAttribute('role','status');
     t.style.cssText = 'position:fixed;inset:max(14px,env(safe-area-inset-top)) 0 auto;margin:0 auto;width:max-content;max-width:calc(100% - 28px);z-index:99;box-sizing:border-box;display:flex;gap:10px;align-items:center;padding:10px 18px 10px 12px;background:#ffd35c;color:#14232b;border:2.5px solid #14232b;border-radius:14px;box-shadow:4px 5px 0 #14232b;font:700 15px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;pointer-events:none';
     t.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" style="flex:none;fill:#e8503a;stroke:#14232b;stroke-width:1.8;stroke-linejoin:round" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2.500-5 .2 1.500 1 2.500 2 3C10 8 10 5 12 2Z"/></svg><span></span>';
+    if (quiet){ t.style.inset = 'auto 0 max(16px,env(safe-area-inset-bottom))'; t.style.padding = '11px 18px'; t.firstChild.remove(); }
     t.lastChild.textContent = text; document.body.append(t);
     if (t.showPopover){ t.popover = 'manual'; t.showPopover(); }
-    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches || read('puzlr:settings')?.motion === false, slide = [{transform:'translateY(-90px)',opacity:0},{transform:'none',opacity:1}];
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches || read('puzlr:settings')?.motion === false, slide = [{transform:`translateY(${quiet ? 90 : -90}px)`,opacity:0},{transform:'none',opacity:1}];
     if (!calm) t.animate(slide,{duration:420,easing:'cubic-bezier(.2,1.3,.4,1)'});
-    setTimeout(() => { if (calm || !t.isConnected) return t.remove(); t.animate(slide,{duration:260,direction:'reverse'}).onfinish = () => t.remove(); },5200);
+    setTimeout(() => { if (calm || !t.isConnected) return t.remove(); t.animate(slide,{duration:260,direction:'reverse'}).onfinish = () => t.remove(); },quiet ? 3400 : 5200);
   }
 
 
@@ -131,12 +132,12 @@
   /* ---------- light or dark: one choice for the whole site, made in Settings or with the button inside a game ----------
      "auto" follows the device, and leaves data-theme off the page */
   const theme = (() => {
-    const root = document.documentElement, get = () => { const t = read('puzlr:settings')?.theme; return t === 'light' || t === 'dark' ? t : 'auto'; };
-    const apply = () => { const t = get(); if (t === 'auto') delete root.dataset.theme; else if (root.dataset.theme !== t) root.dataset.theme = t; };
-    const dark = () => get() === 'auto' ? matchMedia('(prefers-color-scheme:dark)').matches : get() === 'dark';
+    const root = document.documentElement, told = [], media = matchMedia('(prefers-color-scheme:dark)'), get = () => { const t = read('puzlr:settings')?.theme; return t === 'light' || t === 'dark' ? t : 'auto'; };
+    const apply = () => { const t = get(); if (t === 'auto') delete root.dataset.theme; else if (root.dataset.theme !== t) root.dataset.theme = t; told.forEach(f => f(dark())); };
+    const dark = () => get() === 'auto' ? media.matches : get() === 'dark', watch = f => { told.push(f); f(dark()); };
     const set = t => { store('puzlr:settings',{...read('puzlr:settings'),theme:t}); apply(); };
-    apply(); addEventListener('pageshow',apply); addEventListener('storage',e => { if (e.key === 'puzlr:settings' || e.key === null) apply(); });
-    return {get,set,apply,dark,flip:() => set(dark() ? 'light' : 'dark')};
+    apply(); media.addEventListener?.('change',apply); addEventListener('pageshow',apply); addEventListener('storage',e => { if (e.key === 'puzlr:settings' || e.key === null) apply(); });
+    return {get,set,apply,dark,watch,flip:() => set(dark() ? 'light' : 'dark')};
   })();
 
   /* ---------- looks: some games can be drawn in more than one style, and the first one listed is the default ----------
@@ -153,7 +154,35 @@
       b.onclick = () => { look.set(g,name()); again(); }; addEventListener('storage',e => { if (e.key === 'puzlr:looks') again(); }); addEventListener('pageshow',again); },
   };
 
-  window.PUZLR = {theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
+  /* ---------- the top bar: the same buttons, in the same place and order, in every game ----------
+     PUZLR.bar({look, scores, sound, theme, help}) in a script tag draws it right there. Each option is the button's id (or true).
+     Some games are pictures with one set of colours (scene:true, or the looks in SCENES). There the light and dark button still changes the site, and says so. */
+  const SCENES = '[data-look=padlock],[data-look=sea],[data-mode=creative]';
+  const ART = {
+    theme:'<path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/><g class="sun"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></g>',
+    look:'<path d="M12 3a9 9 0 1 0 0 18c1.700 0 2.200-1.200 1.600-2.300-.8-1.500 0-3.200 1.900-3.200H18a3 3 0 0 0 3-3C21 7 17 3 12 3Z"/><path d="M7.500 12.500v.01M9.500 8v.01M14.500 7.500v.01" stroke-width="3"/>',
+    sound:'<path d="M4 9v6h4l5 4V5L8 9Z"/><path class="on" d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="off" d="m17 9 5 6M22 9l-5 6"/>',
+    scores:'<path d="M5 20v-8M12 20V4M19 20v-5"/>',
+    help:'<path d="M8.500 8.800a3.600 3.600 0 1 1 5.200 3.200c-1.100.6-1.700 1.300-1.700 2.700M12 19v.01" stroke-width="2.600"/>',
+  };
+  const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ART[k]}</svg>`;
+  const themeButton = b => { b.classList.add('pz-theme'); b.innerHTML = icon('theme'); b.onclick = theme.flip; theme.watch(d => { b.classList.toggle('is-dark',d); b.title = d ? 'Light mode' : 'Dark mode'; b.setAttribute('aria-label',`Switch to ${d ? 'light' : 'dark'} mode`); }); };
+  const NAMES = {scores:'Scores and stats',help:'How to play'};
+  function bar(o){
+    const nav = document.createElement('nav'); nav.className = 'pz-bar'; nav.setAttribute('aria-label','PUZLR');
+    nav.innerHTML = '<a class="pz-b pz-back" href="../">← PUZLR</a>' + ['look','scores','sound','theme','help'].filter(k => o[k]).map(k => `<button class="pz-b pz-${k}"${typeof o[k] === 'string' ? ` id="${o[k]}"` : ''}${NAMES[k] ? ` title="${NAMES[k]}" aria-label="${NAMES[k]}"` : ''}>${icon(k)}</button>`).join('');
+    const t = nav.querySelector('.pz-theme'), s = nav.querySelector('.pz-sound'); if (t){ themeButton(t); t.addEventListener('click',() => { if (o.scene || document.documentElement.matches(SCENES)) PUZLR.toast(`${theme.dark() ? 'Dark' : 'Light'} mode is on for PUZLR. This scene keeps its own colours.`,true); }); } if (s) sound.button(s);
+    document.currentScript.before(nav); return nav;
+  }
+  { const c = document.createElement('style'); c.textContent = `:root{--pzb:#fffdf7;--pzi:#14232b}:root[data-theme=dark]{--pzb:#1b262d;--pzi:#f0ede4}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--pzb:#1b262d;--pzi:#f0ede4}}
+.pz-bar.pz-bar{position:relative;z-index:5;display:flex;gap:6px;box-sizing:border-box;width:100%;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));margin:0;pointer-events:none}
+.pz-b.pz-b.pz-b{all:unset;box-sizing:border-box;flex:none;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--pzi);border-radius:99px;background:var(--pzb);color:var(--pzi);font:700 15px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.pz-b.pz-b.pz-back{width:auto;padding:0 15px;margin-right:auto}@media (hover:hover){.pz-b.pz-b.pz-b:hover{background:var(--pzi);color:var(--pzb)}}.pz-b.pz-b.pz-b:focus-visible{outline:3px solid var(--pzi);outline-offset:2px}
+.pz-b svg.pz-i,.pz-b.pz-b svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.pz-theme .sun,.pz-theme.is-dark .moon,.pz-b .off,.pz-b[aria-pressed=false] .on{display:none}.pz-theme.is-dark .sun,.pz-b[aria-pressed=false] .off{display:inline}
+@media (max-width:374px){.pz-bar.pz-bar{gap:4px;padding-inline:10px}.pz-b.pz-b.pz-b{width:40px;height:40px;font-size:14px}.pz-b.pz-b.pz-back{width:auto;padding:0 11px}}`; document.head.append(c); }
+
+  window.PUZLR = {bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
 
   /* ---------- inside a game ---------- */
   const game = GAMES.find(g => location.pathname.includes(`/${g.id}/`)); if (!game) return;

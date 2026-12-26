@@ -5,7 +5,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%238fd3e8%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M19%2020h10l4%2023H15zM18%2012h12v8H18zM15%2043h18M5%209l6%203M43%209l-6%203M24%205v2%27/%3E%3C/g%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c1b3f">
-<script src="../puzlr.js?v=10"></script>
+<script src="../puzlr.js?v=11"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Beacon">
@@ -22,7 +22,7 @@
 @font-face{font-family:Swashed;src:url(fonts/swashed.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Sansita;font-weight:400;src:url(fonts/sansita-400.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Sansita;font-weight:700;src:url(fonts/sansita-700.woff2) format("woff2");font-display:swap}
-:root{--night:#0c1b3f;--deep:#0b2b4c;--foam:#e6f6ff;--lamp:#ffd75e;--red:#e0483a;--pz:#e0483a;--hz:172px;color-scheme:light}
+:root{--night:#0c1b3f;--deep:#0b2b4c;--foam:#e6f6ff;--lamp:#ffd75e;--red:#e0483a;--pz:#e0483a;--hz:186px;color-scheme:light}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 html{background:#0a2340}
 body{position:relative;min-height:100dvh;color:#fff;font:400 17px/1.3 Sansita,"Trebuchet MS",system-ui,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
@@ -55,12 +55,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offse
 .dawn .boat{scale:1.3;transform-origin:50% 100%;translate:0 2px;transition-delay:calc(var(--x)*.5s)}
 
 /* ---- page ---- */
-main{position:relative;width:min(500px,100%);margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 10px max(16px,env(safe-area-inset-bottom));text-align:center}
+main{position:relative;width:min(500px,100%);margin:0 auto;padding:0 10px max(16px,env(safe-area-inset-bottom));text-align:center}
 .top{display:flex;gap:8px;align-items:center}.top .grow{flex:1}
 .chip{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;border-radius:21px;background:#071429c9;color:#fff;font-weight:700;font-size:16px}
 .chip:hover{background:#071429}.chip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.chip.icon{width:42px;padding:0}.chip:disabled{opacity:.45;cursor:default}
 .mute .off,.mute[aria-pressed=false] .on{display:none}.mute[aria-pressed=false] .off{display:inline}
-header{height:calc(var(--hz) - 50px);text-align:left;padding:14px 4px 0}
+header{height:calc(var(--hz) - 60px);text-align:left;padding:6px 4px 0}
 h1{font:400 clamp(44px,14vw,60px)/.95 Swashed,Sansita,cursive;text-shadow:0 3px 0 #07142990}
 #label{font-size:16px;margin-top:3px;text-shadow:0 1px 4px #071429}
 .pickers{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 10px}
@@ -100,7 +100,7 @@ dialog{margin:auto;width:min(420px,calc(100% - 28px));max-height:calc(100% - 28p
 dialog::backdrop{background:#040c1dc0}dialog h2{font:400 32px/1.1 Swashed,cursive;margin-bottom:10px}dialog p{margin-bottom:12px}dialog form{margin-top:12px}
 dialog .second{min-height:46px;padding:0 18px;border-radius:23px;background:#14294a;color:#fff;font-weight:700}
 .egs{display:flex;gap:10px;margin-bottom:12px}.egs figure{flex:1;text-align:center;font-size:15px;line-height:1.2}.egs svg{display:block;width:100%;max-width:104px;margin:0 auto 6px;border-radius:10px}
-@media (max-height:700px){:root{--hz:158px}#tower{scale:.8;transform-origin:50% 100%}#beam{top:calc(var(--hz) - 134px)}header{padding-top:8px}h1{font-size:44px}.pickers{margin:9px 0}}
+@media (max-height:700px){:root{--hz:166px}#tower{scale:.8;transform-origin:50% 100%}#beam{top:calc(var(--hz) - 134px)}header{padding-top:2px}h1{font-size:44px}.pickers{margin:9px 0}}
 @media (min-width:700px) and (min-height:860px){:root{--hz:190px}h1{font-size:72px}}
 .calm *{animation:none!important;transition:none!important}.calm #beam{transform:scaleX(-1) rotate(4deg)}
 </style>
@@ -111,7 +111,7 @@ dialog .second{min-height:46px;padding:0 18px;border-radius:23px;background:#142
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 html{background:var(--bg)}
 body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
-main{width:min(520px,100%);margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 10px max(20px,env(safe-area-inset-bottom));text-align:center}
+main{width:min(520px,100%);margin:0 auto;padding:0 10px max(20px,env(safe-area-inset-bottom));text-align:center}
 button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;text-decoration:none}
 button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .top{display:flex;gap:6px;align-items:center}.top .grow{flex:1}
@@ -144,7 +144,7 @@ header{text-align:center;height:auto;margin-top:2px}#label{color:var(--muted);fo
 #tools{display:flex;justify-content:center;gap:8px;margin-top:8px}#end{width:min(100%,440px)}
 .egs{display:flex;gap:10px;margin-bottom:12px}.egs figure{flex:1;text-align:center;font-size:14px;line-height:1.25}.egs svg{display:block;width:100%;max-width:104px;margin:0 auto 6px;border-radius:8px}
 .calm *{animation:none!important;transition:none!important}
-@media (min-width:700px){main{padding-top:16px}}
+@media (min-width:700px){main{padding-top:0}}
 </style>
 <script>PUZLR.look.apply("beacon")</script>
 </head>
@@ -157,11 +157,8 @@ header{text-align:center;height:auto;margin-top:2px}#label{color:var(--muted);fo
   <svg id="tower" viewBox="0 0 46 92"><path fill="#f7f1e4" d="M15 28h16l6 64H9z"/><path fill="#d8463a" d="M14 39h18l1.200 13H12.800zM11.600 65h22.800l1.200 13H10.400z"/><path fill="#00103040" d="M24 28h7l6 64H25z"/><rect x="10" y="24" width="26" height="5" rx="1.500" fill="#1d2743"/><rect x="15" y="11" width="16" height="13" fill="#ffe27a"/><path d="M15 11v13M23 11v13M31 11v13" stroke="#1d2743" stroke-width="2"/><path fill="#d8463a" d="M12 12Q14 3 23 1q9 2 11 11z"/></svg>
   <div id="cape"><svg viewBox="0 0 150 60" preserveAspectRatio="none"><path fill="currentColor" d="M0 56Q12 50 18 40T44 22Q62 10 84 16T150 15V56Z"/></svg></div>
 </div>
+<script>PUZLR.bar({theme:true,look:'lookBtn',sound:true,help:'helpBtn'})</script>
 <main>
-  <div class="top"><a class="chip" href="../">← PUZLR</a><span class="grow"></span>
-    <button class="chip icon" id="lookBtn"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.700 0 2.200-1.200 1.600-2.300-.8-1.500 0-3.200 1.900-3.200H18a3 3 0 0 0 3-3C21 7 17 3 12 3Z"/><path d="M7.500 12.500v.01M9.500 8v.01M14.500 7.500v.01" stroke-width="3"/></svg></button>
-    <button class="chip icon mute"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="on" d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="off" d="m17 9 5 6M22 9l-5 6"/></svg></button>
-    <button class="chip" id="helpBtn">How to play</button></div>
   <header><h1>Beacon</h1><p id="label"></p></header>
   <div class="pickers">
     <div class="seg" id="modes" role="group" aria-label="Mode"><button data-mode="daily">Daily</button><button data-mode="unlimited">Unlimited</button></div>
@@ -183,6 +180,6 @@ header{text-align:center;height:auto;margin-top:2px}#label{color:var(--muted);fo
 <p>Every puzzle has one answer, and you never need to guess.</p>
 <p>The palette button at the top switches between the night sea and the classic look.</p>
 <div class="acts" style="justify-content:flex-start"><form method="dialog" style="margin:0"><button class="btn main">Got it</button></form><button class="btn" data-sound-settings>Sound settings</button></div></dialog>
-<script src="game.js?v=2"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>

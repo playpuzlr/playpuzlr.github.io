@@ -161,8 +161,8 @@ $('shareBtn').onclick = async () => {
 };
 document.addEventListener('visibilitychange',() => { if (!document.hidden && prefs.mode === 'daily' && game.date !== today()) load(); });
 PUZLR.look.button($('lookBtn'),'letterlock',() => { wake(); sfx.tap(); if (rolling >= 0) finish?.(); document.body.classList.add('now'); render(); if (game.done) ending(true); door(game.done && solved(),true); paint(); });
-sound.button(document.querySelector('.mute')); document.querySelector('.mute').addEventListener('click',() => { wake(); sfx.tap(); });
-document.querySelector('.top').addEventListener('click',e => { if (e.detail) e.target.closest('button')?.blur(); });
+document.querySelector('.pz-sound').addEventListener('click',() => { wake(); sfx.tap(); });
+document.querySelector('.pz-bar').addEventListener('click',e => { if (e.detail) e.target.closest('button')?.blur(); });
 document.addEventListener('close',() => setTimeout(() => $('helpBtn').blur()),true);
 $('helpBtn').onclick = () => $('help').showModal(); $('help').onclick = e => { if (e.target === $('help')) $('help').close(); };
 load();

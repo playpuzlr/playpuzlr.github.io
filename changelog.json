@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-26",
+    "title": "v1.5.6 Same buttons everywhere",
+    "changes": [
+      "Every game now has the same buttons with the same icons, always in the same place",
+      "Every game has the light and dark button, including the classic looks of Letterlock and Beacon",
+      "The homepage has a light and dark button too",
+      "Atlas Daily has a How it works guide"
+    ]
+  },
+  {
+    "date": "2026-12-26",
     "title": "v1.5.5 A new look for Chronoline",
     "changes": [
       "Chronoline is brighter, bolder and much easier to read, in both light and dark mode",
