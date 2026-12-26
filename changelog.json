@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-26",
+    "title": "v1.5.7.1 Tidier on phones",
+    "changes": [
+      "On phones, the homepage buttons now live in one menu, with their names next to them",
+      "Light and dark mode switch straight from that menu"
+    ]
+  },
+  {
+    "date": "2026-12-26",
     "title": "v1.5.7 Winter and a longer Chronoline",
     "changes": [
       "PUZLR is dressed for winter, with snow and twinkling fairy lights on the homepage and in every game",

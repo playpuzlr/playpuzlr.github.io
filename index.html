@@ -84,6 +84,19 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 :root[data-glass="on"] .bar{width:max-content;margin:-4px 0 0 auto;padding:4px;border-radius:19px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent)}@supports (corner-shape:squircle){:root[data-glass="on"] .bar{border-radius:26px;corner-shape:squircle}}
 :root[data-glass="on"] .bar .icon{border-radius:15px;color:var(--ink)}
 :root[data-glass="on"] header{padding-bottom:0}:root[data-glass="on"] .date{padding-bottom:16px}
+/* on a phone the four buttons fold into one menu button, which drops down a list with their names */
+#menuBtn,.icon .name{display:none}#menuBtn .cross,#menuBtn[aria-expanded="true"] .lines{display:none}#menuBtn[aria-expanded="true"] .cross{display:inline}
+@media (max-width:600px){
+  .menu{position:relative;z-index:30;height:44px;margin-bottom:-22px}
+  #menuBtn{display:grid;margin-left:auto;color:var(--ink);border-radius:15px}#menuBtn .dot{display:none}.menu:has(.bar .dot:not([hidden])) #menuBtn[aria-expanded="false"] .dot{display:block}#menuBtn svg{stroke-width:2.2}
+  :root[data-glass="on"] #menuBtn{background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent)}
+  .menu .bar.bar,:root[data-glass="on"] .menu .bar.bar{display:none;position:absolute;top:52px;right:0;width:226px;margin:0;padding:6px;flex-direction:column;gap:2px;background:var(--sheet);border:2.5px solid var(--ink);border-radius:18px;box-shadow:4px 5px 0 var(--shadow);corner-shape:round;-webkit-backdrop-filter:none;backdrop-filter:none;transform-origin:100% 0;animation:drop .16s cubic-bezier(.2,.9,.3,1)}
+  :root[data-glass="on"] .menu .bar.bar{background:color-mix(in srgb,var(--sheet) 84%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  .menu.open .bar.bar,:root[data-glass="on"] .menu.open .bar.bar{display:flex}@keyframes drop{from{opacity:0;transform:translateY(-8px) scale(.96)}}
+  .menu .bar .icon{display:flex;align-items:center;gap:13px;width:100%;height:50px;padding:0 13px;border-radius:12px;color:var(--ink);text-align:left}.menu .bar .icon:hover{background:none}.menu .bar .icon:active{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+  .menu .bar .name{display:block;font-size:16.5px;font-weight:650}.menu .bar .dot{top:12px;left:25px;right:auto;border-color:var(--sheet)}.menu .bar svg{flex:none}
+  :root[data-glass="on"] .date{padding-inline:14px}
+}
 
 /* today's set */
 .today{background:var(--sheet);border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 6px 0 var(--shadow);padding:16px 18px;margin-bottom:22px}
@@ -172,11 +185,14 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
 </head>
 <body>
 <main>
-  <div class="bar">
-    <button class="icon" id="newsBtn" aria-label="Announcements" title="Announcements"><svg viewBox="0 0 24 24"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg><span class="dot" id="dot" hidden></span></button>
-    <button class="icon" id="logBtn" aria-label="What’s new" title="What’s new"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2zM19 17v4M17 19h4"/></svg><span class="dot" id="logDot" hidden></span></button>
+  <div class="menu" id="menu">
+  <button class="icon" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menuList"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lines" d="M4 7h16M4 12h16M4 17h16"/><path class="cross" d="m6 6 12 12M18 6 6 18"/></svg><span class="dot"></span></button>
+  <div class="bar" id="menuList">
+    <button class="icon" id="newsBtn" aria-label="Announcements" title="Announcements"><svg viewBox="0 0 24 24"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg><span class="dot" id="dot" hidden></span><span class="name">Announcements</span></button>
+    <button class="icon" id="logBtn" aria-label="Updates" title="Updates"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2zM19 17v4M17 19h4"/></svg><span class="dot" id="logDot" hidden></span><span class="name">Updates</span></button>
     <button class="icon" id="themeBtn"></button>
-    <button class="icon" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    <button class="icon" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="name">Settings</span></button>
+  </div>
   </div>
   <aside class="fresh" id="fresh" aria-label="Latest update" hidden></aside>
   <header>
@@ -349,13 +365,18 @@ function showPrefs(){ document.querySelectorAll('[data-set]').forEach(el => { co
 showPrefs(); applyPrefs(); PUZLR.theme.watch(dark => { document.documentElement.dataset.glass = prefs.glass && dark ? 'on' : 'off'; });
 const fresher = () => { Object.assign(prefs, read(PREFS)); showPrefs(); applyPrefs(); resets(); };
 addEventListener('pageshow', fresher); addEventListener('storage', e => { if (e.key === PREFS) fresher(); });
-PUZLR.themeButton($('themeBtn')); $('themeBtn').addEventListener('click', fresher);
+PUZLR.themeButton($('themeBtn')); { const name = document.createElement('span'); name.className = 'name'; $('themeBtn').append(name); PUZLR.theme.watch(dark => name.textContent = dark ? 'Light mode' : 'Dark mode'); } $('themeBtn').addEventListener('click', fresher);
 PUZLR.sound.controls($('soundSet'));
 document.querySelectorAll('[data-look]').forEach(el => {
   const g = el.dataset.look, show = () => el.value = PUZLR.look.get(g);
   el.innerHTML = PUZLR.look.all[g].map(([id,name]) => `<option value="${id}">${name} look</option>`).join('');
   show(); addEventListener('pageshow', () => { show(); resets(); }); el.onchange = () => { PUZLR.look.set(g, el.value); resets(); };
 });
+/* the phone menu. Light and dark switch on the spot and leave it open; anything else, or a tap outside, closes it */
+const menu = open => { $('menu').classList.toggle('open', open); $('menuBtn').setAttribute('aria-expanded', open); };
+$('menuBtn').onclick = () => menu(!$('menu').classList.contains('open'));
+document.addEventListener('click', e => { if (!$('menu').contains(e.target) || e.target.closest('.bar .icon:not(#themeBtn)')) menu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('menu').classList.contains('open')) { menu(false); $('menuBtn').focus(); } });
 /* reset to default, one button for each group; it greys out when there is nothing to change */
 const GROUPS = {look:['theme','size','winter','motion'], home:['glass','countdown','status','banner'], bar:['buttons','bar']}, GAMELOOKS = Object.entries(PUZLR.look.all);
 function resets(){
