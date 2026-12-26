@@ -4,7 +4,9 @@
 (() => {
   /* PUZLR lives at two addresses. The large files are always fetched from the old one, which has far more room for traffic.
      When MOVED is true, the old address sends everyone, with their progress, to the same page at the new one (see save.js). */
-  const OLD = 'playpuzlr.github.io', NEW = 'playpuzlr.web.app', MOVED = false, HOST = location.hostname, ROOT = !!document.querySelector('meta[name="puzlr-home"]');
+  const OLD = 'playpuzlr.github.io', NEW = 'playpuzlr.web.app', HOST = location.hostname,
+    MOVED = true && !(HOST === OLD && (navigator.standalone || matchMedia('(display-mode:standalone)').matches)),   /* icons added from the old address keep their own progress, so they stay there */
+    ROOT = !!document.querySelector('meta[name="puzlr-home"]');
   if (HOST === NEW.replace('web.app','firebaseapp.com')){ location.replace(location.href.replace(HOST,NEW)); return; }
   if (HOST === OLD && MOVED && !ROOT) location.replace('/?to='+encodeURIComponent(location.pathname+location.search+location.hash));
   const big = async file => {
