@@ -4,7 +4,9 @@
     "title": "v1.5.7 Winter and a longer Chronoline",
     "changes": [
       "PUZLR is dressed for winter, with snow and twinkling fairy lights on the homepage and in every game",
+      "In dark mode, northern lights drift across the top of the homepage",
       "Prefer it without? Turn off Winter theme in Settings. It packs itself away at the end of January",
+      "Also in dark mode, the homepage’s top buttons and date sit on softly blurred panels, which have their own switch in Settings",
       "Chronoline has 610 events, up from 125",
       "From 27 December, an event waits at least five weeks before it comes back in the main Chronoline daily, and at least a week in each topic"
     ],

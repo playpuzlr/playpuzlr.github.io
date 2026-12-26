@@ -78,6 +78,13 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 :root[data-countdown="off"] #next,:root[data-status="off"] .go.status{display:none}
 .card .new{display:inline-block;background:#d3231c;color:#fff;font-size:13px;line-height:1;font-weight:800;padding:5px 9px;border-radius:99px;vertical-align:4px;letter-spacing:0}
 
+/* blurred panels: one just behind the four buttons, one between the two lines around the date. Only in dark mode, where there is a sky to blur, and Settings can switch them off (data-glass) */
+:root[data-glass="on"]{--glass:color-mix(in srgb,var(--sheet) 46%,transparent)}
+:root[data-glass="on"] :is(.bar,.date){background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+:root[data-glass="on"] .bar{width:max-content;margin:-4px 0 0 auto;padding:4px;border-radius:19px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent)}@supports (corner-shape:squircle){:root[data-glass="on"] .bar{border-radius:26px;corner-shape:squircle}}
+:root[data-glass="on"] .bar .icon{border-radius:15px;color:var(--ink)}
+:root[data-glass="on"] header{padding-bottom:0}:root[data-glass="on"] .date{padding-bottom:16px}
+
 /* today's set */
 .today{background:var(--sheet);border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 6px 0 var(--shadow);padding:16px 18px;margin-bottom:22px}
 .tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;list-style:none;padding:0;max-width:440px}
@@ -263,6 +270,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   <label class="set">Button style<select data-set="buttons"><option value="match">Match each game</option><option value="same">Same in every game</option></select></label>
   <label class="set"><span>Blurred bar<small>Sits behind the buttons at the top. Shrillion never has one</small></span><input type="checkbox" data-set="bar"></label>
   <h3 class="part">Homepage<button data-reset="home" aria-label="Reset homepage settings to default">Reset to default</button></h3>
+  <label class="set"><span>Blurred panels<small>In dark mode, behind the date and the buttons at the top</small></span><input type="checkbox" data-set="glass"></label>
   <label class="set">Countdown to next puzzle<input type="checkbox" data-set="countdown"></label>
   <label class="set">Show Play / Played status<input type="checkbox" data-set="status"></label>
   <label class="set"><span>Update banner<small>Shows on wide screens when there’s news</small></span><input type="checkbox" data-set="banner"></label>
@@ -323,12 +331,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) upda
 
 /* settings */
 const PREFS = 'puzlr:settings';
-const BASE = {theme:'auto', size:'normal', countdown:true, status:true, motion:true, banner:true, buttons:'match', bar:false, winter:true}, prefs = {...BASE, ...read(PREFS)};
+const BASE = {theme:'auto', size:'normal', countdown:true, status:true, motion:true, banner:true, buttons:'match', bar:false, winter:true, glass:true}, prefs = {...BASE, ...read(PREFS)};
 const store = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 function applyPrefs(){
   const d = document.documentElement.dataset;
   d.theme = prefs.theme; d.size = prefs.size;
   for (const k of ['countdown','status','motion','banner']) d[k] = prefs[k] ? 'on' : 'off';
+  d.glass = prefs.glass && PUZLR.theme.dark() ? 'on' : 'off';
   PUZLR.dress(); $('winterRow').hidden = !PUZLR.winter;
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor;
 }
@@ -337,7 +346,7 @@ document.querySelectorAll('[data-set]').forEach(el => {
   el.onchange = () => { prefs[k] = box ? el.checked : el.value; store(PREFS, prefs); if (k === 'banner' && prefs[k]) reopen(); applyPrefs(); resets(); };
 });
 function showPrefs(){ document.querySelectorAll('[data-set]').forEach(el => { const v = prefs[el.dataset.set]; if (el.type === 'checkbox') el.checked = v; else el.value = v; }); }
-showPrefs(); applyPrefs();
+showPrefs(); applyPrefs(); PUZLR.theme.watch(dark => { document.documentElement.dataset.glass = prefs.glass && dark ? 'on' : 'off'; });
 const fresher = () => { Object.assign(prefs, read(PREFS)); showPrefs(); applyPrefs(); resets(); };
 addEventListener('pageshow', fresher); addEventListener('storage', e => { if (e.key === PREFS) fresher(); });
 PUZLR.themeButton($('themeBtn')); $('themeBtn').addEventListener('click', fresher);
@@ -348,7 +357,7 @@ document.querySelectorAll('[data-look]').forEach(el => {
   show(); addEventListener('pageshow', () => { show(); resets(); }); el.onchange = () => { PUZLR.look.set(g, el.value); resets(); };
 });
 /* reset to default, one button for each group; it greys out when there is nothing to change */
-const GROUPS = {look:['theme','size','winter','motion'], home:['countdown','status','banner'], bar:['buttons','bar']}, GAMELOOKS = Object.entries(PUZLR.look.all);
+const GROUPS = {look:['theme','size','winter','motion'], home:['glass','countdown','status','banner'], bar:['buttons','bar']}, GAMELOOKS = Object.entries(PUZLR.look.all);
 function resets(){
   for (const [name,keys] of Object.entries(GROUPS)) document.querySelector(`[data-reset="${name}"]`).disabled = keys.every(k => prefs[k] === BASE[k])
     && (name === 'look' ? GAMELOOKS.every(([g,list]) => PUZLR.look.get(g) === list[0][0]) : name !== 'home' || !read(SHUT));
@@ -365,6 +374,7 @@ PUZLR.sound.reset(document.querySelector('[data-reset="sound"]'));
    Closing it hides that update for good on this device; the next entry with a banner shows again. */
 const SHUT = 'puzlr:banner';
 const NEWSICONS = {
+  time:['#c9b6ff','<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>'],
   snow:['#a8dcf5','<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500M4 11l3.400-.9L6.500 6.700M20 13l-3.400.9.9 3.400M20 11l-3.400-.9.9-3.400M4 13l3.400.9-.9 3.400"/>'],
   save:['#8fe0b0','<path d="M12 3.500v11M7.500 10.500 12 15l4.500-4.500M4.500 16v2.500a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V16"/>'],
   style:['#ffd35c','<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>'],
