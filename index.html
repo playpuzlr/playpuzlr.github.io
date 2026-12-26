@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="puzlr-home" content="1">
-<script src="puzlr.js?v=15"></script>
+<script src="puzlr.js?v=16"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="PUZLR">
@@ -243,7 +243,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
     <span><b>Beacon</b><small>Place the lighthouses with pure logic.</small><small class="num" data-since="2026-12-24"></small></span>
     <span class="go status" id="s-beacon">Play</span>
   </a>
-  <footer><button class="link" id="keepBtn">Save your progress</button><button class="link" id="appBtn">Add PUZLR to your Home Screen</button><br>New puzzles at midnight, your time.<br><b class="by">Created by Aiz</b></footer>
+  <footer><button class="link" id="keepBtn">Save your progress</button><button class="link" id="appBtn">Add PUZLR to your Home Screen</button><button class="link" data-report>Report a problem</button><br>New puzzles at midnight, your time.<br><b class="by">Created by Aiz</b></footer>
 </main>
 
 <dialog id="news" aria-label="Announcements"><div class="head"><h2>Announcements</h2><button class="link" data-close>Close</button></div><div id="newsList"></div></dialog>
@@ -293,6 +293,8 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   <label class="set"><span>Update banner<small>Shows on wide screens when there’s news</small></span><input type="checkbox" data-set="banner"></label>
   <h3 class="part">Progress</h3>
   <div class="set"><span>Save or move your progress<small>It’s kept in this browser on this device</small></span><button class="btn" id="keepSet">Open</button></div>
+  <h3 class="part">Help</h3>
+  <div class="set"><span>Report a problem<small>Opens an email to PUZLR</small></span><button class="btn" data-report>Open</button></div>
   <p style="font-size:13px;color:var(--muted)">Sound, theme and text size apply to the games too.</p>
 </dialog>
 <script>

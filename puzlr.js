@@ -211,7 +211,27 @@
       if (d.winter === 'on' && !asked){ asked = true; const js = document.createElement('script'); js.src = WINTER; document.head.append(js); } };
     dress(); addEventListener('DOMContentLoaded',dress); addEventListener('load',dress); addEventListener('pageshow',dress); addEventListener('storage',e => { if (e.key === 'puzlr:settings' || e.key === null) dress(); }); }
 
-  window.PUZLR = {winter,dress,bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
+  /* Report a problem: any button with data-report opens this, on the homepage and in every game's How to play */
+  const report = (() => {
+    const MAIL = ['PlayPuzlr','proton.me'].join('@'); let sheet;
+    const details = () => { const d = document.documentElement.dataset, name = GAMES.find(g => location.pathname.includes(`/${g.id}/`))?.name || 'Homepage';
+      return {name,text:['What happened?','','','','What did you expect to happen?','','','','---- These details help find the problem ----',`Where: ${name}${day ? `, archive ${day}` : ''}`,`Date: ${today()}`,`Screen: ${innerWidth} x ${innerHeight}`,`Look: ${theme.dark() ? 'dark' : 'light'}, ${d.size} text${d.look ? `, ${d.look}` : ''}`,`Browser: ${navigator.userAgent}`].join('\r\n')}; };
+    const c = document.createElement('style'); c.textContent = `.pz-more.pz-more{margin:12px 0 0;padding:0;text-align:center}.pz-link.pz-link{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px}.pz-link.pz-link:focus-visible,.pz-report .pz-do.pz-do:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:4px}
+.pz-report.pz-report p{margin:10px 0;max-width:none}.pz-report .pz-to.pz-to{font-weight:700;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}.pz-report .pz-acts{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 12px}
+.pz-report .pz-do.pz-do{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;min-height:46px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;border:2px solid currentColor;border-radius:var(--nr,99px);font-size:16px;font-weight:700}.pz-report .pz-do.pz-main{background:#ffd35c;color:#14232b;border-color:#14232b}.pz-report .pz-small.pz-small{font-size:14px;opacity:.8}.pz-report form{margin:0}`; document.head.append(c);
+    function open(){
+      if (!sheet){ sheet = document.createElement('dialog'); sheet.className = 'pz-report'; sheet.setAttribute('aria-label','Report a problem');
+        sheet.innerHTML = `<h2>Report a problem</h2><p>Something broken, or a right answer marked wrong? Send an email to:</p><p class="pz-to">${MAIL}</p><div class="pz-acts"><a class="pz-do pz-main" target="_blank" rel="noopener">Write the email</a><button type="button" class="pz-do">Copy the address</button></div><p class="pz-small">The game, date, look, screen size and browser are filled in for you, so the problem is easier to find. You can delete any of it. A screenshot helps too.</p><form method="dialog"><button class="pz-link">Close</button></form>`;
+        const [write,copy] = sheet.querySelectorAll('.pz-do'); copy.onclick = async () => { try { await navigator.clipboard.writeText(MAIL); copy.textContent = 'Copied'; } catch { getSelection().selectAllChildren(sheet.querySelector('.pz-to')); copy.textContent = 'Selected, now copy it'; } setTimeout(() => copy.textContent = 'Copy the address',2500); };
+        sheet.onclick = e => { if (e.target === sheet) sheet.close(); }; document.body.append(sheet); }
+      const d = details(); sheet.querySelector('a').href = `mailto:${MAIL}?subject=${encodeURIComponent('PUZLR problem: '+d.name)}&body=${encodeURIComponent(d.text)}`; sheet.showModal();
+    }
+    addEventListener('click',e => { const b = e.target.closest?.('[data-report]'); if (b){ e.preventDefault(); b.closest('dialog')?.close(); open(); } });
+    addEventListener('DOMContentLoaded',() => { if (!document.querySelector('meta[name="puzlr-home"]')) document.querySelector('dialog#how,dialog#help,dialog#helpDlg')?.insertAdjacentHTML('beforeend','<p class="pz-more"><button type="button" class="pz-link" data-report>Report a problem</button></p>'); });
+    return open;
+  })();
+
+  window.PUZLR = {report,winter,dress,bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
 
   /* ---------- inside a game ---------- */
   const game = GAMES.find(g => location.pathname.includes(`/${g.id}/`)); if (!game) return;
