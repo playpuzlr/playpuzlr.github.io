@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-26",
+    "title": "v1.5.5 A new look for Chronoline",
+    "changes": [
+      "Chronoline is brighter, bolder and much easier to read, in both light and dark mode",
+      "Every topic has its own colour and picture on the timeline",
+      "Right and wrong answers are marked with a tick or a cross as well as a colour"
+    ]
+  },
+  {
     "date": "2026-12-25",
     "title": "v1.5.4 Save your progress",
     "changes": [
