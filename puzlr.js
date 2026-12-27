@@ -3,12 +3,14 @@
    An archive day opens every puzzle from one past date. Archive games never change the streak. */
 (() => {
   /* PUZLR lives at two addresses. The large files are always fetched from the old one, which has far more room for traffic.
-     When MOVED is true, the old address sends everyone, with their progress, to the same page at the new one (see save.js). */
-  const OLD = 'playpuzlr.github.io', NEW = 'playpuzlr.web.app', HOST = location.hostname,
-    MOVED = true && !(HOST === OLD && (navigator.standalone || matchMedia('(display-mode:standalone)').matches)),   /* icons added from the old address keep their own progress, so they stay there */
+     MAIN is where people play. The other address sends everyone to the same page there, along with their progress (see save.js).
+     To swap them, for example when web.app gets close to its free traffic limit, change MAIN to OLD. Do it before the limit is reached, because web.app has to be up to send people on. */
+  const OLD = 'playpuzlr.github.io', NEW = 'playpuzlr.web.app', HOST = location.hostname, MAIN = NEW, AWAY = MAIN === NEW ? OLD : NEW,
+    moved = () => { try { return sessionStorage.getItem('puzlr:landed'); } catch {} },   /* just sent here by the other address: never bounce back, even while an old copy of this file is still around */
+    MOVED = HOST === AWAY && !moved() && !(navigator.standalone || matchMedia('(display-mode:standalone)').matches),   /* a Home Screen icon can't leave its own address, so it stays */
     ROOT = !!document.querySelector('meta[name="puzlr-home"]');
   if (HOST === NEW.replace('web.app','firebaseapp.com')){ location.replace(location.href.replace(HOST,NEW)); return; }
-  if (HOST === OLD && MOVED && !ROOT) location.replace('/?to='+encodeURIComponent(location.pathname+location.search+location.hash));
+  if (MOVED && !ROOT) location.replace('/?to='+encodeURIComponent(location.pathname+location.search+location.hash));
   const TEST = /--/.test(HOST) || HOST === 'localhost';   /* the private test copy, where a streak of any length can be tried */
   const big = async file => {
     if (HOST === NEW) try { const u = new URL(file,location.href), r = await fetch(`https://${OLD}${u.pathname}${u.search}`); if (r.ok) return r; } catch {}
@@ -323,7 +325,7 @@
     return open;
   })();
 
-  window.PUZLR = {ITEMS,RARITY,DOORS,clock:dayNow,has,openDoors,openDoor,funOpen,REWARDS,TEST,ice,unwrap,owns,lookNow,giftId,OLD,NEW,MOVED,HOST,big,report,winter,dress,bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
+  window.PUZLR = {ITEMS,RARITY,DOORS,clock:dayNow,has,openDoors,openDoor,funOpen,REWARDS,TEST,ice,unwrap,owns,lookNow,giftId,OLD,NEW,MAIN,AWAY,MOVED,HOST,big,report,winter,dress,bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
 
   const cheer = () => { const n = p.streak, got = REWARDS.find(r => r.day === n && r.day === p.best && (r.look || r.skin || r.pack)), f = k => `${k} streak freeze${k === 1 ? '' : 's'}`;
     return gain?.saved ? `A freeze saved your streak! ${n} days and counting.` : got ? `${n}-day streak! Unlocked: ${got.name}${gain?.ice ? ` and ${f(gain.ice)}` : ''}.` : gain?.ice ? `${n}-day streak! You earned ${f(gain.ice)}.` : n > 1 ? `${n}-day streak! You earned an archive day.` : 'Streak started! Play any game tomorrow to keep it going.'; };
