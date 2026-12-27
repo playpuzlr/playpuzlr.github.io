@@ -5,7 +5,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2210%22%20fill%3D%22%23ffad47%22/%3E%3Cpath%20transform%3D%22translate%284.8%204.8%29%20scale%28.8%29%22%20fill%3D%22none%22%20stroke%3D%22%2314232b%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20d%3D%22M21%208c-8%201-14%208-14%2017%200%208%205%2014%2011%2015l5-33ZM29%209l-5%2032c10%200%2017-7%2017-16%200-8-5-14-12-16Z%22/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2c8c7b">
-<script src="../puzlr.js?v=23"></script>
+<script src="../puzlr.js?v=24"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Offcut">
@@ -27,7 +27,7 @@
 html{background:var(--mat)}body{font:500 16px/1.4 Figtree,system-ui,sans-serif;min-height:100dvh;color:#fff;overflow-x:clip;-webkit-tap-highlight-color:transparent;background:linear-gradient(var(--grid) 1px,transparent 1px) center top/28px 28px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) center top/28px 28px}
 button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button{border:0;background:none}:focus-visible{outline:3px solid #fff;outline-offset:3px}
 main{max-width:480px;margin:0 auto;padding:0 16px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center}
-.logo{position:relative;font:400 36px/42px "Bowlby One",Impact,sans-serif;color:var(--paper);height:42px}.logo span{display:block;clip-path:polygon(0 0,100% 0,100% 40%,0 60%)}.logo span+span{position:absolute;inset:0;clip-path:polygon(0 62%,100% 42%,100% 100%,0 100%);transform:translate(4px,2px);color:var(--go)}
+.logo{position:relative;font:400 36px/42px "Bowlby One",Impact,sans-serif;color:var(--paper);height:42px}.logo span{display:block;clip-path:polygon(0 0,100% 0,100% 40%,0 60%)}.logo::after{content:"OFFCUT";content:"OFFCUT"/"";position:absolute;inset:0;clip-path:polygon(0 62%,100% 42%,100% 100%,0 100%);transform:translate(4px,2px);color:var(--go)}
 .seg{display:flex;background:var(--deep);border-radius:99px;padding:3px;margin:8px 0 6px}.seg button{min-height:38px;padding:0 18px;border-radius:99px;font-weight:700;font-size:15px}.seg [aria-pressed=true]{background:var(--paper);color:var(--ink)}
 .calm *{animation:none!important;transition:none!important}
 #dots{display:flex;gap:7px;margin:4px 0 6px}#dots:empty{display:none}#dots i{font:700 14px/30px Figtree,sans-serif;width:40px;height:30px;border-radius:8px;background:var(--deep);color:#14232b}#dots .now{outline:2.5px solid var(--paper);outline-offset:-2.5px}
@@ -53,7 +53,7 @@ dialog{margin:auto;border:3px solid var(--ink);border-radius:18px;padding:22px;w
 <body>
 <script>PUZLR.bar({theme:true,sound:true,help:'helpBtn'})</script>
 <main>
-  <h1 class="logo" aria-label="Offcut"><span aria-hidden="true">OFFCUT</span><span aria-hidden="true">OFFCUT</span></h1>
+  <h1 class="logo"><span>OFFCUT</span></h1>
   <div class="seg" id="modes" role="group" aria-label="Mode"><button data-mode="daily" id="dayName">Daily</button><button data-mode="unlimited">Unlimited</button></div>
   <div id="dots" role="img"></div>
   <div id="play">
@@ -67,7 +67,7 @@ dialog{margin:auto;border:3px solid var(--ink);border-radius:18px;padding:22px;w
 <dialog id="help" aria-label="How to play"><h2>How to play</h2>
 <p><b>Drag</b> across the shape to lay the blade, then drag either end to adjust it. Press <b>Cut</b> when you’re happy. You get one try.</p>
 <svg viewBox="0 0 240 120" aria-hidden="true"><path d="M70 92C44 92 40 62 62 56C64 32 96 24 110 40C128 24 162 32 162 58C190 60 188 92 164 92Z" fill="#8fd3e8" stroke="#14232b" stroke-width="3.500" stroke-linejoin="round"/><path d="M118 10L108 112" stroke="#14232b" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/><circle cx="118" cy="10" r="8" fill="#ffd35c" stroke="#14232b" stroke-width="2.500"/><circle cx="108" cy="112" r="8" fill="#ffd35c" stroke="#14232b" stroke-width="2.500"/></svg>
-<p>Five shapes, up to 100 points each. The closer the scale gets to what was asked, the more you score.</p>
+<p>Five shapes, up to 100 points each. Most need cutting in half. Some want a quarter, a third or a fair share of the toppings, so read the line above the shape. The closer you get, the more you score.</p>
 <div class="acts"><form method="dialog"><button class="big">Got it</button></form><button class="big plain" data-sound-settings>Sound settings</button></div></dialog>
 <script src="game.js?v=1"></script>
 </body>

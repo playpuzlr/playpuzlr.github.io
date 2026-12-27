@@ -43,18 +43,18 @@
   const clock = s => `${s/60|0}:${pad(s%60)}`;
   const ROUNDS = {
     shrillion: d => { const r = all(TOPICS.map(t => `krilliant2:daily:${d}:${t}`)), dig = read(`krilliant2:daily:${d}:dig`), sum = x => x.answers.reduce((s,a) => s+a.points,0), pts = r.filter(x => x.done).map(x => sum(x)/7); if (dig){ r.push(dig); if (dig.done) pts.push(sum(dig)/2.1); }
-      return {done:!!pts.length, going:!!r.length, note:`${Math.round(Math.max(...pts))}%`}; },
+      return {done:!!pts.length, going:!!r.length, note:`${Math.round(Math.max(...pts))}%`, pts:Math.max(...pts)}; },
     wordbridge: d => { const r = ['classic','creative'].map(m => [m,read(`wordbridge:daily:${d}:${m}`)]).filter(x => x[1]);
-      return {done:r.some(x => x[1].done), going:r.some(x => x[1].chain?.length > 1), note:r.filter(x => x[1].done).map(([m,s]) => `${m === 'classic' ? 'Classic' : 'Creative'} ${s.gave ? 'bridge out' : `${s.chain.length-1}/${s.par}`}`).join(', ')}; },
+      return {done:r.some(x => x[1].done), going:r.some(x => x[1].chain?.length > 1), note:r.filter(x => x[1].done).map(([m,s]) => `${m === 'classic' ? 'Classic' : 'Creative'} ${s.gave ? 'bridge out' : `${s.chain.length-1}/${s.par}`}`).join(', '), pts:Math.max(...r.filter(x => x[1].done && !x[1].gave).map(([,s]) => s.par ? 100-10*Math.max(0,s.chain.length-1-s.par) : 80))}; },
     redacted: d => { const live = read('redacted.v1')?.daily, g = read(`redacted:day:${d}`) || (live?.date === d ? live : null), n = g?.guesses?.filter(x => !x.hint).length;
-      return {done:!!g?.done, going:!!g?.guesses?.length, note:g?.gaveUp ? 'gave up' : `${n} ${n === 1 ? 'guess' : 'guesses'}`}; },
-    atlas: d => { const g = read(`atlas-game:${d}`); return {done:!!read('atlas-days')?.[d] || !!g?.done, going:!!g?.guesses?.length, note:!g?.done ? 'stamped' : g.gave ? 'gave up' : `${g.won ? g.guesses.length : 'X'}/6`}; },
+      return {done:!!g?.done, going:!!g?.guesses?.length, note:g?.gaveUp ? 'gave up' : `${n} ${n === 1 ? 'guess' : 'guesses'}`, pts:g?.gaveUp ? 0 : Math.max(40,102-2*n)}; },
+    atlas: d => { const g = read(`atlas-game:${d}`); return {done:!!read('atlas-days')?.[d] || !!g?.done, going:!!g?.guesses?.length, note:!g?.done ? 'stamped' : g.gave ? 'gave up' : `${g.won ? g.guesses.length : 'X'}/6`, pts:g?.done && g.won ? 110-10*g.guesses.length : 0}; },
     chronoline: d => { const r = all(['all','h','s','i','w'].map(c => `chronoline:run:daily:${d}:${c}`)), f = r.filter(s => s.lives <= 0 || s.i >= s.deck?.length), n = s => s.results.filter(Boolean).length;
-      const top = f.sort((a,b) => n(b)-n(a))[0]; return {done:!!top, going:r.some(s => s.i > 0), note:top ? `${n(top)}/${top.deck.length}` : ''}; },
+      const top = f.sort((a,b) => n(b)-n(a))[0]; return {done:!!top, going:r.some(s => s.i > 0), note:top ? `${n(top)}/${top.deck.length}` : '', pts:top ? 100*n(top)/top.deck.length : 0}; },
     letterlock: d => { const r = all([4,5,6].map(n => `letterlock:daily:${d}:${n}`));
-      return {done:r.some(w => w.done), going:r.some(w => w.guesses?.length), note:r.filter(w => w.done).map(w => `${w.guesses.includes(w.word) ? w.guesses.length : 'X'}/6`).join(', ')}; },
-    offcut: d => { const g = read(`offcut:daily:${d}`), n = (g?.cuts||[]).reduce((t,c) => t+c.pts,0); return {done:!!g?.done, going:!!g?.cuts?.length, note:`${n}/500`}; },
-    beacon: d => { const g = read(`beacon:daily:${d}`); return {done:!!g?.done, going:!!g?.marks?.some(Boolean), note:clock(g?.secs||0)}; },
+      return {done:r.some(w => w.done), going:r.some(w => w.guesses?.length), note:r.filter(w => w.done).map(w => `${w.guesses.includes(w.word) ? w.guesses.length : 'X'}/6`).join(', '), pts:Math.max(...r.filter(w => w.done && w.guesses.includes(w.word)).map(w => 110-10*w.guesses.length))}; },
+    offcut: d => { const g = read(`offcut:daily:${d}`), n = (g?.cuts||[]).reduce((t,c) => t+c.pts,0); return {done:!!g?.done, going:!!g?.cuts?.length, note:`${n}/500`, pts:n/5}; },
+    beacon: d => { const g = read(`beacon:daily:${d}`); return {done:!!g?.done, going:!!g?.marks?.some(Boolean), note:clock(g?.secs||0), pts:100-Math.max(0,(g?.secs||0)-60)/6}; },
   };
   /* what a streak earns. look = the flame and the edge of the streak card (these follow the streak you have now);
      skin = a homepage style and pack = a sound pack (these stay yours once unlocked) */
@@ -92,6 +92,8 @@
   function giftId(d = today()){ const y = +d.slice(0,4)-(d.slice(5) < '03-01' ? 1 : 0), start = `${y}-12-12`; if (d < start || d >= `${y+1}-03-01`) return null; return plus(start,Math.floor(gap(start,d)/14)*14); }
 
   const round = (id,d) => { try { return ROUNDS[id](d); } catch { return {done:false,going:false,note:''}; } };
+  /* the day's score: each finished game gives 10 to 100 points, from how well it went. It is only for fun and never touches the streak */
+  const points = (id,d) => { const r = round(id,d); return r?.done ? Math.round(Math.min(100,Math.max(10,r.pts||0))) : 0; };
   const gamesOn = d => GAMES.filter(g => g.from <= d);
 
   /* saved progress: done {date:[ids]}, streak, best, last (last day played), earned, opened [dates] */
@@ -301,7 +303,7 @@
     dispatchEvent(new Event('resize'));
   }
   const winter = [11,0].includes(new Date().getMonth()), WINTER = new URL('winter.js?v=2',document.currentScript.src).href; let dress;
-  { let asked = false; dress = () => { const s = read('puzlr:settings'), d = document.documentElement.dataset; d.bar = s?.bar === true ? 'on' : 'off'; d.buttons = s?.buttons === 'same' ? 'same' : 'match'; d.still = s?.motion === false ? 'on' : 'off'; d.winter = winter && s?.winter !== false ? 'on' : 'off'; d.size = s?.size === 'large' ? 'large' : 'normal'; if (document.readyState !== 'loading') enlarge(d.size === 'large');
+  { let asked = false; dress = () => { const s = read('puzlr:settings'), d = document.documentElement.dataset; d.bar = s?.bar === true ? 'on' : 'off'; d.buttons = s?.buttons === 'same' ? 'same' : 'match'; d.still = s?.motion === false ? 'on' : 'off'; d.winter = winter && s?.winter !== false ? 'on' : 'off'; d.size = s?.size === 'large' ? 'large' : 'normal'; d.colours = s?.colours === 'safe' ? 'safe' : 'normal'; if (document.readyState !== 'loading') enlarge(d.size === 'large');
       if (d.winter === 'on' && !asked){ asked = true; const js = document.createElement('script'); js.src = WINTER; document.head.append(js); } };
     dress(); addEventListener('DOMContentLoaded',dress); addEventListener('load',dress); addEventListener('pageshow',dress); addEventListener('storage',e => { if (e.key === 'puzlr:settings' || e.key === null) dress(); }); }
 
@@ -325,7 +327,7 @@
     return open;
   })();
 
-  window.PUZLR = {ITEMS,RARITY,DOORS,clock:dayNow,has,openDoors,openDoor,funOpen,REWARDS,TEST,ice,unwrap,owns,lookNow,giftId,OLD,NEW,MAIN,AWAY,MOVED,HOST,big,report,winter,dress,bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
+  window.PUZLR = {ITEMS,RARITY,DOORS,clock:dayNow,has,openDoors,openDoor,funOpen,REWARDS,TEST,ice,unwrap,owns,lookNow,giftId,OLD,NEW,MAIN,AWAY,MOVED,HOST,big,report,winter,dress,bar,icon,themeButton,theme,look,FIRST,GAMES,today,plus,nice,read,store,round,points,state,gamesOn,sync,streak,spare,opened,open,toast,sound,get day(){ return day; },get data(){ return load(); }};
 
   const cheer = () => { const n = p.streak, got = REWARDS.find(r => r.day === n && r.day === p.best && (r.look || r.skin || r.pack)), f = k => `${k} streak freeze${k === 1 ? '' : 's'}`;
     return gain?.saved ? `A freeze saved your streak! ${n} days and counting.` : got ? `${n}-day streak! Unlocked: ${got.name}${gain?.ice ? ` and ${f(gain.ice)}` : ''}.` : gain?.ice ? `${n}-day streak! You earned ${f(gain.ice)}.` : n > 1 ? `${n}-day streak! You earned an archive day.` : 'Streak started! Play any game tomorrow to keep it going.'; };

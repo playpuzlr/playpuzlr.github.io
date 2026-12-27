@@ -5,7 +5,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2710%27%20fill%3D%27%239fdcae%27/%3E%3Cg%20transform%3D%27translate%284.8%204.8%29%20scale%28.8%29%27%20fill%3D%27none%27%20stroke%3D%27%2314232b%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%2710%27%20y%3D%2721%27%20width%3D%2728%27%20height%3D%2722%27%20rx%3D%274%27/%3E%3Cpath%20d%3D%27M16%2021v-7a8%208%200%200%201%2016%200v7M24%2029v6%27/%3E%3C/g%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#7f2520">
-<script src="../puzlr.js?v=23"></script>
+<script src="../puzlr.js?v=24"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Letterlock">
@@ -188,6 +188,13 @@ main:has(#packs:not([hidden])){--row:42px}:root[data-size="large"] main{--row:8p
 @media (min-width:700px){main{padding-top:0}}
 </style>
 <script>PUZLR.look.apply("letterlock")</script>
+<style>
+/* Colour-blind colours, from the homepage's Settings */
+.cs,[data-colours=safe] .cn{display:none}[data-colours=safe] .cs{display:inline}
+:root[data-colours=safe]{--right:#c2500a!important;--near:#8fccff!important}
+[data-colours=safe] :is(.t.g,.face.g,.key.g){background:#c2500a!important;border-color:#c2500a!important;color:#fff!important}[data-colours=safe] :is(.t.y,.face.y,.key.y){background:#8fccff!important;border-color:#8fccff!important;color:#10202c!important}
+:root[data-colours=safe] .key.g{box-shadow:0 3px 0 #7d3203!important}:root[data-colours=safe] .key.y{box-shadow:0 3px 0 #4b8fc7!important}
+</style>
 </head>
 <body>
 <div id="beyond" class="fancy" aria-hidden="true"><div id="rays"></div>
@@ -214,8 +221,8 @@ main:has(#packs:not([hidden])){--row:42px}:root[data-size="large"] main{--row:8p
 </main>
 <dialog id="help"><h2>How to play</h2>
 <p>Guess the hidden word in six tries. After each guess, the letters change colour:</p>
-<div class="eg"><span class="t g">A</span><span><b>Green:</b> right letter, right place</span></div>
-<div class="eg"><span class="t y">B</span><span><b>Gold:</b> in the word, wrong place</span></div>
+<div class="eg"><span class="t g">A</span><span><b class="cn">Green:</b><b class="cs">Orange:</b> right letter, right place</span></div>
+<div class="eg"><span class="t y">B</span><span><b class="cn">Gold:</b><b class="cs">Blue:</b> in the word, wrong place</span></div>
 <div class="eg"><span class="t n">C</span><span><b>Grey:</b> not in the word, or no more of it</span></div>
 <p style="margin-top:12px"><b>Daily</b> has a 4, 5 and 6-letter word, the same for everyone. <b>Unlimited</b> never runs out and has themed packs.</p>
 <p><b>Hard</b> mode means every clue you’ve found must be used in later guesses.</p>

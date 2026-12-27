@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="puzlr-home" content="1">
-<script src="puzlr.js?v=23"></script>
+<script src="puzlr.js?v=24"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="PUZLR">
@@ -65,7 +65,7 @@ dialog{margin:auto;width:min(440px,calc(100% - 28px));max-height:calc(100% - 40p
 dialog::backdrop{background:rgb(5 10 14/.6)}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .head h2{font-size:22px}
-.part{font-size:15px;margin:18px 0 6px}.head+.part{margin-top:8px}
+
 .item{border-top:1px solid var(--muted);padding:12px 0}
 .item time{font-size:13px;color:var(--muted)}
 .item h3{font-size:17px}
@@ -124,9 +124,7 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 .today.full .tally{color:#4a4128}.today.full .streak.streak{border-color:#14232b}.today.full .btn{background:#fff;color:#14232b;border-color:#14232b}.today.full .btn:hover{background:#14232b;color:#fff}.today.full .flame svg{stroke:#14232b}
 .bit{position:fixed;z-index:9;pointer-events:none;width:10px;height:14px;left:50%;top:30%;border-radius:2px}
 
-.part{display:flex;justify-content:space-between;align-items:center;min-height:32px}
-.part button{font-size:13px;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:7px 0 7px 12px}.part button:hover{color:var(--ink)}
-.part button:disabled{opacity:.55;text-decoration:none;pointer-events:none}
+.fold{border-top:1.5px solid var(--ink)}.head+.fold{border-top:0;margin-top:8px}.fold summary{display:flex;justify-content:space-between;align-items:center;min-height:52px;font-size:17px;font-weight:800;cursor:pointer;list-style:none}.fold summary::-webkit-details-marker{display:none}.fold summary::after{content:"";width:9px;height:9px;margin-right:5px;border:solid var(--muted);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-3px,-3px)}.fold[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}.fold .set:first-of-type{border-top:0}.undo{display:flex;justify-content:flex-end}.undo button{font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;min-height:44px}.undo button:disabled{opacity:.55;text-decoration:none;pointer-events:none}
 .set small{display:block;font-size:13px;color:var(--muted)}
 
 /* update banner: sits in the empty top left corner, so it needs a wide window */
@@ -287,29 +285,40 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   <p class="how" id="keepMsg" role="status" aria-live="polite"></p>
 </dialog>
 <dialog id="set" aria-label="Settings"><div class="head"><h2>Settings</h2><button class="link" data-close>Close</button></div>
-  <h3 class="part">Sound<button data-reset="sound" aria-label="Reset sound settings to default">Reset to default</button></h3>
+  <details class="fold" name="set"><summary>Sound</summary>
   <div id="soundSet"></div>
   <label class="set"><span>Sound pack<small>Button taps and finishing chimes. Unlocked by streaks</small></span><select id="packSel"></select></label>
-  <h3 class="part">Look<button data-reset="look" aria-label="Reset look settings to default">Reset to default</button></h3>
+  <p class="undo"><button data-reset="sound" aria-label="Reset sound settings to default">Reset to default</button></p>
+  </details>
+  <details class="fold" name="set"><summary>Look</summary>
   <label class="set">Theme<select data-set="theme"><option value="auto">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
   <label class="set">Text size<select data-set="size"><option value="normal">Normal</option><option value="large">Large</option></select></label>
+  <label class="set"><span>Colour-blind colours<small>Blue and orange in Letterlock and Flags</small></span><select data-set="colours"><option value="normal">Off</option><option value="safe">On</option></select></label>
   <label class="set" id="winterRow"><span>Winter theme<small>Snow and fairy lights, until the end of January</small></span><input type="checkbox" data-set="winter"></label>
   <label class="set">Animations<input type="checkbox" data-set="motion"></label>
   <label class="set">Letterlock<select data-look="letterlock"></select></label>
   <label class="set">Beacon<select data-look="beacon"></select></label>
-  <h3 class="part">Buttons in the games<button data-reset="bar" aria-label="Reset button settings to default">Reset to default</button></h3>
+  <p class="undo"><button data-reset="look" aria-label="Reset look settings to default">Reset to default</button></p>
+  </details>
+  <details class="fold" name="set"><summary>Buttons in the games</summary>
   <label class="set">Button style<select data-set="buttons"><option value="match">Match each game</option><option value="same">Same in every game</option></select></label>
   <label class="set"><span>Blurred bar<small>Sits behind the buttons at the top. Shrillion never has one</small></span><input type="checkbox" data-set="bar"></label>
-  <h3 class="part">Homepage<button data-reset="home" aria-label="Reset homepage settings to default">Reset to default</button></h3>
+  <p class="undo"><button data-reset="bar" aria-label="Reset button settings to default">Reset to default</button></p>
+  </details>
+  <details class="fold" name="set"><summary>Homepage</summary>
   <label class="set"><span>Style<small>Unlocked by streaks. Each has its own colours</small></span><select id="skinSel"></select></label>
   <label class="set"><span>Blurred panels<small>In dark mode, behind the date and the buttons at the top</small></span><input type="checkbox" data-set="glass"></label>
   <label class="set">Countdown to next puzzle<input type="checkbox" data-set="countdown"></label>
   <label class="set">Show Play / Played status<input type="checkbox" data-set="status"></label>
   <label class="set"><span>Update banner<small>Shows on wide screens when there’s news</small></span><input type="checkbox" data-set="banner"></label>
-  <h3 class="part">Progress</h3>
+  <p class="undo"><button data-reset="home" aria-label="Reset homepage settings to default">Reset to default</button></p>
+  </details>
+  <details class="fold" name="set"><summary>Progress</summary>
   <div class="set"><span>Save or move your progress<small>It’s kept in this browser on this device</small></span><button class="btn" id="keepSet">Open</button></div>
-  <h3 class="part">Help</h3>
+  </details>
+  <details class="fold" name="set"><summary>Help</summary>
   <div class="set"><span>Report a problem<small>Opens an email to PUZLR</small></span><button class="btn" data-report>Open</button></div>
+  </details>
   <p style="font-size:13px;color:var(--muted)">Sound, theme and text size apply to the games too.</p>
 </dialog>
 <script>
@@ -327,10 +336,10 @@ let shown = '';
 const many = (n,w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 function paintToday(key, news){
   const games = PUZLR.gamesOn(key), done = games.filter(g => PUZLR.state(g.id,key) === 'done'), n = done.length, run = PUZLR.streak(), spare = PUZLR.spare(), full = n === games.length;
-  const look = [key,n,done.map(g => g.id),run,spare,PUZLR.ice().left].join(); if (look === shown) return;
+  const look = [key,n,done.map(g => g.id),run,spare,PUZLR.ice().left,...done.map(g => PUZLR.points(g.id,key))].join(); if (look === shown) return;
   const before = shown.startsWith(key) ? shown.split(',') : []; shown = look;
   $('tiles').innerHTML = games.map((g,i) => { const on = done.includes(g); return `<li class="${on ? 'done' : ''}${on && !before.includes(g.id) ? ' pop' : ''}" style="--c:${cards[g.id].color};--i:${i}" title="${g.name}${on ? ', done' : ''}"><svg viewBox="0 0 48 48" role="img" aria-label="${g.name}: ${on ? 'done' : 'not done'}">${cards[g.id].icon}</svg></li>`; }).join('');
-  $('tally').textContent = n ? `${n} of ${games.length}` : 'Play any one';
+  $('tally').textContent = n ? `${n} of ${games.length} · ${done.reduce((t,g) => t+PUZLR.points(g.id,key),0)} points` : 'Play any one';
   $('today').classList.toggle('full',full);
   const last = PUZLR.data.last === key;
   PUZLR.rewards?.strip();
@@ -364,7 +373,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) upda
 
 /* settings */
 const PREFS = 'puzlr:settings';
-const BASE = {theme:'auto', size:'normal', countdown:true, status:true, motion:true, banner:true, buttons:'match', bar:false, winter:true, glass:true, skin:'', flame:''}, prefs = {...BASE, ...read(PREFS)};
+const BASE = {theme:'auto', size:'normal', countdown:true, status:true, motion:true, banner:true, buttons:'match', bar:false, winter:true, glass:true, skin:'', flame:'', colours:'normal'}, prefs = {...BASE, ...read(PREFS)};
 const store = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 function applyPrefs(){
   const d = document.documentElement.dataset;
@@ -395,7 +404,7 @@ $('menuBtn').onclick = () => menu(!$('menu').classList.contains('open'));
 document.addEventListener('click', e => { if (!$('menu').contains(e.target) || e.target.closest('.bar .icon:not(#themeBtn)')) menu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('menu').classList.contains('open')) { menu(false); $('menuBtn').focus(); } });
 /* reset to default, one button for each group; it greys out when there is nothing to change */
-const GROUPS = {look:['theme','size','winter','motion'], home:['skin','flame','glass','countdown','status','banner'], bar:['buttons','bar']}, GAMELOOKS = Object.entries(PUZLR.look.all);
+const GROUPS = {look:['theme','size','colours','winter','motion'], home:['skin','flame','glass','countdown','status','banner'], bar:['buttons','bar']}, GAMELOOKS = Object.entries(PUZLR.look.all);
 function resets(){
   for (const [name,keys] of Object.entries(GROUPS)) document.querySelector(`[data-reset="${name}"]`).disabled = keys.every(k => prefs[k] === BASE[k])
     && (name === 'look' ? GAMELOOKS.every(([g,list]) => PUZLR.look.get(g) === list[0][0]) : name !== 'home' || !closed().length);
@@ -480,7 +489,7 @@ resets();
 /* one share result for the whole day */
 $('shareDay').onclick = async () => {
   const key = PUZLR.today(), games = PUZLR.gamesOn(key), done = games.filter(g => PUZLR.state(g.id,key) === 'done'), run = PUZLR.streak();
-  const text = [`PUZLR · ${PUZLR.nice(key,{day:'numeric',month:'long',year:'numeric'})}`, `${done.length === games.length ? '🏆 Full set' : `${done.length} of ${games.length} done`} · 🔥 ${run}-day streak${PUZLR.owns('badge','here26') ? ' · ✨ Here in 2026' : ''}`, '',
+  const text = [`PUZLR · ${PUZLR.nice(key,{day:'numeric',month:'long',year:'numeric'})}`, `${done.length === games.length ? '🏆 Full set' : `${done.length} of ${games.length} done`} · 🔥 ${run}-day streak${PUZLR.owns('badge','here26') ? ' · ✨ Here in 2026' : ''}`, `⭐ ${done.reduce((t,g) => t+PUZLR.points(g.id,key),0)}/${games.length*100} points`, '',
     ...done.map(g => { const r = PUZLR.round(g.id,key); return `${g.emoji} ${g.name}${r.done && r.note ? ' ' + r.note : ''}`; }), '', location.origin + location.pathname].join('\n');
   const say = t => { $('shareDay').textContent = t; setTimeout(() => $('shareDay').textContent = 'Share today', 2200); };
   if (navigator.share && matchMedia('(pointer:coarse)').matches) try { return await navigator.share({text}); } catch (e) { if (e.name === 'AbortError') return; }

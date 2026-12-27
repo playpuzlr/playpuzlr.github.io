@@ -156,7 +156,7 @@ pick('more',b => { prefs.len = +b.dataset.go; load(); scrollTo({top:0}); });
 $('hard').onclick = () => { wake(); sfx.tap(); if (!prefs.hard && game.guesses.length && !game.done) return say('Turn Hard on before your first guess'); prefs.hard = !prefs.hard; store('letterlock:prefs',prefs); render(); if (!game.done) say(prefs.hard ? 'Hard: use every clue you find' : ''); $('hard').blur(); };
 $('nextBtn').onclick = () => { wake(); sfx.tap(); game = newGame(); store(key,game); typed = ''; rest(); say(''); door(false); render(); scrollTo({top:0}); };
 $('shareBtn').onclick = async () => {
-  const text = `Letterlock ${prefs.mode === 'daily' ? 'No. '+dayNo(game.date) : 'Unlimited'} · ${prefs.len} letters ${solved() ? game.guesses.length : 'X'}/6${game.hard ? ' *' : ''}\n` + game.guesses.map(g => score(g,game.word).map(r => ({g:'🟩',y:'🟨',n:'⬛'})[r]).join('')).join('\n') + '\n' + location.href.split(/[?#]/)[0];
+  const text = `Letterlock ${prefs.mode === 'daily' ? 'No. '+dayNo(game.date) : 'Unlimited'} · ${prefs.len} letters ${solved() ? game.guesses.length : 'X'}/6${game.hard ? ' *' : ''}\n` + game.guesses.map(g => score(g,game.word).map(r => ({...(document.documentElement.dataset.colours === 'safe' ? {g:'🟧',y:'🟦'} : {g:'🟩',y:'🟨'}),n:'⬛'})[r]).join('')).join('\n') + '\n' + location.href.split(/[?#]/)[0];
   try { await navigator.clipboard.writeText(text); $('shareBtn').textContent = 'Copied!'; setTimeout(() => $('shareBtn').textContent = 'Share result',1800); } catch { prompt('Copy your result:',text); }
 };
 document.addEventListener('visibilitychange',() => { if (!document.hidden && prefs.mode === 'daily' && game.date !== today()) load(); });

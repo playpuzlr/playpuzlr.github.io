@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<script src="../puzlr.js?v=23"></script>
+<script src="../puzlr.js?v=24"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PUZLR">
 <meta property="og:title" content="Shrillion">
@@ -20,6 +20,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/tilt-prism.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=11">
+<style>.more{border-top:1.5px solid #ffffff3d;margin-top:12px}.more summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:700;list-style:none}.more summary::-webkit-details-marker{display:none}.more summary::after{content:"+";font-size:26px;line-height:1}.more[open] summary::after{content:"–"}.more+.acts{margin-top:14px}</style>
 </head>
 <body>
 <script>PUZLR.bar({scene:true,theme:true,sound:true,help:'help2'})</script>
@@ -73,15 +74,19 @@
 <div id="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 <dialog id="sets"><h2 id="setsTitle"></h2><p>Seven questions in each round. Replay any of them to beat your best.</p><div id="grid"></div><form method="dialog"><button class="second">Close</button></form></dialog>
-<dialog id="how"><h2>How to play</h2>
-  <p>Pick a world, then answer <b>seven questions</b>. Each one has lots of right answers, but you only give one. You have <b>30 seconds</b>, and you can keep trying until one is accepted. If you misspell something, we’ll ask what you meant.</p>
+<dialog id="how"><h2 tabindex="-1" autofocus style="outline:0">How to play</h2>
+  <p>Pick a world, then answer <b>seven questions</b>. Each one has lots of right answers, but you only give one. You have <b>30 seconds</b>, and you can keep trying until one is accepted.</p>
   <p>The less obvious your answer, the more points you score and the farther your shrimp travels:</p>
   <ul><li><svg class="g t0" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Common</b> 10 points</li><li><svg class="g t1" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Uncommon</b> 30 points</li><li><svg class="g t2" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Rare</b> 60 points</li><li><svg class="g t3" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Legendary</b> 85 points</li><li><svg class="g t4" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>One in a Shrillion</b> 100 points</li></ul>
-  <h3>The Minecraft dig</h3>
+  <details class="more"><summary>The Minecraft dig</summary>
   <p>Minecraft plays differently. You get <b>20 seconds</b>, and every answer mines blocks. Start at Y 64, reach bedrock after 128 blocks, and keep going into the Nether.</p>
   <ul><li><svg class="g t0" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Basic</b> 5 to 7 blocks</li><li><svg class="g t1" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Uncommon</b> 8 to 11 blocks</li><li><svg class="g t2" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Rare</b> 12 to 15 blocks</li><li><svg class="g t3" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Legendary</b> 16 to 19 blocks</li><li><svg class="g t5" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>Mythic</b> 20 to 25 blocks</li><li><svg class="g t4" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/></svg><b>One in a Shrillion</b> 30 blocks</li></ul>
+  </details>
+  <details class="more"><summary>Good to know</summary>
+  <p>If you misspell something, we’ll ask what you meant.</p>
   <p>Every world has a new daily that’s the same for everyone, plus extra rounds to play whenever you like. Finish a round to see all of its One in a Shrillion answers.</p>
   <p class="small">Inspired by the trivia games Krillion and Minellion, and not connected to them. Not an official Minecraft product, and not approved by or associated with Mojang or Microsoft. The rarity of each answer is our own estimate.</p>
+  </details>
   <div class="acts"><form method="dialog"><button class="second">Got it</button></form><button class="second" data-sound-settings="live">Sound settings</button></div></dialog>
 <noscript>Shrillion needs JavaScript to run.</noscript>
 <script src="app.js?v=13"></script>
