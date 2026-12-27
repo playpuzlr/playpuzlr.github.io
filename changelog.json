@@ -15,11 +15,12 @@
      "src": "updates/patch-notes.webp",
      "text": "Fix a tiny game. Everyone has opinions."
     }
-   ]
+   ],
+   "color": "#9fe5c1"
   }
  },
  {
-  "date": "2026-12-28",
+  "date": "2026-12-27",
   "title": "v1.6A.1 2026 Countdown",
   "changes": [
    "2026 Countdown: play any game, then open that day’s door. There are four, until 31 December",
@@ -30,7 +31,7 @@
    "Colour-blind colours for Letterlock and Flags, in Settings under Look"
   ],
   "banner": {
-   "label": "Until 31 December",
+   "label": "28 to 31 December",
    "title": "2026 Countdown",
    "pictures": [
     {
@@ -48,8 +49,15 @@
      "icon": "flame",
      "title": "New Inventory",
      "text": "Everything you can unlock, in one place"
+    },
+    {
+     "icon": "style",
+     "title": "Daily points",
+     "text": "Up to 100 from every game you finish"
     }
-   ]
+   ],
+   "color": "#ffd35c",
+   "until": "2026-12-31"
   }
  },
  {
@@ -132,7 +140,8 @@
      "title": "Bug fixes",
      "text": "Games no longer ignore your theme, and Letterlock fits small phones"
     }
-   ]
+   ],
+   "color": "#a8dcf5"
   }
  },
  {

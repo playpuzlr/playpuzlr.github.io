@@ -127,16 +127,23 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 .fold{border-top:1.5px solid var(--ink)}.head+.fold{border-top:0;margin-top:8px}.fold summary{display:flex;justify-content:space-between;align-items:center;min-height:52px;font-size:17px;font-weight:800;cursor:pointer;list-style:none}.fold summary::-webkit-details-marker{display:none}.fold summary::after{content:"";width:9px;height:9px;margin-right:5px;border:solid var(--muted);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-3px,-3px)}.fold[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}.fold .set:first-of-type{border-top:0}.undo{display:flex;justify-content:flex-end}.undo button{font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;min-height:44px}.undo button:disabled{opacity:.55;text-decoration:none;pointer-events:none}
 .set small{display:block;font-size:13px;color:var(--muted)}
 
-/* update banner: sits in the empty top left corner, so it needs a wide window */
-.fresh{display:none}
-@media (min-width:1180px){.fresh{display:block;position:absolute;left:28px;top:28px;width:min(320px,50vw - 380px)}}
-.upd{position:relative;transition:transform .12s}.upd+.upd{margin-top:30px}
-:root[data-size="large"] .fresh{width:min(320px,50vw/1.15 - 384px)}@media (max-width:1379px){:root[data-size="large"] .fresh{display:none}}
-:root[data-banner="off"] .fresh{display:none}
-.upd:hover{transform:translate(-2px,-2px)}.upd:active{transform:translate(3px,4px)}
-.upd .open{display:block;width:100%;text-align:left;background:#c9b6ff;color:#14232b;border:2.5px solid #14232b;border-radius:16px;box-shadow:5px 6px 0 var(--shadow);padding:14px;transition:box-shadow .12s}
-.upd:hover .open{box-shadow:7px 8px 0 var(--shadow)}.upd:active .open{box-shadow:2px 2px 0 var(--shadow)}
-.upd .open:focus-visible{outline-offset:4px}
+/* update banners: a small stack of cards. Wide windows show it full size in the empty top left corner, everything else as a slim strip */
+.fresh[hidden],:root[data-banner="off"] .fresh{display:none}.fresh.slim{margin:0 0 40px}
+.fresh.wide{position:absolute;left:28px;top:28px;width:min(320px,50vw - 380px)}:root[data-size="large"] .fresh.wide{width:min(320px,50vw/1.15 - 384px)}
+.deck{display:grid;touch-action:pan-y;cursor:pointer}
+.upd{grid-area:1/1;position:relative;z-index:3;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.2,.5,1)}
+.upd[data-pos="1"]{z-index:2;transform:translateY(12px) scale(.95)}.upd[data-pos="2"]{z-index:1;transform:translateY(24px) scale(.9)}
+.upd[data-pos]:not([data-pos="0"]) .open{box-shadow:none}.upd[data-pos]:not([data-pos="0"]) .shut{visibility:hidden}
+.upd.away{animation:away .65s ease-in-out}@keyframes away{0%{z-index:4;transform:none}45%{z-index:4;transform:translateX(var(--to,-112%)) rotate(var(--tilt,-5deg))}46%{z-index:0}100%{z-index:0}}
+:root[data-motion="off"] .upd{transition:none;animation:none}@media (prefers-reduced-motion:reduce){.upd{transition:none}}
+.upd .open{display:flex;flex-direction:column;align-items:flex-start;width:100%;height:100%;text-align:left;background:var(--card,#c9b6ff);color:#14232b;border:2.5px solid #14232b;border-radius:16px;box-shadow:5px 6px 0 var(--shadow);padding:14px}
+.upd .open:focus-visible{outline-offset:4px}.upd .pics{width:100%}
+.slim .upd:not([data-pos="0"],.away) .open>*{visibility:hidden}
+.dots{display:flex;justify-content:center;margin-top:30px}.dots button{width:28px;height:28px;display:grid;place-items:center}.dots button::before{content:"";width:9px;height:9px;border-radius:9px;border:2px solid var(--ink);transition:width .3s}.dots [aria-current]::before{width:20px;background:var(--ink)}
+.slim .dots:not(:focus-within){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.fresh.slim .open{display:grid;grid-template-columns:84px minmax(0,1fr);gap:3px 12px;align-content:center;padding:9px 46px 9px 9px}.slim .pics{grid-area:1/1/3/2;font-size:0}.slim .pics span:first-child{font-size:0}.slim .pics span+span,.slim .news.news,.slim .more.more,.slim .upd b i{display:none}.slim .pics img.pic{margin:0;height:58px;aspect-ratio:auto}
+.fresh.slim em{align-self:end;justify-self:start;background:none;color:#14232b;padding:0;font-size:13px;font-weight:600}.fresh.slim b{margin:0;font-size:18px;align-self:start}
+.fresh.slim .shut{top:50%;right:4px;margin-top:-22px;width:44px;height:44px;background:none;border:0}
 .upd em{display:inline-block;background:#d3231c;color:#fff;font-style:normal;font-size:13px;line-height:1;font-weight:800;padding:5px 9px;border-radius:99px}
 .upd b i{display:inline-block;font-style:normal;font-size:14px;font-weight:700;letter-spacing:0;line-height:1;border:2px solid #14232b;border-radius:99px;padding:3px 8px}
 .upd b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;font-size:23px;line-height:1.15;font-weight:900;letter-spacing:-.02em;margin:9px 0 12px}
@@ -146,7 +153,7 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 .upd .news{display:block}.upd .pics+.news{margin-top:4px}.upd .news>span{display:grid;grid-template-columns:38px minmax(0,1fr);gap:0 11px;align-items:center;margin-top:11px;font-size:13.5px;line-height:1.3}
 .upd .news u{grid-row:span 2;display:grid;place-items:center;width:38px;height:38px;border:2px solid #14232b;border-radius:11px;background:var(--c);text-decoration:none;align-self:start}.upd .news svg{width:22px;height:22px;fill:none;stroke:#14232b;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .upd .news strong{font-size:15px;font-weight:800;line-height:1.2}
-.upd .more{display:block;margin-top:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.upd .more{display:block;margin-top:auto;padding-top:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .upd .shut{position:absolute;top:-14px;right:-14px;width:36px;height:36px;border-radius:50%;background:#fff;color:#14232b;border:2.5px solid #14232b;display:grid;place-items:center}
 .upd .shut:hover{background:#14232b;color:#fff}.upd .shut svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 
@@ -193,12 +200,12 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
     <button class="icon" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="name">Settings</span></button>
   </div>
   </div>
-  <aside class="fresh" id="fresh" aria-label="Latest updates" hidden></aside>
   <header>
     <h1>PUZLR</h1>
     <p>Small games to play every day.</p>
     <div class="date"><span id="date"></span><span id="next"></span></div>
   </header>
+  <aside class="fresh" id="fresh" aria-label="Latest updates" hidden></aside>
   <section class="today" id="today" aria-label="Your streak and today’s games">
     <button class="streak" id="streakBtn"><span class="flame out" id="flame"><svg class="fl" viewBox="5 1 14 20" aria-hidden="true"><path class="a" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2.5-5 .2 1.5 1 2.500 2 3C10 8 10 5 12 2Z"/><path class="b" d="M12 11.500c.5 2 2.600 2.700 2.600 5a2.600 2.600 0 0 1-5.200 0c0-1.700 1.900-2.600 2.600-5Z"/></svg><span></span></span><span class="here" id="here" title="Here in 2026" aria-label="Here in 2026" hidden>✦<i style="font-style:normal"> 2026</i></span><span class="chip" id="giftChip" hidden><svg class="gift" viewBox="0 0 48 48" aria-hidden="true"><path class="box" d="M8 22h32v20H8z"/><path class="rib" d="M21 22h6v20h-6z"/><path class="box" d="M5 13h38v10H5z"/><path class="rib" d="M21 13h6v10h-6z"/><path class="bow" d="M24 13c-3-9-14-10-13-4 .5 4 8 4 13 4ZM24 13c3-9 14-10 13-4-.5 4-8 4-13 4Z"/></svg></span><span class="chip" id="ice" hidden><svg class="ice" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200 3.800 16.800M9.500 4 12 6.500 14.500 4M9.500 20l2.500-2.500 2.500 2.500M3.700 10.600l3.400-.9-.9-3.400M20.300 13.400l-3.400.9.900 3.400M20.300 10.600l-3.400-.9.900-3.400M3.700 13.400l3.400.9-.9 3.400"/></svg><span id="iceN"></span></span><svg class="go_" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
     <div class="split"><h2>Today’s games</h2><p class="tally" id="tally"></p></div>
@@ -310,7 +317,7 @@ ol.how{padding-left:20px;font-size:16px;color:inherit}ol.how li{margin:8px 0}
   <label class="set"><span>Blurred panels<small>In dark mode, behind the date and the buttons at the top</small></span><input type="checkbox" data-set="glass"></label>
   <label class="set">Countdown to next puzzle<input type="checkbox" data-set="countdown"></label>
   <label class="set">Show Play / Played status<input type="checkbox" data-set="status"></label>
-  <label class="set"><span>Update banner<small>Shows on wide screens when there’s news</small></span><input type="checkbox" data-set="banner"></label>
+  <label class="set"><span>Update banner<small>What’s new, at the top of the homepage</small></span><input type="checkbox" data-set="banner"></label>
   <p class="undo"><button data-reset="home" aria-label="Reset homepage settings to default">Reset to default</button></p>
   </details>
   <details class="fold" name="set"><summary>Progress</summary>
@@ -375,7 +382,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) upda
 const PREFS = 'puzlr:settings';
 const BASE = {theme:'auto', size:'normal', countdown:true, status:true, motion:true, banner:true, buttons:'match', bar:false, winter:true, glass:true, skin:'', flame:'', colours:'normal'}, prefs = {...BASE, ...read(PREFS)};
 const store = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-function applyPrefs(){
+function applyPrefs(){ shape();
   const d = document.documentElement.dataset;
   d.theme = prefs.theme; d.size = prefs.size;
   for (const k of ['countdown','status','motion','banner']) d[k] = prefs[k] ? 'on' : 'off';
@@ -432,23 +439,47 @@ const NEWSICONS = {
 };
 /* Closed ones are remembered by name. Older visits saved a single name instead of a list */
 const closed = () => [read(SHUT)].flat().filter(Boolean);
-const reopen = () => { store(SHUT, null); for (const c of $('fresh').children) c.hidden = false; $('fresh').hidden = !$('fresh').children.length; };
-/* the newest banner; when two big updates came out on the same day, both show, the newer one on top */
+const reopen = () => { store(SHUT, null); if (!deck) return; for (const c of deck.children) c.hidden = false; order = [...deck.children]; settle(); };
+/* The newest three banners in a stack, newest on top. "until" is the last day a banner makes sense. The top card slides away to the bottom
+   of the stack every few seconds; that waits while someone is on it, and stops for good once they swipe or pick one themselves. */
+let deck, dots, order = [], hands = false, over = false;
+const calm = () => !prefs.motion || matchMedia('(prefers-reduced-motion:reduce)').matches;
 function paintBanner(list){
-  const all = list.filter(n => n.banner), show = all.filter(n => n.date === all[0].date).slice(0,2);
-  $('fresh').replaceChildren(...show.map(bannerCard)); $('fresh').hidden = [...$('fresh').children].every(c => c.hidden);
+  const show = list.filter(n => n.banner && !(n.banner.until < PUZLR.clock())).slice(0,3), box = $('fresh');
+  deck = el('div'); deck.className = 'deck'; dots = el('div'); dots.className = 'dots'; deck.append(...show.map(bannerCard)); box.replaceChildren(deck, dots);
+  order = [...deck.children].filter(c => !c.hidden); shape(); settle();
+  let x = null, y = 0, swiped = false;
+  deck.onpointerdown = e => { x = e.clientX; y = e.clientY; swiped = false; };
+  addEventListener('pointerup', e => { if (x === null) return; const go = e.clientX-x; x = null; if (Math.abs(go) > 35 && Math.abs(go) > Math.abs(e.clientY-y) && order.length > 1) { swiped = hands = true; setTimeout(() => swiped = false, 60); turn(go > 0 ? 1 : -1); } });
+  addEventListener('pointercancel', () => x = null);
+  deck.addEventListener('click', e => { if (swiped) { e.stopPropagation(); e.preventDefault(); } else if (e.target === deck && order.length > 1) { hands = true; turn(-1); } }, true);
+  deck.ondragstart = e => e.preventDefault();
+  box.onpointerenter = e => { if (e.pointerType === 'mouse') over = true; }; box.onpointerleave = () => over = false;
+  setInterval(() => { if (order.length > 1 && !hands && !over && !calm() && !document.hidden && !box.contains(document.activeElement) && !document.querySelector('dialog[open]')) turn(-1); }, 7000);
+}
+function shape(){ const wide = innerWidth >= (prefs.size === 'large' ? 1380 : 1180); $('fresh').classList.toggle('wide', wide); $('fresh').classList.toggle('slim', !wide); }
+addEventListener('resize', shape);
+function settle(){
+  order.forEach((c,i) => { c.dataset.pos = i; c.inert = i > 0; });
+  dots.replaceChildren(...(order.length > 1 ? [...deck.children].filter(c => order.includes(c)) : []).map(c => { const d = el('button'); d.setAttribute('aria-label', c.dataset.name); if (c === order[0]) d.setAttribute('aria-current','true'); d.onclick = () => { hands = true; const n = order.indexOf(c); if (!n) return; order.push(...order.splice(0,n)); settle(); dots.querySelector('[aria-current]').focus({preventScroll:true}); }; return d; }));
+  $('fresh').hidden = !order.length;
+}
+function turn(way){
+  const c = order.shift(); order.push(c);
+  if (!calm()) { c.style.setProperty('--to', way*112+'%'); c.style.setProperty('--tilt', way*5+'deg'); c.classList.add('away'); c.onanimationend = () => c.classList.remove('away'); }
+  settle();
 }
 function bannerCard(entry){
   const b = entry.banner, version = entry.title.match(/^v[\d.A-Z]+/)?.[0], id = b.news ? `${version} ${b.title}` : b.title, card = el('div'), name = el('b', b.title), open = el('button'), shut = el('button'), pics = el('span');
-  card.className = 'upd'; open.className = 'open'; shut.className = 'shut'; pics.className = 'pics';
-  pics.append(...(b.pictures || []).slice(0,3).map(p => { const s = el('span'), i = el('img'); i.loading = 'lazy'; i.alt = ''; i.src = p.src; s.append(i, p.text); return s; }));
+  card.className = 'upd'; card.dataset.name = b.title; if (b.color) card.style.setProperty('--card', b.color); open.className = 'open'; shut.className = 'shut'; pics.className = 'pics';
+  pics.append(...(b.pictures || []).slice(0,3).map(p => { const s = el('span'), i = el('img'); i.className = 'pic'; i.alt = ''; i.src = p.src; s.append(i, p.text); return s; }));
   const news = el('span'); news.className = 'news';
   news.append(...(b.news || []).map(n => { const s = el('span'), i = el('u'), [colour,art] = NEWSICONS[n.icon] || NEWSICONS.style; i.style.setProperty('--c', colour); i.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${art}</svg>`; s.append(i, el('strong', n.title), el('span', n.text)); return s; }));
   const more = el('span', 'See everything new'); more.className = 'more';
   if (version) name.append(' ', el('i', version));
   open.append(el('em', b.label || 'New update'), name, pics, news, more); open.onclick = () => $('logBtn').click();
   shut.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>'; shut.title = 'Close'; shut.setAttribute('aria-label', 'Close the update banner');
-  shut.onclick = () => { store(SHUT, [...closed(), id].slice(-6)); card.hidden = true; const left = $('fresh').querySelector('.upd:not([hidden]) .open'); $('fresh').hidden = !left; resets(); (left || $('logBtn')).focus({preventScroll:true}); };
+  shut.onclick = () => { store(SHUT, [...closed(), id].slice(-6)); card.hidden = true; order = order.filter(c => c !== card); settle(); const left = order[0]?.querySelector('.open'); resets(); (left || $('logBtn')).focus({preventScroll:true}); };
   card.append(open, shut); card.hidden = closed().includes(id); return card;
 }
 
