@@ -131,17 +131,17 @@ dialog::backdrop{background:rgb(5 10 14/.6)}
 .fresh[hidden],:root[data-banner="off"] .fresh{display:none}.fresh.slim{margin:0 0 40px}
 .fresh.wide{position:absolute;left:28px;top:28px;width:min(320px,50vw - 380px)}:root[data-size="large"] .fresh.wide{width:min(320px,50vw/1.15 - 384px)}
 .deck{display:grid;touch-action:pan-y;cursor:pointer}
-.upd{grid-area:1/1;position:relative;z-index:3;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.2,.5,1)}
+.upd{grid-area:1/1;display:grid;position:relative;z-index:3;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.2,.5,1)}
 .upd[data-pos="1"]{z-index:2;transform:translateY(12px) scale(.95)}.upd[data-pos="2"]{z-index:1;transform:translateY(24px) scale(.9)}
 .upd[data-pos]:not([data-pos="0"]) .open{box-shadow:none}.upd[data-pos]:not([data-pos="0"]) .shut{visibility:hidden}
 .upd.away{animation:away .65s ease-in-out}@keyframes away{0%{z-index:4;transform:none}45%{z-index:4;transform:translateX(var(--to,-112%)) rotate(var(--tilt,-5deg))}46%{z-index:0}100%{z-index:0}}
 :root[data-motion="off"] .upd{transition:none;animation:none}@media (prefers-reduced-motion:reduce){.upd{transition:none}}
-.upd .open{display:flex;flex-direction:column;align-items:flex-start;width:100%;height:100%;text-align:left;background:var(--card,#c9b6ff);color:#14232b;border:2.5px solid #14232b;border-radius:16px;box-shadow:5px 6px 0 var(--shadow);padding:14px}
-.upd .open:focus-visible{outline-offset:4px}.upd .pics{width:100%}
+.upd .open{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:var(--card,#c9b6ff);color:#14232b;border:2.5px solid #14232b;border-radius:16px;box-shadow:5px 6px 0 var(--shadow);padding:14px}
+.upd .open:focus-visible{outline-offset:4px}.upd .open>*{flex-shrink:0}.upd .pics{width:100%}.upd[hidden]{display:none}
 .slim .upd:not([data-pos="0"],.away) .open>*{visibility:hidden}
 .dots{display:flex;justify-content:center;margin-top:30px}.dots button{width:28px;height:28px;display:grid;place-items:center}.dots button::before{content:"";width:9px;height:9px;border-radius:9px;border:2px solid var(--ink);transition:width .3s}.dots [aria-current]::before{width:20px;background:var(--ink)}
 .slim .dots:not(:focus-within){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
-.fresh.slim .open{display:grid;grid-template-columns:84px minmax(0,1fr);gap:3px 12px;align-content:center;padding:9px 46px 9px 9px}.slim .pics{grid-area:1/1/3/2;font-size:0}.slim .pics span:first-child{font-size:0}.slim .pics span+span,.slim .news.news,.slim .more.more,.slim .upd b i{display:none}.slim .pics img.pic{margin:0;height:58px;aspect-ratio:auto}
+.fresh.slim .open{display:grid;grid-template-columns:84px minmax(0,1fr);gap:3px 12px;align-content:center;padding:9px 46px 9px 9px}.slim .pics{grid-area:1/1/3/2;font-size:0}.slim .pics span:first-child{font-size:0}.slim .pics span+span,.slim .news.news,.slim .more.more,.slim .upd b i{display:none}.slim .pics img.shot{margin:0;height:58px;aspect-ratio:auto}
 .fresh.slim em{align-self:end;justify-self:start;background:none;color:#14232b;padding:0;font-size:13px;font-weight:600}.fresh.slim b{margin:0;font-size:18px;align-self:start}
 .fresh.slim .shut{top:50%;right:4px;margin-top:-22px;width:44px;height:44px;background:none;border:0}
 .upd em{display:inline-block;background:#d3231c;color:#fff;font-style:normal;font-size:13px;line-height:1;font-weight:800;padding:5px 9px;border-radius:99px}
@@ -472,7 +472,7 @@ function turn(way){
 function bannerCard(entry){
   const b = entry.banner, version = entry.title.match(/^v[\d.A-Z]+/)?.[0], id = b.news ? `${version} ${b.title}` : b.title, card = el('div'), name = el('b', b.title), open = el('button'), shut = el('button'), pics = el('span');
   card.className = 'upd'; card.dataset.name = b.title; if (b.color) card.style.setProperty('--card', b.color); open.className = 'open'; shut.className = 'shut'; pics.className = 'pics';
-  pics.append(...(b.pictures || []).slice(0,3).map(p => { const s = el('span'), i = el('img'); i.className = 'pic'; i.alt = ''; i.src = p.src; s.append(i, p.text); return s; }));
+  pics.append(...(b.pictures || []).slice(0,3).map(p => { const s = el('span'), i = el('img'); i.className = 'shot'; i.alt = ''; i.src = p.src; s.append(i, p.text); return s; }));
   const news = el('span'); news.className = 'news';
   news.append(...(b.news || []).map(n => { const s = el('span'), i = el('u'), [colour,art] = NEWSICONS[n.icon] || NEWSICONS.style; i.style.setProperty('--c', colour); i.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${art}</svg>`; s.append(i, el('strong', n.title), el('span', n.text)); return s; }));
   const more = el('span', 'See everything new'); more.className = 'more';
